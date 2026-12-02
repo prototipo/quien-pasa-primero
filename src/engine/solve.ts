@@ -1,3 +1,4 @@
+import { ordinaryNetwork, compatibleConflict } from '../network/legacy';
 import { validate } from '../domain/validate';
 import { extensionBlocked } from '../rules/advanced';
 import { agent, crossing, destination } from '../domain/constants';
@@ -23,10 +24,13 @@ export function solve(s: Scenario): Result {
                 stops.push(c.id);
         }
     }
+    const scene = ordinaryNetwork(s);
+    const movements = new Map(scene?.network.movements.map(m => [m.id, m]));
+    const byCar = new Map(scene?.participants.map(p => [p.id, movements.get(p.movementId)!]));
     for (let i = 0; i < allowed.length; i++)
         for (let j = i + 1; j < allowed.length; j++) {
             let a = allowed[i], b = allowed[j];
-            if (conflict(a, b, s)) {
+            if (scene ? compatibleConflict(byCar.get(a.id)!, byCar.get(b.id)!) : conflict(a, b, s)) {
                 const r = pair(a, b, s);
                 if ("from" in r)
                     edges.push(r);

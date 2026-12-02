@@ -10,3 +10,7 @@ export { solve, check } from './engine/solve';
 export { classics } from './scenarios/classics';
 export { random } from './scenarios/random';
 export type * from "./domain/types";
+export type * from './network/types';
+export { validateNetwork, validateNetworkScene } from './network/validate';
+export { segmentDistance, movementConflict, outgoing } from './network/geometry';
+export { ordinaryNetwork } from './network/legacy';

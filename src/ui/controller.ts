@@ -40,8 +40,15 @@ export function start() {
             return setMode('challenge'); if (challenge.n < 5) {
             challenge.n++;
             load(E.random(['basic', 'signs', 'lights', 'users', 'mixed'][challenge.n - 1]));
-        } }; $('challenge-status').textContent = mode === 'challenge' ? `${challenge.correct} aciertos` : ''; $('advance-phase').hidden = !(scenario.phasePlan || E.nextPhase(scenario)) || mode === 'challenge'; $('advance-phase').textContent = scenario.extension?.type === 'arrival' ? 'Continuar cuando A despeje el cruce' : 'Siguiente fase (tras despejar el cruce)'; $('advance-phase').disabled = true; draw(); renderAnswer(); if (mode === 'editor')
+        } }; $('challenge-status').textContent = mode === 'challenge' ? `${challenge.correct} aciertos` : ''; $('advance-phase').hidden = !(scenario.phasePlan || E.nextPhase(scenario)) || mode === 'challenge'; $('advance-phase').textContent = scenario.extension?.type === 'arrival' ? 'Continuar cuando A despeje el cruce' : 'Siguiente fase (tras despejar el cruce)'; $('advance-phase').disabled = true; draw(); renderAnswer(); renderNetwork(); if (mode === 'editor')
         renderEditor(err); }
+    function renderNetwork() {
+        const target = optional<HTMLElement>('network-info')!;
+        const model = E.ordinaryNetwork(scenario);
+        if (!model) { target.textContent = 'Este ejercicio utiliza todavía el modelo especializado de la versión anterior.'; return; }
+        const {network, participants} = model;
+        target.innerHTML = `<p>${network.lanes.length} carriles dirigidos · ${network.movements.length} conexiones permitidas · ${network.nodes.length} nodos.</p><p class="muted small">Los carriles de entrada y salida se modelan por separado. Las conexiones describen movimientos posibles, no autorización de paso.</p><ul>${participants.map(p => {const m=network.movements.find(m=>m.id===p.movementId)!;const a=network.lanes.find(l=>l.id===m.fromLane)!;const b=network.lanes.find(l=>l.id===m.toLane)!;const label=(l:typeof a)=>`${E.DIRNAME[Number(l.road.split('-')[1])]}, carril ${Number(l.id.split('-')[2])+1}`;return `<li>${esc(p.id)}: ${label(a)} → ${label(b)} (${E.TURNS[m.turn]}). ${E.SIGNS[a.control.sign]}; ${E.LIGHTS[a.control.light]}.</li>`;}).join('')}</ul><p class="muted small">Modelo de geometría simplificada, sin distancias reales. La resolución conserva las reglas verificadas en la versión anterior.</p>`;
+    }
     function draw() { const s = scenario; const svg = sceneMarkup(s, mode); $('scene').innerHTML = svg; $('scene').querySelectorAll<SVGGElement>('[data-car]').forEach(el => { el.onclick = () => selectCar(el.dataset.car); el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         selectCar(el.dataset.car);

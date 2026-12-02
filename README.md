@@ -1,14 +1,14 @@
-# ¿Quién pasa primero? — v0.5.1
+# ¿Quién pasa primero? — v0.6.0
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.5.1
+## Versión 0.6.0
 
-Segunda etapa de la reorganización: comprobación estricta de TypeScript en todos los módulos, incluido el controlador DOM; acceso tipado a los elementos de la interfaz, planificación de animaciones separada y pruebas de cobertura con el ejecutor nativo de Node.js. Se conservan las reglas, los 59 ejercicios clásicos, las 22 categorías de generación aleatoria, el formato de los escenarios compartidos y la clave de estadísticas locales `cruces-v1`.
+Primera etapa del modelo general de carreteras: nodos y carriles dirigidos, conexiones entre carriles, trayectorias poligonales, controles propios de cada carril y participantes asociados a movimientos. El motor de cruces ordinarios de tres o cuatro accesos y de dos carriles rectos utiliza el nuevo modelo para detectar conflictos con el criterio de compatibilidad anterior. Se incluye un inspector desplegable de carriles y conexiones en la aplicación. Las glorietas, cruces oblicuos, pasos transversales, grupos de ciclistas y plantillas avanzadas continúan en el motor especializado anterior. No se modifican las reglas jurídicas, ni se afirma que cualquier red estructuralmente válida pueda resolverse.
 
-La descarga de paquetes npm sigue bloqueada en el entorno de desarrollo. React, Vite, Vitest y Ajv no se incorporan en esta versión. Se mantiene la compilación local con TypeScript 5.8.3 y la validación del esquema con Python `jsonschema` en CI. El controlador DOM está tipado, sin `@ts-nocheck`; no se ha migrado a componentes React. No hay nuevas dependencias de ejecución.
+Se conservan los 59 ejercicios clásicos, las 22 categorías de generación aleatoria, el formato de los escenarios compartidos y la clave de estadísticas locales `cruces-v1`. La API de redes es adicional y aún no reemplaza el JSON exportado por el editor. No se añaden dependencias de ejecución; TypeScript estricto y CI en Ubuntu 24.04 se mantienen. React, Vite, Vitest y Ajv siguen pendientes.
 
 ## Desarrollo
 
@@ -35,9 +35,9 @@ La prueba de navegador usa Chromium de Playwright o un Chromium del sistema; pue
 
 ## Migración y GitHub Pages
 
-En `Settings → Pages → Build and deployment → Source`, elegir **GitHub Actions** en lugar de la publicación directa desde la rama. El flujo `.github/workflows/pages.yml` ejecuta la comprobación de tipos, la compilación, las pruebas del motor y del navegador antes de publicar `dist/` desde `main`. No publica pull requests. Si alguna prueba falla, no se ejecuta el despliegue. La corrección a Ubuntu 24.04 se conserva en ambos trabajos del flujo: Playwright 1.57.0 no pudo instalar Chromium con Ubuntu 26.04. El usuario confirmó la ejecución remota correcta tras esa corrección en v0.5.0. El despliegue de v0.5.1 queda por verificar.
+En `Settings → Pages → Build and deployment → Source`, elegir **GitHub Actions** en lugar de la publicación directa desde la rama. El flujo `.github/workflows/pages.yml` ejecuta la comprobación de tipos, la compilación, las pruebas del motor y del navegador antes de publicar `dist/` desde `main`. No publica pull requests. Si alguna prueba falla, no se ejecuta el despliegue. La corrección a Ubuntu 24.04 se conserva en ambos trabajos del flujo: Playwright 1.57.0 no pudo instalar Chromium con Ubuntu 26.04. El usuario confirmó la ejecución remota correcta tras esa corrección en v0.5.0. El despliegue de v0.6.0 queda por verificar.
 
-Si ya se migró a v0.5.0, basta con extraer esta distribución en la raíz y conservar `.git`; no se retira ningún archivo. No hace falta modificar Settings → Pages nuevamente. En instalaciones anteriores a v0.5.0, seguir primero las instrucciones de migración de esa versión. La URL pública no cambia.
+Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la raíz y conservar `.git`; no se retira ningún archivo. No hace falta modificar Settings → Pages nuevamente. En instalaciones anteriores a v0.5.0, seguir primero las instrucciones de migración de esa versión. La URL pública no cambia.
 
 ## Documentación
 
@@ -45,4 +45,5 @@ Si ya se migró a v0.5.0, basta con extraer esta distribución en la raíz y con
 - [Referencias normativas](docs/regulations.md) y [limitaciones del modelo](docs/limitations.md)
 - [Plan de desarrollo](docs/roadmap.md)
 - [Historial](CHANGELOG.md) y [documentación histórica de v0.4](docs/history-v0.4.md)
-- [Resultados de verificación](docs/verification-v0.5.1.md)
+- [Modelo de redes](docs/network-model.md)
+- [Resultados de verificación](docs/verification-v0.6.0.md)

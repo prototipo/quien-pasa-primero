@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## 0.6.0
+
+- Modelo de nodos, carriles dirigidos, movimientos y controles independientes en `src/network`.
+- Validación estructural de redes y participantes, distancias entre segmentos, conflictos por carril compartido y geometría.
+- Adaptador para cruces ordinarios de tres o cuatro accesos y dos carriles rectos; integración en el motor sin alterar las soluciones de referencia.
+- Inspector de carriles y conexiones en la interfaz, sin cambiar el formato de importación o exportación.
+- Pruebas de 2.250 conversiones y 6.713 pares de trayectorias; se mantienen las pruebas previas y Ubuntu 24.04.
+- Glorietas, pasos transversales, cruces oblicuos y plantillas avanzadas conservan el motor especializado. La resolución normativa de redes libres y el editor generalizado quedan pendientes.
+
 ## 0.5.1
 
 - TypeScript estricto en los 25 módulos, incluido el controlador DOM; sin `@ts-nocheck`.

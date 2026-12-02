@@ -1,10 +1,11 @@
-# Arquitectura de v0.5.1
+# Arquitectura de v0.6.0
 
 `src/index.ts` es la API del motor; no depende del navegador. La compilación genera módulos CommonJS que pueden utilizarse desde Node. El compilador de distribución enlaza únicamente las importaciones locales estáticas emitidas por TypeScript y genera un único JS para el navegador. El HTML autónomo incorpora ese mismo JS y los estilos, sin manifest ni registro de service worker. No se distribuye `node_modules`.
 
 | Directorio | Responsabilidad |
 | --- | --- |
 | `src/domain` | Tipos serializados, constantes y validación de escenarios. |
+| `src/network` | Grafo dirigido de carriles y conexiones, validación, geometría genérica y adaptador de cruces ordinarios. |
 | `src/geometry` | Trayectorias, dibujo geométrico y detección de conflictos. |
 | `src/rules` | Interpretación de prioridad, prohibiciones y referencias. |
 | `src/engine` | Resolución de precedencias y transiciones acotadas entre fases. |
@@ -17,7 +18,7 @@
 
 ## Dependencias
 
-La interfaz utiliza la API del motor. El motor combina la validación del dominio, conflictos geométricos y reglas, y devuelve un resultado que distingue una configuración rechazada de una precedencia resuelta, circular o no determinada por el modelo. Las transiciones usan los resultados de la fase actual. Las plantillas de escenarios avanzados siguen siendo acotadas. El modelo todavía no representa redes de carriles generales ni una simulación continua de tráfico.
+La interfaz utiliza la API del motor. El motor combina la validación del dominio, conflictos geométricos y reglas, y devuelve un resultado que distingue una configuración rechazada de una precedencia resuelta, circular o no determinada por el modelo. Las transiciones usan los resultados de la fase actual. Las plantillas de escenarios avanzados siguen siendo acotadas. El nuevo dominio admite redes de carriles dirigidos con conexiones explícitas; solo el subconjunto descrito en [modelo de redes](network-model.md) se integra en la resolución jurídica. No hay simulación continua de tráfico.
 
 Todos los módulos se compilan con `strict: true` y `noImplicitAny: true`, sin directivas de omisión. `ui/dom.ts` tipa el acceso a elementos HTML fijos y permite consultar elementos dinámicos opcionales. `ui/animation-plan.ts` calcula grupos de movimiento visual para una secuencia válida, con pruebas independientes de la interfaz. La lógica de animación no debe utilizarse para decidir tiempos de paso reales. Se conserva el controlador DOM, con algunas conversiones de tipo explícitas en las fronteras de datos de la interfaz. La comprobación de TypeScript no sustituye la validación en tiempo de ejecución.
 

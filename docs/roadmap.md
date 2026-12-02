@@ -2,7 +2,8 @@
 
 - v0.5.0: separación del motor, tipos del dominio, compilación y publicación tras pruebas. 
 - v0.5.1: TypeScript estricto en todo el código, separación de la planificación de animaciones, cobertura de Node.js, CI en Ubuntu 24.04. React, Vite, Vitest y Ajv pendientes de evaluación en un entorno con npm accesible.
-- v0.6.0: modelo general de carreteras, carriles y conexiones; reglas y validación explícitas.
+- v0.6.0: primera etapa del modelo general de carreteras, carriles y conexiones; validación estructural, geometría y adaptador de cruces ordinarios; equivalencia con v0.4.
+- Antes de v0.7.0: ampliar el adaptador y definir reglas para nuevos movimientos y configuraciones de carril con pruebas independientes; no extrapolar la prioridad a redes arbitrarias.
 - v0.7.0: glorietas configurables y editor generalizado.
 - v0.8.0: llegadas, ocupación, colas y transiciones temporales.
 - v0.9.0: fases por carril, combinación de señales y aprendizaje por errores.

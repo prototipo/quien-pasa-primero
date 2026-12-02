@@ -1,0 +1,15 @@
+# Modelo de redes de carriles
+
+El módulo `src/network` introduce un contrato independiente de `Scenario`, que sigue siendo el formato de juego y de intercambio. Una red es un conjunto de nodos con posición, carriles dirigidos entre nodos y movimientos entre el extremo de un carril y el inicio de otro. Un carril contiene un identificador de carretera, una polilínea y su propia señalización. Un movimiento tiene origen, destino, maniobra y polilínea. Las conexiones existentes definen los movimientos representables, no un permiso de circulación en una fase concreta.
+
+`validateNetwork` y `validateNetworkScene` reciben valores desconocidos y comprueban versiones, límites de tamaño, identificadores, referencias, coherencia de extremos, coordenadas finitas y controles. No comprueban homologación, legalidad ni coherencia semafórica global. Una red libre válida no implica que exista un solucionador normativo para ella.
+
+`segmentDistance` calcula la distancia euclídea mínima entre segmentos cerrados, incluido el caso de intersección o solapamiento. `movementConflict` distingue carril de entrada compartido, carril de salida compartido, proximidad entre polilíneas o ausencia de conflicto. El umbral es configurable en unidades de dibujo, no en metros. Se trata de una aproximación geométrica, sin tamaños o velocidades reales de participantes ni intervalos de seguridad. `outgoing` devuelve las conexiones de salida de un carril.
+
+## Adaptador de compatibilidad
+
+`ordinaryNetwork(s)` convierte escenarios ordinarios válidos de tres o cuatro accesos y los cruces rectos de dos carriles por sentido. Retorna `null` para glorietas, cruces oblicuos, plantillas avanzadas, pasos transversales o grupos de ciclistas. Los carriles se crean aunque no haya vehículos en ellos. Se crean solo conexiones hacia accesos existentes; el cruce recto de dos carriles mantiene el carril. La señalización de cada acceso se copia por valor en sus carriles de entrada. Los participantes apuntan a una conexión mediante su identificador.
+
+El solucionador usa las conexiones del adaptador para detectar interferencias en este subconjunto, conservando el criterio previo de muestreo y destino común (o ejes perpendiculares en cruces rectos de dos carriles). Las reglas de precedencia, las prohibiciones y las obligaciones de detención son las de la versión anterior y reciben todavía el escenario original. La nueva distancia continua no sustituye este criterio sin una revisión específica. Los escenarios no convertibles conservan la detección anterior.
+
+No se incluyen nuevas reglas de circulación. La inspección de la red en la interfaz no cambia las respuestas, ni habilita aún la edición de redes libres. Los JSON de juego y los enlaces existentes siguen funcionando sin migración. El contrato de redes tiene versión propia (`schemaVersion: 1`) para futuras ampliaciones.

@@ -5,3 +5,6 @@
 @media(max-width:500px){#navigation:has(#case-select){display:grid;grid-template-columns:42px minmax(0,1fr) 42px;width:100%;gap:6px}#navigation #case-select{min-width:0;width:100%}}
 
 .phase-clock{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border-top:1px solid #d9e2dd;font-size:.85rem}.phase-clock[hidden]{display:none}.phase-clock small{flex-basis:100%;color:#52655e}
+
+#network-drawing [data-network-car]:focus{outline:none}
+#network-drawing [data-network-car]:focus [data-network-body]>rect{stroke:white;stroke-width:3}

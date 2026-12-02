@@ -1,16 +1,18 @@
-# ¿Quién pasa primero? — v0.7.0
+# ¿Quién pasa primero? — v0.7.1
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.7.0
+## Versión 0.7.1
 
-El botón **Editor de redes (nuevo)** abre un editor adicional que no sustituye a los modos clásicos. Permite cruces ortogonales de tres o cuatro accesos y uno o dos carriles por sentido (mismo número en cada acceso), además de glorietas de un carril con tres a seis accesos distribuidos uniformemente. Se pueden elegir las señales, semáforos y movimientos admitidos por cada carril de un cruce, hasta seis coches y sus movimientos locales. El grafo se muestra opcionalmente sobre la calzada. Los once ejercicios nuevos se seleccionan desde el propio editor; incluye un generador reproducible desde el motor, exportación e importación con un contrato JSON de red separado del antiguo. Cambiar la geometría reinicia los participantes y controles. No se admiten colas ni recorridos completos por glorietas; los conflictos no evaluables se indican como tales.
+El botón **Editor de redes (nuevo)** abre un editor adicional que no sustituye a los modos clásicos. Permite cruces ortogonales de tres o cuatro accesos con uno o dos carriles por sentido, configurables independientemente por acceso, y glorietas convencionales de uno o dos carriles circulares con tres a seis accesos equidistantes de un carril. Se pueden elegir las señales, semáforos y movimientos admitidos por cada carril del cruce, hasta seis coches y sus movimientos locales. El grafo se muestra opcionalmente sobre la calzada. Los 18 ejercicios de red se seleccionan desde el propio editor; incluye generación aleatoria reproducible desde el motor, importación y exportación JSON. Cambiar la geometría reinicia los participantes y controles. Los JSON de v0.7.0 siguen siendo válidos; el campo opcional `lanesByArm` contiene los recuentos en el orden de `arms`.
 
-Se conservan los 59 ejercicios clásicos, las 22 categorías de generación aleatoria, los escenarios compartidos anteriores y las estadísticas de los modos originales (`cruces-v1`). Las redes nuevas no se incluyen en las estadísticas de esos modos. Se han redibujado los peatones, ciclistas y agentes; las letras de los usuarios vulnerables se sitúan fuera de la figura. No se cambian las reglas de los escenarios anteriores.
+Los coches pueden seleccionarse directamente sobre el dibujo o con los botones, también mediante teclado. Tras validar una respuesta completa, **Animar respuesta** reproduce los movimientos locales en el orden elegido; el coche desaparece al concluir su maniobra. No es una simulación dinámica de ocupación ni calcula tiempos o distancias de seguridad.
 
-La resolución de redes usa distancias entre segmentos, conexión compartida y las reglas de preferencia del cruce ordinario (arts. 56–58 y 74 del RGC). Las glorietas se limitan a maniobras locales de entrada, continuación y salida; las entradas respetan a quienes circulan por el anillo cuando sus movimientos interfieren. No se aplica el motor a geometrías, fases o usuarios arbitrarios. Se conserva el aviso educativo y la revisión profesional pendiente.
+Se conservan los 59 ejercicios clásicos, las 22 categorías de generación aleatoria, los escenarios compartidos anteriores y las estadísticas de los modos originales (`cruces-v1`). Las redes nuevas no se incluyen en las estadísticas de esos modos. Se mantienen los dibujos de coches, peatones, ciclistas y agentes de la versión anterior.
+
+La resolución de redes usa distancias entre segmentos, conexión compartida y las reglas de preferencia del cruce ordinario (arts. 56–58 y 74 del RGC). Las glorietas se limitan a entrada por el exterior, continuación por el carril correspondiente, salida desde el exterior y cambio local desde el interior al exterior; en este último se respeta la prioridad del vehículo que ocupa el carril. No se permite salir directamente desde el interior ni se simulan glorietas turbo, señalización especial, recorridos completos, colas o fases dinámicas. Si dos carriles convergen en uno y el modelo no puede determinar precedencia, lo indica expresamente. Se conserva el aviso educativo y la revisión profesional pendiente.
 
 No se añaden dependencias de ejecución; TypeScript estricto y CI en Ubuntu 24.04 se mantienen. React, Vite, Vitest y Ajv siguen pendientes.
 
@@ -39,7 +41,7 @@ La prueba de navegador usa Chromium de Playwright o un Chromium del sistema; pue
 
 ## Migración y GitHub Pages
 
-En `Settings → Pages → Build and deployment → Source`, elegir **GitHub Actions** en lugar de la publicación directa desde la rama. El flujo `.github/workflows/pages.yml` ejecuta la comprobación de tipos, la compilación, las pruebas del motor y del navegador antes de publicar `dist/` desde `main`. No publica pull requests. Si alguna prueba falla, no se ejecuta el despliegue. La corrección a Ubuntu 24.04 se conserva en ambos trabajos del flujo: Playwright 1.57.0 no pudo instalar Chromium con Ubuntu 26.04. El usuario confirmó la ejecución remota correcta tras esa corrección en v0.5.0. El despliegue de v0.6.0 queda por verificar.
+En `Settings → Pages → Build and deployment → Source`, elegir **GitHub Actions** en lugar de la publicación directa desde la rama. El flujo `.github/workflows/pages.yml` ejecuta la comprobación de tipos, la compilación, las pruebas del motor y del navegador antes de publicar `dist/` desde `main`. No publica pull requests. Si alguna prueba falla, no se ejecuta el despliegue. La corrección a Ubuntu 24.04 se conserva en ambos trabajos del flujo: Playwright 1.57.0 no pudo instalar Chromium con Ubuntu 26.04. El usuario confirmó la ejecución remota correcta tras esa corrección en v0.5.0. El usuario confirmó la ejecución remota correcta de v0.6.0; la ejecución remota de v0.7.1 queda por verificar.
 
 Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la raíz y conservar `.git`; no se retira ningún archivo. No hace falta modificar Settings → Pages nuevamente. En instalaciones anteriores a v0.5.0, seguir primero las instrucciones de migración de esa versión. La URL pública no cambia.
 
@@ -50,4 +52,4 @@ Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la ra
 - [Plan de desarrollo](docs/roadmap.md)
 - [Historial](CHANGELOG.md) y [documentación histórica de v0.4](docs/history-v0.4.md)
 - [Modelo de redes](docs/network-model.md)
-- [Resultados de verificación](docs/verification-v0.7.0.md)
+- [Resultados de verificación](docs/verification-v0.7.1.md)

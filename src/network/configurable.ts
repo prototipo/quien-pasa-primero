@@ -23,6 +23,8 @@ export interface NetworkExercise {
     layout: Layout;
     arms: number[];
     laneCount: 1 | 2;
+    /** Optional per-arm counts for crossings, in the order of arms. */
+    lanesByArm?: (1 | 2)[];
     entries: Entry[];
     vehicles: Vehicle[];
 }
@@ -31,32 +33,37 @@ const turns: Turn[] = ['straight', 'right', 'left'];
 const ids = ['A', 'B', 'C', 'D', 'E', 'F'];
 export const laneId = (d: number, l: number) => `in-${d}-${l}`;
 export const movementId = (d: number, l: number, t: Turn) => `move-${d}-${l}-${t}`;
-export const roundMove = (d: number, t: 'enter' | 'continue' | 'exit') => `round-${d}-${t}`;
+export const roundMove = (d: number, t: 'enter' | 'continue' | 'exit' | 'outward' | 'inner-continue') => `round-${d}-${t}`;
+export const entryCount = (s: NetworkExercise, d: number): 1 | 2 => s.layout === 'round' ? 1 : s.lanesByArm?.[s.arms.indexOf(d)] ?? s.laneCount;
+export const crossWidth = (count: 1 | 2) => count === 1 ? 52 : 78;
+export const laneOffset = (count: 1 | 2, l: number) => count === 1 ? 22 : l === 0 ? 49 : 17;
 export function possibleTurns(arms: number[], count: 1 | 2, d: number, l: number): Turn[] {
     return turns.filter(t => arms.includes(destination(d, t)) && (count === 1 || t === 'straight' || (t === 'right' && l === 0) || (t === 'left' && l === 1)));
 }
-export function createExercise(layout: Layout = 'cross', arms: number[] = layout === 'cross' ? [0, 1, 2, 3] : [0, 1, 2, 3, 4], laneCount: 1 | 2 = 1): NetworkExercise {
-    if (layout === 'round')
-        laneCount = 1;
-    const entries = arms.flatMap(dir => Array.from({ length: laneCount }, (_, lane) => ({ dir, lane, sign: layout === 'round' ? 'yield' : 'none', light: 'none', turns: layout === 'round' ? ['right'] : possibleTurns(arms, laneCount, dir, lane) } as Entry)));
-    return { schemaVersion: 1, layout, arms: [...arms], laneCount, entries, vehicles: [] };
+export function createExercise(layout: Layout = 'cross', arms: number[] = layout === 'cross' ? [0, 1, 2, 3] : [0, 1, 2, 3, 4], laneCount: 1 | 2 = 1, lanesByArm?: (1 | 2)[]): NetworkExercise {
+    const s: NetworkExercise = { schemaVersion: 1, layout, arms: [...arms], laneCount, entries: [], vehicles: [] };
+    if (layout === 'cross' && lanesByArm) s.lanesByArm = [...lanesByArm];
+    s.entries = arms.flatMap(dir => Array.from({ length: entryCount(s, dir) }, (_, lane) => ({ dir, lane, sign: layout === 'round' ? 'yield' : 'none', light: 'none', turns: layout === 'round' ? ['right'] : possibleTurns(arms, entryCount(s, dir), dir, lane) } as Entry)));
+    return s;
 }
 const obj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 export function validateExercise(x: unknown): string | null {
     if (!obj(x) || x.schemaVersion !== 1 || (x.layout !== 'cross' && x.layout !== 'round') || !Array.isArray(x.arms) || !Array.isArray(x.entries) || !Array.isArray(x.vehicles) || typeof x.laneCount !== 'number' || ![1, 2].includes(x.laneCount))
         return 'Formato de ejercicio de red no admitido.';
     const s = x as unknown as NetworkExercise;
-    if (s.arms.length < 3 || s.arms.length > (s.layout === 'round' ? 6 : 4) || new Set(s.arms).size !== s.arms.length || s.arms.some(d => !Number.isInteger(d) || d < 0 || d >= (s.layout === 'round' ? s.arms.length : 4)) || s.arms.some((d, i) => i > 0 && d <= s.arms[i - 1]) || s.layout === 'round' && s.laneCount !== 1)
+    if (s.arms.length < 3 || s.arms.length > (s.layout === 'round' ? 6 : 4) || new Set(s.arms).size !== s.arms.length || s.arms.some(d => !Number.isInteger(d) || d < 0 || d >= (s.layout === 'round' ? s.arms.length : 4)) || s.arms.some((d, i) => i > 0 && d <= s.arms[i - 1]))
         return 'Accesos o número de carriles no admitidos.';
-    if (s.entries.length !== s.arms.length * s.laneCount)
+    if (s.lanesByArm !== undefined && (s.layout !== 'cross' || !Array.isArray(s.lanesByArm) || s.lanesByArm.length !== s.arms.length || s.lanesByArm.some(n => n !== 1 && n !== 2) || Math.max(...s.lanesByArm) !== s.laneCount))
+        return 'Número de carriles por acceso no válido.';
+    if (s.entries.length !== s.arms.reduce((n, d) => n + entryCount(s, d), 0))
         return 'Faltan controles de carril.';
     const keys = new Set<string>();
     for (const e of s.entries) {
-        if (!obj(e) || !s.arms.includes(e.dir) || !Number.isInteger(e.lane) || e.lane < 0 || e.lane >= s.laneCount || !Array.isArray(e.turns) || !['none', 'stop', 'yield', 'priority'].includes(e.sign) || !['none', 'red', 'green', 'amber', 'off'].includes(e.light))
+        if (!obj(e) || !s.arms.includes(e.dir) || !Number.isInteger(e.lane) || e.lane < 0 || e.lane >= entryCount(s, e.dir) || !Array.isArray(e.turns) || !['none', 'stop', 'yield', 'priority'].includes(e.sign) || !['none', 'red', 'green', 'amber', 'off'].includes(e.light))
             return 'Control de carril no admitido.';
         if (s.layout === 'round' && (!['none', 'yield', 'stop'].includes(e.sign) || e.light !== 'none'))
             return 'En esta glorieta no se admiten semáforos ni señales de vía preferente en la entrada.';
-        const allowed = s.layout === 'round' ? ['right'] : possibleTurns(s.arms, s.laneCount, e.dir, e.lane);
+        const allowed = s.layout === 'round' ? ['right'] : possibleTurns(s.arms, entryCount(s, e.dir), e.dir, e.lane);
         if (!e.turns.length || new Set(e.turns).size !== e.turns.length || e.turns.some(t => !allowed.includes(t)) || s.layout === 'round' && e.turns.length !== 1)
             return 'Movimiento no admitido en este carril.';
         const key = laneId(e.dir, e.lane);
@@ -87,32 +94,38 @@ export function buildExercise(s: NetworkExercise): NetworkScene {
     const add = (id: string, road: string, points: Point[], control: Control = neutral) => { const from = id + '-start', to = id + '-end'; network.nodes.push({ id: from, point: points[0] }, { id: to, point: points.at(-1)! }); network.lanes.push({ id, road, from, to, points, control: { ...control } }); };
     const move = (id: string, fromLane: string, toLane: string, turn: Turn, points: Point[]) => network.movements.push({ id, fromLane, toLane, turn, points });
     if (s.layout === 'cross') {
-        const width = s.laneCount === 1 ? 52 : 78, offset = (l: number) => s.laneCount === 1 ? 22 : l === 0 ? 49 : 17;
+        const width = crossWidth(s.laneCount), offset = (d: number, l: number) => laneOffset(entryCount(s, d), l);
         for (const e of s.entries) {
-            const { dir: d, lane: l } = e, x = offset(l);
+            const { dir: d, lane: l } = e, x = offset(d, l);
             add(laneId(d, l), `road-${d}`, [p(-x, -190, d), p(-x, -width, d)], { sign: e.sign, light: e.light });
             add(`out-${d}-${l}`, `road-${d}`, [p(x, -width, d), p(x, -190, d)]);
         }
         for (const e of s.entries)
             for (const t of e.turns) {
-                const { dir: d, lane: l } = e, dest = destination(d, t), x = offset(l), a = p(-x, -width, d), b = p(x, -width, dest), q = width * .25;
-                move(movementId(d, l, t), laneId(d, l), `out-${dest}-${l}`, t, curve(a, p(-x, -q, d), p(x, -q, dest), b));
+                const { dir: d, lane: l } = e, dest = destination(d, t), dl = Math.min(l, entryCount(s, dest) - 1), x = offset(d, l), y = offset(dest, dl), a = p(-x, -width, d), b = p(y, -width, dest), q = width * .25;
+                move(movementId(d, l, t), laneId(d, l), `out-${dest}-${dl}`, t, curve(a, p(-x, -q, d), p(y, -q, dest), b));
             }
     }
     else {
-        const n = s.arms.length, theta = (d: number) => -Math.PI / 2 + d * 2 * Math.PI / n, r = 92, gap = .20;
+        const n = s.arms.length, theta = (d: number) => -Math.PI / 2 + d * 2 * Math.PI / n, r = s.laneCount === 2 ? 108 : 92, inner = 76, reach = r + 30, gap = .20;
         for (const e of s.entries) {
-            const d = e.dir, a = theta(d), start = polar(r, a - gap), end = polar(r, a - 2 * Math.PI / n + gap);
+            const d = e.dir, a = theta(d);
             add(`ring-${d}`, 'ring', arc(r, a - gap, a - 2 * Math.PI / n + gap));
-            add(laneId(d, 0), `road-${d}`, [polar(195, a - gap * .55), polar(122, a - gap)], { sign: e.sign, light: e.light });
-            add(`out-${d}-0`, `road-${d}`, [polar(122, a + gap), polar(195, a + gap * .55)]);
+            if (s.laneCount === 2) add(`inner-${d}`, 'ring', arc(inner, a - gap, a - 2 * Math.PI / n + gap));
+            add(laneId(d, 0), `road-${d}`, [polar(195, a - gap * .55), polar(reach, a - gap)], { sign: e.sign, light: e.light });
+            add(`out-${d}-0`, `road-${d}`, [polar(reach, a + gap), polar(195, a + gap * .55)]);
         }
         for (const d of s.arms) {
             const a = theta(d), prev = (d + 1) % n, incoming = `ring-${prev}`, outgoing = `ring-${d}`;
             const end = polar(r, a + gap), start = polar(r, a - gap);
             move(roundMove(d, 'continue'), incoming, outgoing, 'straight', arc(r, a + gap, a - gap));
-            move(roundMove(d, 'enter'), laneId(d, 0), outgoing, 'right', [polar(122, a - gap), start]);
-            move(roundMove(d, 'exit'), incoming, `out-${d}-0`, 'right', [end, polar(122, a + gap)]);
+            move(roundMove(d, 'enter'), laneId(d, 0), outgoing, 'right', [polar(reach, a - gap), start]);
+            move(roundMove(d, 'exit'), incoming, `out-${d}-0`, 'right', [end, polar(reach, a + gap)]);
+            if (s.laneCount === 2) {
+                move(roundMove(d, 'inner-continue'), `inner-${prev}`, `inner-${d}`, 'straight', arc(inner, a + gap, a - gap));
+                // Local lane change, never a direct exit from the inner lane.
+                move(roundMove(d, 'outward'), `inner-${prev}`, outgoing, 'right', Array.from({length:25}, (_,i) => polar(inner + (r-inner)*i/24, a+gap-2*gap*i/24)));
+            }
         }
     }
     return { network, participants: s.vehicles.map(v => ({ ...v, kind: 'car' })) };
@@ -120,8 +133,9 @@ export function buildExercise(s: NetworkExercise): NetworkScene {
 export function movementLabel(s: NetworkExercise, m: Movement): string {
     const parts = m.id.split('-'), d = Number(parts[1]);
     if (s.layout === 'round')
-        return `Acceso ${d + 1} · ${parts[2] === 'enter' ? 'entrar' : parts[2] === 'continue' ? 'seguir por la glorieta' : 'salir'}`;
-    return `${DIRNAME[d]} · carril ${Number(parts[2]) + 1} · ${TURNS[m.turn]}`;
+        return `Acceso ${d + 1} · ${parts[2] === 'enter' ? 'entrar' : parts[2] === 'continue' ? 'seguir por el exterior' : parts[2] === 'inner' ? 'seguir por el interior' : parts[2] === 'outward' ? 'cambiar al exterior (sin salir)' : 'salir por el exterior'}`;
+    const target=m.toLane.split('-');
+    return `${DIRNAME[d]} · carril ${Number(parts[2]) + 1} · ${TURNS[m.turn]} → ${DIRNAME[Number(target[1])]} ${Number(target[2])+1}`;
 }
 /** Local maneuver resolution, not a whole journey. Unmodeled conflicts stay unresolved. */
 export function solveExercise(s: NetworkExercise): Result {
@@ -145,7 +159,10 @@ export function solveExercise(s: NetworkExercise): Result {
     for (let i = 0; i < active.length; i++)
         for (let j = i + 1; j < active.length; j++) {
             const a = active[i], b = active[j], ma = moves.get(a.movementId)!, mb = moves.get(b.movementId)!;
-            if (movementConflict(ma, mb, 20) === 'none')
+            // A lateral move must respect the vehicle occupying the adjacent outer lane
+            // at the same sector, even if its local exit polyline diverges.
+            const sameSectorOuter = s.layout === 'round' && ((ma.id.endsWith('-outward') && mb.fromLane.startsWith('ring-')) || (mb.id.endsWith('-outward') && ma.fromLane.startsWith('ring-'))) && ma.id.split('-')[1] === mb.id.split('-')[1];
+            if (!sameSectorOuter && movementConflict(ma, mb, 20) === 'none')
                 continue;
             if (s.layout === 'round') {
                 const ea = ma.fromLane.startsWith('in-'), eb = mb.fromLane.startsWith('in-');
@@ -153,8 +170,14 @@ export function solveExercise(s: NetworkExercise): Result {
                     const [x, y] = ea ? [b, a] : [a, b];
                     r.edges.push({ from: x.id, to: y.id, why: 'El vehículo que ya circula por la glorieta tiene preferencia en la maniobra de entrada.', ref: 'Art. 57.1.c / 56' });
                 }
-                else
-                    r.unknown.push({ a: a.id, b: b.id, why: 'Conflicto circular no resuelto por este modelo local.' });
+                else {
+                    const changeA = ma.id.endsWith('-outward'), changeB = mb.id.endsWith('-outward');
+                    // A car already occupying the target outer lane has priority over the lane change.
+                    if (changeA !== changeB && (changeA ? mb.fromLane : ma.fromLane).startsWith('ring-') && (changeA ? ma.toLane.split('-')[1] : mb.toLane.split('-')[1]) === (changeA ? mb.id.split('-')[1] : ma.id.split('-')[1])) {
+                        const [x,y] = changeA ? [b,a] : [a,b];
+                        r.edges.push({from:x.id,to:y.id,why:'Quien ocupa el carril exterior tiene preferencia frente a quien pretende cambiar a él.',ref:'Art. 74.2'});
+                    } else r.unknown.push({ a: a.id, b: b.id, why: 'Conflicto circular no resuelto por este modelo local.' });
+                }
             }
             else {
                 const da = Number(ma.fromLane.split('-')[1]), db = Number(mb.fromLane.split('-')[1]), ca = control(ma), cb = control(mb);
@@ -192,7 +215,7 @@ export function solveExercise(s: NetworkExercise): Result {
     return r;
 }
 export function randomExercise(rng: () => number = Math.random, layout: Layout = rng() < .5 ? 'cross' : 'round'): NetworkExercise {
-    const n = 3 + Math.floor(rng() * (layout === 'round' ? 4 : 2)), missing = Math.floor(rng() * 4), arms = layout === 'round' ? Array.from({ length: n }, (_, i) => i) : [0, 1, 2, 3].filter(d => n === 4 || d !== missing), s = createExercise(layout, arms, layout === 'cross' && rng() < .5 ? 2 : 1);
+    const n = 3 + Math.floor(rng() * (layout === 'round' ? 4 : 2)), missing = Math.floor(rng() * 4), arms = layout === 'round' ? Array.from({ length: n }, (_, i) => i) : [0, 1, 2, 3].filter(d => n === 4 || d !== missing), count = rng() < .5 ? 2 : 1, perArm = layout === 'cross' && rng() < .5 ? arms.map((): 1|2 => rng() < .5 ? 1 : 2) : undefined, s = createExercise(layout, arms, perArm ? Math.max(...perArm) as 1|2 : count, perArm);
     if (layout === 'cross') {
         const phase = rng() < .5, axis = Math.floor(rng() * 2);
         for (const e of s.entries) {

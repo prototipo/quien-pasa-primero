@@ -132,7 +132,7 @@ with sync_playwright() as p:
         page.locator('#case-select').select_option(str(i));expect(page.locator('.officer-symbol')).to_be_visible()
     # Configurable exercises and the separately versioned JSON round trip.
     page.locator('#network-open').click()
-    for i in range(11):
+    for i in range(18):
         page.locator('#network-preset').select_option(str(i))
         r=page.evaluate('(i)=>Cruces.solveExercise(Cruces.networkClassics[i].scenario)',i)
         if r['status']!='solved':page.locator('#network-uncertain').check()
@@ -140,7 +140,30 @@ with sync_playwright() as p:
             for id in r['orders'][0]:page.locator(f'[data-net-pick={id}]').click()
         page.locator('#network-check').click()
         expect(page.locator('#network-feedback')).to_contain_text('Respuesta correcta')
+    # Direct diagram selection, keyboard selection and valid sequence animation.
+    page.locator('#network-preset').select_option('14')
+    page.locator('[data-network-car=B]').click()
+    page.locator('[data-network-car=A]').focus();page.keyboard.press('Enter')
+    expect(page.locator('#network-order')).to_have_text('B → A')
+    page.locator('#network-check').click();expect(page.locator('#network-feedback')).to_contain_text('Respuesta correcta')
+    page.locator('#network-replay').click();page.wait_for_timeout(2000)
+    assert page.locator('[data-network-car=B]').evaluate('(e)=>e.style.opacity')=='0'
+    assert page.locator('[data-network-car=A]').evaluate('(e)=>e.style.opacity')=='0'
+    page.locator('#network-reset').click();assert page.locator('[data-network-car=A]').evaluate('(e)=>e.style.opacity')==''
+    # Asymmetric entry editing and JSON roundtrip.
+    page.locator('#network-layout').select_option('cross')
+    page.locator('#network-lanes').select_option('1')
+    page.locator('[data-net-arm="0"]').select_option('2')
+    assert page.locator('[data-net-sign]').count()==5
+    page.locator('#network-add').click()
+    with page.expect_download() as downloaded:page.locator('#network-export').click()
+    saved_asym=downloaded.value.path()
+    page.locator('#network-layout').select_option('round')
+    page.locator('#network-import').set_input_files(saved_asym)
+    expect(page.locator('[data-net-arm="0"]')).to_have_value('2')
+    expect(page.locator('[data-net-arm="1"]')).to_have_value('1')
     page.locator('#network-layout').select_option('round');page.locator('#network-arms').select_option('6')
+    page.locator('#network-lanes').select_option('2')
     page.locator('#network-add').click();page.locator('#network-add').click();page.locator('#network-overlay').check()
     expect(page.locator('#network-drawing svg')).to_be_visible()
     assert page.locator('[data-net-sign]').count()==6
@@ -149,10 +172,10 @@ with sync_playwright() as p:
     page.locator('#network-layout').select_option('cross');page.locator('#network-lanes').select_option('2')
     assert page.locator('[data-net-sign]').count()==8
     page.locator('#network-import').set_input_files(saved)
-    expect(page.locator('#network-layout')).to_have_value('round');expect(page.locator('#network-arms')).to_have_value('6')
+    expect(page.locator('#network-layout')).to_have_value('round');expect(page.locator('#network-arms')).to_have_value('6');expect(page.locator('#network-lanes')).to_have_value('2')
     assert page.locator('[data-net-vehicle]').count()==2
     page.locator('#network-random').click();expect(page.locator('#network-drawing svg')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
-    print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop, new symbols, 11 network presets and JSON roundtrip: OK')
+    print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop, new symbols, 18 network presets, direct selection, replay, asymmetric/multilane JSON roundtrip: OK')
     browser.close()

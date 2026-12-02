@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## 0.7.1
+
+- Carriles por sentido configurables de forma independiente en cada acceso de los cruces; nuevas conexiones cuando la anchura de origen y destino difiere.
+- Glorietas convencionales de dos carriles circulares, con entrada y salida por el exterior, continuación por ambos carriles y cambio local al exterior respetando a quien circula por él (art. 74.2).
+- Selección directa y por teclado de los coches del editor de redes; reproducción secuencial de respuestas válidas con orientación sobre la trayectoria.
+- Siete nuevos ejercicios de red (18 en total); ampliación de la generación aleatoria y del esquema JSON sin invalidar los archivos de v0.7.0.
+- Nueva referencia de regresión de 4.000 ejercicios de red de v0.7.0; pruebas de anchuras, cambios de carril y geometría de animaciones. Se conserva el resto de la regresión.
+- No se incluyen colas, recorridos completos, simulación temporal ni glorietas con canalización especial.
+
 ## 0.7.0
 
 - Editor adicional de redes con cruces de tres o cuatro accesos, uno o dos carriles por sentido, y glorietas de un carril con tres a seis accesos.

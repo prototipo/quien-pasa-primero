@@ -1,7 +1,7 @@
-import { buildExercise, type NetworkExercise } from '../network/configurable';
+import { buildExercise, entryCount, crossWidth, type NetworkExercise } from '../network/configurable';
 import { DIRNAME } from '../domain/constants';
 import type { Sign, Light } from '../domain/types';
-import type { Point } from '../network/types';
+import type { Point, RoadLane, Movement } from '../network/types';
 const colors = ['#246bd7', '#dc524b', '#e6a51a', '#8957c6', '#087f79', '#b45586'];
 const line = (pts: Point[]) => pts.map(p => p.map(x => x.toFixed(2)).join(',')).join(' ');
 function signal(x: number, y: number, sign: Sign, light: Light) {
@@ -9,15 +9,31 @@ function signal(x: number, y: number, sign: Sign, light: Light) {
     const lights = light === 'none' ? '' : `<g transform="translate(${sign === 'none' ? 0 : 17} 0)"><rect x="-6" y="-14" width="12" height="28" rx="3" fill="#24343a" stroke="white"/>${['red', 'amber', 'green'].map((l, i) => `<circle cy="${(i - 1) * 8}" r="3.5" fill="${light === l ? ['#ff4949', '#ffd458', '#5ae475'][i] : '#68746d'}"/>`).join('')}</g>`;
     return `<g transform="translate(${x} ${y})">${signBody}${lights}</g>`;
 }
+/** The drawn starting pose and animation share exactly the same polyline. */
+export function vehiclePath(l: RoadLane, m: Movement): Point[] {
+    const p = l.points, end = p.at(-1)!, prev = p[p.length-2];
+    const dx=end[0]-prev[0], dy=end[1]-prev[1], d=Math.hypot(dx,dy);
+    const start: Point = [end[0]-dx/d*43,end[1]-dy/d*43];
+    return [...(l.road==='ring' ? p.slice(Math.floor(p.length/2)) : [start,end]), ...m.points.slice(1)];
+}
+export function poseAt(path: Point[], progress: number) {
+    const lengths = path.slice(1).map((b,i)=>Math.hypot(b[0]-path[i][0],b[1]-path[i][1]));
+    let target=Math.max(0,Math.min(1,progress))*lengths.reduce((a,b)=>a+b,0);
+    let i=0; while(i<lengths.length-1 && target>lengths[i]) target-=lengths[i++];
+    const a=path[i], b=path[i+1], t=target/lengths[i], x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
+    return {x,y,angle:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI-90};
+}
 export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
     const { network } = buildExercise(s), moves = new Map(network.movements.map(m => [m.id, m])), lanes = new Map(network.lanes.map(l => [l.id, l]));
     let out = '<svg viewBox="-255 -235 510 470" role="img" aria-label="Red de carriles y trayectorias"><defs><marker id="network-arrow" markerWidth="5" markerHeight="5" refX="5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#f5f4e3"/></marker></defs><rect x="-255" y="-235" width="510" height="470" fill="#b8cdb2"/>';
     const draw = (pts: Point[], stroke: string, width: number, extra = '') => `<polyline points="${line(pts)}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
     if (s.layout === 'cross') {
-        const w = s.laneCount === 1 ? 52 : 78;
+        const w = crossWidth(s.laneCount);
         out += `<rect x="${-w}" y="${-w}" width="${2 * w}" height="${2 * w}" fill="#485459"/>`;
-        for (const d of s.arms)
-            out += `<g transform="rotate(${90 * d})"><rect x="${-w}" y="-235" width="${2 * w}" height="${235 - w + 1}" fill="#485459"/><path d="M0 -235V${-w} M${-w} -235V${-w} M${w} -235V${-w}" stroke="#e7e8d9" stroke-width="1.5" fill="none"/>${s.laneCount === 2 ? `<path d="M-33 -235V${-w} M33 -235V${-w}" stroke="#e7e8d9" stroke-dasharray="9 7" fill="none"/>` : ''}</g>`;
+        for (const d of s.arms) {
+            const aw = crossWidth(entryCount(s,d));
+            out += `<g transform="rotate(${90 * d})"><rect x="${-aw}" y="-235" width="${2 * aw}" height="${235 - w + 1}" fill="#485459"/><path d="M0 -235V${-w} M${-aw} -235V${-w} M${aw} -235V${-w}" stroke="#e7e8d9" stroke-width="1.5" fill="none"/>${entryCount(s,d) === 2 ? `<path d="M-33 -235V${-w} M33 -235V${-w}" stroke="#e7e8d9" stroke-dasharray="9 7" fill="none"/>` : ''}</g>`;
+        }
         for (const d of s.arms) {
             const a = d * Math.PI / 2 - Math.PI / 2;
             out += `<text x="${Math.cos(a) * 212}" y="${Math.sin(a) * 212 + 4}" font-size="11" fill="white" text-anchor="middle" paint-order="stroke" stroke="#485459" stroke-width="3">${DIRNAME[d]}</text>`;
@@ -29,12 +45,14 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
             const far: Point = [outer[0] * 1.65, outer[1] * 1.65];
             out += draw([far, ...(l.id.startsWith('in-') ? l.points : [...l.points].reverse())], '#485459', 32);
         }
-        out += '<circle r="92" fill="none" stroke="#485459" stroke-width="34"/><circle r="75" fill="none" stroke="#e7e8d9" stroke-width="1.4"/>';
+        const outside = s.laneCount===2 ? 125 : 109;
+        out += `<circle r="92" fill="none" stroke="#485459" stroke-width="${s.laneCount===2?66:34}"/><circle r="${s.laneCount===2?59:75}" fill="none" stroke="#e7e8d9" stroke-width="1.4"/>`;
+        if(s.laneCount===2) out+='<circle r="92" fill="none" stroke="#e7e8d9" stroke-width="1.5" stroke-dasharray="8 6"/>';
         for (const d of s.arms) {
             const a = -Math.PI / 2 + d * 2 * Math.PI / s.arms.length, b = a + 2 * Math.PI / s.arms.length;
             const xy = (r: number, t: number) => [r * Math.cos(t), r * Math.sin(t)];
-            const p = xy(109, a + .37), q = xy(109, b - .37), label = xy(216, a);
-            out += `<path d="M${p.join(' ')} A109 109 0 0 1 ${q.join(' ')}" stroke="#e7e8d9" stroke-width="1.5" fill="none"/><text x="${label[0]}" y="${label[1] + 4}" text-anchor="middle" font-size="11" font-weight="bold" fill="#253d36" paint-order="stroke" stroke="#b8cdb2" stroke-width="4">${d + 1}</text>`;
+            const p = xy(outside, a + .37), q = xy(outside, b - .37), label = xy(216, a);
+            out += `<path d="M${p.join(' ')} A${outside} ${outside} 0 0 1 ${q.join(' ')}" stroke="#e7e8d9" stroke-width="1.5" fill="none"/><text x="${label[0]}" y="${label[1] + 4}" text-anchor="middle" font-size="11" font-weight="bold" fill="#253d36" paint-order="stroke" stroke="#b8cdb2" stroke-width="4">${d + 1}</text>`;
         }
     }
     for (const l of network.lanes) {
@@ -59,13 +77,12 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
             out += `<circle cx="${n.point[0]}" cy="${n.point[1]}" r="3" fill="white" stroke="#20584b"/>`;
     }
     for (const v of s.vehicles) {
-        const m = moves.get(v.movementId)!, l = lanes.get(m.fromLane)!, p = l.points;
-        const end = p.at(-1)!, prev = p[p.length - 2], dx = end[0] - prev[0], dy = end[1] - prev[1], d = Math.hypot(dx, dy);
-        const start: Point = l.road === 'ring' ? p[Math.floor(p.length / 2)] : [end[0] - dx / d * 43, end[1] - dy / d * 43];
+        const m = moves.get(v.movementId)!, l = lanes.get(m.fromLane)!;
+        const path=vehiclePath(l,m), pose=poseAt(path,0), start:Point=[pose.x,pose.y];
         const c = colors[v.id.charCodeAt(0) - 65];
-        out += draw(m.points, c, 3, 'stroke-dasharray="6 4" marker-end="url(#network-arrow)"');
-        const angle = Math.atan2(dy, dx) * 180 / Math.PI - 90;
-        out += `<g transform="translate(${start[0]} ${start[1]})"><g transform="rotate(${angle})"><rect x="-10" y="-20" width="20" height="40" rx="5" fill="${c}" stroke="#24383a" stroke-width="1.5"/><path d="M-7 -11H7L6 -4H-6Z M-6 7H6L7 12H-7Z" fill="#263a43"/><path d="M-7 17h4 m6 0h4" stroke="#fff4cb" stroke-width="2.5"/></g><circle r="9" fill="${c}" stroke="white"/><text y="4" text-anchor="middle" fill="${v.id === 'C' ? '#222' : 'white'}" font-size="11" font-weight="bold">${v.id}</text>${order.includes(v.id) ? `<circle cx="15" cy="-15" r="8" fill="white"/><text x="15" y="-12" text-anchor="middle" font-size="10" font-weight="bold">${order.indexOf(v.id) + 1}</text>` : ''}</g>`;
+        out += draw(m.points, c, 3, 'stroke-dasharray="6 4" marker-end="url(#network-arrow)" pointer-events="none"');
+        const angle = pose.angle;
+        out += `<g data-network-car="${v.id}" class="svgcar" tabindex="0" role="button" aria-label="Seleccionar coche ${v.id}" aria-pressed="${order.includes(v.id)}" transform="translate(${start[0]} ${start[1]})"><g data-network-body transform="rotate(${angle})"><rect x="-10" y="-20" width="20" height="40" rx="5" fill="${c}" stroke="#24383a" stroke-width="1.5"/><path d="M-7 -11H7L6 -4H-6Z M-6 7H6L7 12H-7Z" fill="#263a43"/><path d="M-7 17h4 m6 0h4" stroke="#fff4cb" stroke-width="2.5"/></g><circle r="9" fill="${c}" stroke="white"/><text y="4" text-anchor="middle" fill="${v.id === 'C' ? '#222' : 'white'}" font-size="11" font-weight="bold">${v.id}</text>${order.includes(v.id) ? `<circle cx="15" cy="-15" r="8" fill="white"/><text x="15" y="-12" text-anchor="middle" font-size="10" font-weight="bold">${order.indexOf(v.id) + 1}</text>` : ''}</g>`;
     }
     return out + '</svg>';
 }

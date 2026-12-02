@@ -26,5 +26,12 @@ export const networkClassics: NetworkClassic[] = [
     example('Todos los semáforos en rojo', (() => { const s = createExercise(); for (const e of s.entries)
         e.light = 'red'; return s; })(), ['move-0-0-straight', 'move-3-0-straight'], [[]]),
     example('Cuatro coches en conflicto circular', createExercise(), four.map(d => `move-${d}-0-straight`), [], 'cycle'),
-    example('Fase semafórica conflictiva: no evaluable', (() => { const s = createExercise(); s.entries.find(e => e.dir === 0)!.light = 'green'; s.entries.find(e => e.dir === 3)!.light = 'green'; return s; })(), ['move-0-0-straight', 'move-3-0-straight'], [], 'uncertain')
+    example('Fase semafórica conflictiva: no evaluable', (() => { const s = createExercise(); s.entries.find(e => e.dir === 0)!.light = 'green'; s.entries.find(e => e.dir === 3)!.light = 'green'; return s; })(), ['move-0-0-straight', 'move-3-0-straight'], [], 'uncertain'),
+    example('Cruce asimétrico: STOP en la vía de un carril', (()=>{const s=createExercise('cross',four,2,[2,1,2,1]);s.entries.find(e=>e.dir===3)!.sign='stop';return s;})(), ['move-0-0-straight','move-3-0-straight'], [['A','B']]),
+    example('Reducción a un carril: conflicto sin prioridad atribuida',createExercise('cross',four,2,[2,1,1,1]),['move-0-0-straight','move-0-1-straight'],[],'uncertain'),
+    example('Glorieta de dos carriles: entrada frente al exterior',createExercise('round',five,2),['round-0-enter','round-0-continue'],[['B','A']]),
+    example('Glorieta: cambio al exterior y coche en ese carril',createExercise('round',five,2),['round-0-outward','round-0-continue'],[['B','A']]),
+    example('Glorieta: cambio al exterior junto a una salida',createExercise('round',five,2),['round-0-outward','round-0-exit'],[['B','A']]),
+    example('Glorieta: continuación por carriles separados',createExercise('round',five,2),['round-0-inner-continue','round-0-continue'],[['A','B'],['B','A']]),
+    example('Glorieta: entrada y cambio al exterior en el mismo sector',createExercise('round',five,2),['round-0-enter','round-0-outward'],[['B','A']])
 ];

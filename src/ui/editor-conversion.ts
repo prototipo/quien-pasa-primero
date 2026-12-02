@@ -6,9 +6,12 @@ import { createExercise, movementId, crossingMove, solveExercise, validateExerci
 
 /** Copy only supported ordinary one-lane crossings; never discard unsupported information. */
 export function copyBasicCrossing(s: Scenario): NetworkExercise | null {
-    if (validate(s) || s.extension || isRound(s) || twoLanes(s) || s.skew || s.phasePlan || s.blockedExits?.length || agent(s) !== 'none' || s.controls.some(c => c.unpaved || !['none', 'off', 'red', 'green', 'amber'].includes(c.light))) return null;
+    if (validate(s) || s.extension || isRound(s) || twoLanes(s) || s.skew || s.phasePlan || s.blockedExits?.length || s.controls.some(c => !['none', 'off', 'red', 'green', 'amber', 'flash'].includes(c.light))) return null;
     const arms = [0,1,2,3].filter(d => d !== s.missing);
     const network = createExercise('cross', arms, 1);
+    if (agent(s) !== 'none') network.agent = agent(s);
+    const unpaved = arms.filter(d=>s.controls[d].unpaved);
+    if (unpaved.length) network.unpavedArms=unpaved;
     for (const e of network.entries) {
         e.sign = s.controls[e.dir].sign;
         e.light = s.controls[e.dir].light;

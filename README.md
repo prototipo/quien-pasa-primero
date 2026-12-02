@@ -1,10 +1,16 @@
-# ¿Quién pasa primero? — v0.7.5
+# ¿Quién pasa primero? — v0.7.6
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.7.5
+## Versión 0.7.6
+
+Segunda etapa de la unificación: órdenes estáticas de agentes en cruces ortogonales, amarillo intermitente, superficie sin pavimentar por acceso y cierre físico de carriles por obras. Ocho ejemplos nuevos (37 de red en total) y generador aleatorio independiente. La barrera física impide el paso aunque el semáforo esté verde; no se presupone que una orden de agente retire la barrera. Los agentes también pueden ordenar detenerse a los vehículos prioritarios. El amarillo intermitente no elimina las obligaciones de STOP. Las configuraciones con información insuficiente se rechazan o declaran no evaluables. Se mantienen los dos formatos JSON, con campos opcionales compatibles con los archivos anteriores.
+
+El traslado de estrechamientos con circulación alterna, personal de obras, incorporaciones, flechas semafóricas complementarias y pasos a nivel al modelo generalizado queda pendiente. Esas situaciones siguen disponibles en el editor básico. No se modifican las reglas ni la geometría del motor original. Véase [verificación de v0.7.6](docs/verification-v0.7.6.md) y [limitaciones](docs/limitations.md).
+
+## Versión 0.7.5 (histórico)
 
 Primera etapa de la unificación del motor. El editor avanzado incorpora un selector de tipo de participante para coches, motocicletas, camiones, bicicletas, ambulancias ordinarias y urgentes, tranvías, grupos de ciclistas y usuarios de pasos transversales. Hay once nuevos ejemplos (29 en total) y un generador independiente de cruces mixtos. El campo opcional `kind` conserva la compatibilidad con los JSON anteriores; si falta, el participante es un coche. Los pasos transversales tienen conexiones propias `crossing-N`, asociadas a un acceso, y marcas cuando corresponde. La representación de los grupos de ciclistas presupone que el primer integrante ya ha entrado legalmente en el cruce.
 
@@ -62,4 +68,4 @@ Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la ra
 - [Plan de desarrollo](docs/roadmap.md)
 - [Historial](CHANGELOG.md) y [documentación histórica de v0.4](docs/history-v0.4.md)
 - [Modelo de redes](docs/network-model.md)
-- [Resultados de verificación](docs/verification-v0.7.3.md)
+- [Resultados de verificación](docs/verification-v0.7.6.md)

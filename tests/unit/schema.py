@@ -10,7 +10,7 @@ Draft202012Validator.check_schema(schema);validator=Draft202012Validator(schema)
 for i,s in enumerate(cases):
     errors=list(validator.iter_errors(s));assert not errors,(i,s.get('title'),[e.message for e in errors])
 print(f'JSON Schema: {len(cases)} exported scenarios (59 classic + 220 random) conform')
-network_code="""const E=require('./.build/index.js');let seed=707;const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);const cases=E.networkClassics.map(c=>c.scenario);for(let i=0;i<200;i++)cases.push(E.randomExercise(rng,i%2?'cross':'round'),E.randomUsersExercise(rng));console.log(JSON.stringify(cases));"""
+network_code="""const E=require('./.build/index.js');let seed=707;const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);const cases=E.networkClassics.map(c=>c.scenario);for(let i=0;i<200;i++)cases.push(E.randomExercise(rng,i%2?'cross':'round'),E.randomUsersExercise(rng),E.randomRegulatedExercise(rng));console.log(JSON.stringify(cases));"""
 network_cases=json.loads(subprocess.check_output(['node','-e',network_code],cwd=root))
 network_schema=json.loads((root/'content/schemas/network-exercise.schema.json').read_text(encoding='utf-8'))
 Draft202012Validator.check_schema(network_schema);network_validator=Draft202012Validator(network_schema)

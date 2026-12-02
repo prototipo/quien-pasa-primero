@@ -76,7 +76,8 @@
               "off",
               "green",
               "red",
-              "amber"
+              "amber",
+              "flash"
             ]
           },
           "turns": {
@@ -91,6 +92,9 @@
                 "left"
               ]
             }
+          },
+          "temporaryClosed": {
+            "type": "boolean"
           }
         }
       }
@@ -147,6 +151,24 @@
           2
         ]
       }
+    },
+    "agent": {
+      "enum": [
+        "none",
+        "ns",
+        "ew",
+        "all"
+      ]
+    },
+    "unpavedArms": {
+      "type": "array",
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3
+      }
     }
   },
   "allOf": [
@@ -183,11 +205,23 @@
                 }
               }
             }
+          },
+          "agent": {
+            "const": "none"
           }
         },
         "not": {
-          "required": [
-            "lanesByArm"
+          "anyOf": [
+            {
+              "required": [
+                "lanesByArm"
+              ]
+            },
+            {
+              "required": [
+                "unpavedArms"
+              ]
+            }
           ]
         }
       }

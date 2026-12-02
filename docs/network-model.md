@@ -23,3 +23,8 @@ El controlador reproduce respuestas válidas con la polilínea del carril de ori
 ## Corrección de las trayectorias (v0.7.2)
 
 Para el giro derecho del cruce ortogonal, los dos controles de la curva cúbica se sitúan en las tangentes de entrada y salida, a una distancia de 0,5522847498 veces el espacio disponible hasta su intersección. De esta forma la curva permanece dentro del rectángulo delimitado por sus extremos y progresa en ambas coordenadas sin retrocesos. Se mantienen los nodos, conexiones, reglas y formatos de escenarios. La prolongación sobre el carril de destino para dibujo y animación no se incorpora al cálculo de los conflictos locales. Se conserva el modelo histórico de rutas de las plantillas y se corrige su representación visual en `src/ui/display-route.ts`.
+
+
+## Regulación v0.7.6
+
+El formato `NetworkExercise` incorpora `agent` (opcional: `none`, `ns`, `ew`, `all`), `unpavedArms` (opcional, lista de accesos), `entries[].temporaryClosed` (opcional, barrera física) y el valor `flash` para `entries[].light`. No se requieren cambios a los JSON anteriores. El motor evalúa primero la imposibilidad física de atravesar una barrera, después las órdenes del agente y luego la señalización aplicable. La superficie se traslada al control del carril de entrada. Las reglas de precedencia se aplican después de excluir los participantes bloqueados; se mantienen los resultados inciertos cuando faltan datos. El control de un agente se restringe a cruces ortogonales y el modelo no representa órdenes individuales a pasos transversales ni grupos ya en el cruce.

@@ -172,6 +172,25 @@ with sync_playwright() as p:
             for id in r['orders'][0]:page.locator(f'[data-net-pick={id}]').click()
         page.locator('#network-check').click()
         expect(page.locator('#network-feedback')).to_contain_text('Respuesta correcta')
+    # Officer, temporary barrier and road surface, including JSON roundtrip.
+    page.locator('#network-preset').select_option('29')
+    expect(page.locator('#network-agent')).to_have_value('ns')
+    expect(page.locator('#network-drawing .officer-symbol')).to_be_visible()
+    page.locator('#network-agent').select_option('none')
+    expect(page.locator('#network-drawing .officer-symbol')).to_have_count(0)
+    page.locator('[data-net-closed="0"]').check()
+    expect(page.locator('#network-drawing .network-closure')).to_be_visible()
+    page.locator('[data-net-surface="3"]').check()
+    page.locator('[data-net-light="3"]').select_option('flash')
+    with page.expect_download() as downloaded:page.locator('#network-export').click()
+    saved_regulation=downloaded.value.path()
+    page.locator('#network-preset').select_option('0')
+    page.locator('#editor-import').set_input_files(saved_regulation)
+    expect(page.locator('[data-net-closed="0"]')).to_be_checked()
+    expect(page.locator('[data-net-surface="3"]')).to_be_checked()
+    expect(page.locator('[data-net-light="3"]')).to_have_value('flash')
+    page.locator('#network-random-regulated').click()
+    expect(page.locator('#network-drawing svg')).to_be_visible()
     # Mixed participant types, symbols, and JSON roundtrip.
     page.locator('#network-preset').select_option('18')
     expect(page.locator('[data-net-kind="1"]')).to_have_value('moto')
@@ -246,5 +265,5 @@ with sync_playwright() as p:
     expect(page.locator('#scene')).to_be_visible()
     assert page.locator('.tabs button.active').count()==1
     assert not errors,errors
-    print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop, new symbols, 29 network presets, direct selection, replay, asymmetric/multilane JSON roundtrip, unified editor, safe transfer and common importer: OK')
+    print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop, new symbols, 37 network presets and regulation, direct selection, replay, asymmetric/multilane JSON roundtrip, unified editor, safe transfer and common importer: OK')
     browser.close()

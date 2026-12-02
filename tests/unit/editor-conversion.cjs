@@ -10,7 +10,7 @@ assert.deepEqual(copied.vehicles,[{id:'A',movementId:'move-0-0-straight'},{id:'B
 const original = JSON.stringify(sample);
 copied.entries[0].sign='none';
 assert.equal(JSON.stringify(sample),original);
-const rejected = [E.roundCase(),E.laneCase(),E.phaseCase(),E.jamCase(),E.extensionCase('rail','moving'), E.make({cars:[[0],[3]],agent:'all'}), E.make({cars:[[0],[3]],lights:{0:'flash'}}), E.make({cars:[[0],[3]],unpaved:[0,2]}), E.make({cars:[[0],[3]],skew:true})];
+const rejected = [E.roundCase(),E.laneCase(),E.phaseCase(),E.jamCase(),E.extensionCase('rail','moving'), E.make({cars:[[0],[3]],skew:true})];
 for(const s of rejected)assert.equal(copyBasicCrossing(s),null,s.title);
 let seed=740, copiedCount=0, refusedCount=0;
 const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);

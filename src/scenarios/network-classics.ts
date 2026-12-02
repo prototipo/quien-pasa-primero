@@ -53,3 +53,18 @@ networkClassics.push(
     userExample('Paso de peatones en otro acceso','move-0-0-straight','crossing-1','ped',[['A','B'],['B','A']]),
     userExample('Camión: no adquiere prioridad por tamaño','move-0-0-straight','move-1-0-straight','truck',[['A','B']])
 );
+
+// Snapshot exercises: the officer's orders concern stationary approaches.
+function regulatedExample(title:string, configure:(s:NetworkExercise)=>void, orders:string[][], moves=['move-0-0-straight','move-3-0-straight']):NetworkClassic {
+    const s=createExercise();configure(s);return example(title,s,moves,orders);
+}
+networkClassics.push(
+    regulatedExample('Agente: norte-sur autorizado aunque el semáforo esté rojo',s=>{s.agent='ns';s.entries[0].light='red';s.entries[0].sign='stop';s.entries[3].light='green';},[['A']]),
+    regulatedExample('Agente: este-oeste autorizado',s=>{s.agent='ew';s.entries[0].light='green';s.entries[3].light='red';},[['B']]),
+    regulatedExample('Agente: brazo levantado, todos detenidos',s=>{s.agent='all';s.entries[0].light='green';},[[]]),
+    regulatedExample('Agente: giro a la izquierda y sentido contrario',s=>{s.agent='ns';s.entries[0].light='red';},[['B','A']],['move-0-0-left','move-2-0-straight']),
+    regulatedExample('Obras: carril cerrado pese a la luz verde',s=>{s.entries[0].temporaryClosed=true;s.entries[0].light='green';s.entries[3].light='green';},[['B']]),
+    regulatedExample('Vía pavimentada frente a acceso sin pavimentar',s=>{s.unpavedArms=[3];},[['A','B']]),
+    regulatedExample('Amarillo intermitente con STOP',s=>{s.entries[3].light='flash';s.entries[3].sign='stop';},[['A','B']]),
+    regulatedExample('Amarillo intermitente frente a verde',s=>{s.entries[0].light='green';s.entries[3].light='flash';},[['A','B']])
+);

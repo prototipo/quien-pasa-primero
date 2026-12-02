@@ -1,6 +1,6 @@
-import { createExercise, buildExercise, validateExercise, solveExercise, randomExercise, randomUsersExercise, movementsForKind, movementLabel, possibleTurns, entryCount, type NetworkExercise, type Layout } from '../network/configurable';
+import { createExercise, buildExercise, validateExercise, solveExercise, randomExercise, randomUsersExercise, randomRegulatedExercise, movementsForKind, movementLabel, possibleTurns, entryCount, type NetworkExercise, type Layout } from '../network/configurable';
 import { DIRNAME, LIGHTS, SIGNS, TURNS, KINDS, kind } from '../domain/constants';
-import type { Kind, Light, Sign, Turn } from '../domain/types';
+import type { Agent, Kind, Light, Sign, Turn } from '../domain/types';
 import { drawing, participantPath, poseAt } from './network-scene';
 import { networkClassics } from '../scenarios/network-classics';
 import { clone } from './helpers';
@@ -41,7 +41,9 @@ export function startNetworkEditor() {
         el('network-lane-label').textContent=round?'Carriles circulares':'Carriles por sentido (todos)';
         el('network-arm-lanes').hidden=round;
         el('network-arm-lanes').innerHTML=round?'':s.arms.map((d,i)=>`<label>${DIRNAME[d]}<select data-net-arm="${i}">${options([['1','Un carril'],['2','Dos carriles']],String(entryCount(s,d)))}</select></label>`).join('');
-        el('network-controls').innerHTML = s.entries.map((e, i) => `<div class="approach"><h4>${round ? `Acceso ${e.dir + 1}` : DIRNAME[e.dir] + ' · carril ' + (e.lane + 1)}</h4><label>Señal<select data-net-sign="${i}">${options(Object.entries(SIGNS).filter(([v]) => !round || v !== 'priority'), e.sign)}</select></label>${round ? '' : `<label>Semáforo<select data-net-light="${i}">${options(Object.entries(LIGHTS).filter(([v]) => ['none', 'off', 'red', 'green', 'amber'].includes(v)), e.light)}</select></label><div>${possibleTurns(s.arms, entryCount(s,e.dir), e.dir, e.lane).map(t => `<label class="checkrow"><input type="checkbox" data-net-turn="${i}:${t}" ${e.turns.includes(t) ? 'checked' : ''}>${TURNS[t]}</label>`).join('')}</div>`}</div>`).join('');
+        el('network-regulation').hidden=round;
+        el('network-regulation').innerHTML=round?'':`<label>Agente de circulación<select id="network-agent">${options([['none','Sin agente'],['ns','Permite norte-sur'],['ew','Permite este-oeste'],['all','Brazo levantado: todos detenidos']],s.agent??'none')}</select></label><div><strong>Accesos sin pavimentar</strong>${s.arms.map(d=>`<label class="checkrow"><input type="checkbox" data-net-surface="${d}" ${s.unpavedArms?.includes(d)?'checked':''}>${DIRNAME[d]}</label>`).join('')}</div>`;
+        el('network-controls').innerHTML = s.entries.map((e, i) => `<div class="approach"><h4>${round ? `Acceso ${e.dir + 1}` : DIRNAME[e.dir] + ' · carril ' + (e.lane + 1)}</h4><label>Señal<select data-net-sign="${i}">${options(Object.entries(SIGNS).filter(([v]) => !round || v !== 'priority'), e.sign)}</select></label>${round ? '' : `<label>Semáforo<select data-net-light="${i}">${options(Object.entries(LIGHTS).filter(([v]) => ['none', 'off', 'red', 'green', 'amber','flash'].includes(v)), e.light)}</select></label><div>${possibleTurns(s.arms, entryCount(s,e.dir), e.dir, e.lane).map(t => `<label class="checkrow"><input type="checkbox" data-net-turn="${i}:${t}" ${e.turns.includes(t) ? 'checked' : ''}>${TURNS[t]}</label>`).join('')}</div>`}<label class="checkrow"><input type="checkbox" data-net-closed="${i}" ${e.temporaryClosed?'checked':''}>Carril cerrado por barrera de obras</label></div>`).join('');
         const moves = buildExercise(s).network.movements;
         const occupied = new Set(s.vehicles.map(v => moves.find(m => m.id === v.movementId)!.fromLane));
         const freeFor = (v: NetworkExercise['vehicles'][number], k: Kind) => movementsForKind(s,k).filter(m => !occupied.has(m.fromLane) || m.fromLane === moves.find(x=>x.id===v.movementId)!.fromLane);
@@ -61,7 +63,11 @@ export function startNetworkEditor() {
     select('network-lanes').onchange = configure;
     (el('network-overlay') as HTMLInputElement).onchange = redraw;
     panel.addEventListener('change', ev => { const t = ev.target; if (!(t instanceof HTMLInputElement || t instanceof HTMLSelectElement))
-        return; const d = t.dataset; if (d.netArm !== undefined) {
+        return; const d = t.dataset;
+    if(t.id==='network-agent') { const a=t.value as Agent;if(a==='none')delete s.agent;else s.agent=a;update(); }
+    else if(d.netSurface!==undefined && t instanceof HTMLInputElement){const v=+d.netSurface; const dirs=new Set(s.unpavedArms??[]);if(t.checked)dirs.add(v);else dirs.delete(v);if(dirs.size)s.unpavedArms=[...dirs].sort();else delete s.unpavedArms;update();}
+    else if(d.netClosed!==undefined && t instanceof HTMLInputElement){const e=s.entries[+d.netClosed];if(t.checked)e.temporaryClosed=true;else delete e.temporaryClosed;update();}
+    else if (d.netArm !== undefined) {
         const counts=s.arms.map(dir=>entryCount(s,dir));counts[+d.netArm]=t.value==='2'?2:1;
         s=createExercise('cross',s.arms,Math.max(...counts) as 1|2,counts);render();
     } else if (d.netSign !== undefined) {
@@ -125,6 +131,7 @@ export function startNetworkEditor() {
         render();
     } };
     el('network-random').onclick = () => { s = randomExercise(Math.random, s.layout); render(); };
+    el('network-random-regulated').onclick=()=>{s=randomRegulatedExercise();render();};
     el('network-random-users').onclick=()=>{s=randomUsersExercise();render();};
     el('network-reset').onclick = () => { reset(); redraw(); };
     el('network-check').onclick = () => { const r = solveExercise(s), uncertain = (el('network-uncertain') as HTMLInputElement).checked; if (r.status === undefined) {

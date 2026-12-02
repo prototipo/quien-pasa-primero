@@ -14,7 +14,7 @@ export type * from './network/types';
 export { validateNetwork, validateNetworkScene } from './network/validate';
 export { segmentDistance, movementConflict, outgoing } from './network/geometry';
 export { ordinaryNetwork } from './network/legacy';
-export { createExercise, validateExercise, buildExercise, solveExercise, randomExercise, randomUsersExercise, movementsForKind, crossingMove, possibleTurns, movementLabel, movementId, roundMove, entryCount } from './network/configurable';
+export { createExercise, validateExercise, buildExercise, solveExercise, randomExercise, randomUsersExercise, randomRegulatedExercise, movementsForKind, crossingMove, possibleTurns, movementLabel, movementId, roundMove, entryCount } from './network/configurable';
 export type * from './network/configurable';
 
 export { networkClassics } from './scenarios/network-classics';

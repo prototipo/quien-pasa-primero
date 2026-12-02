@@ -1,5 +1,5 @@
 import { destination, DIRNAME, TURNS, KINDS, kind, crossing, activeLight } from '../domain/constants';
-import type { Control, Kind, Light, Participant, Resolution, Result, Scenario, Sign, Turn } from '../domain/types';
+import type { Agent, Control, Kind, Light, Participant, Resolution, Result, Scenario, Sign, Turn } from '../domain/types';
 import { userPriority } from '../rules/network-users';
 import { pair } from '../rules/priority';
 import { rotate } from '../geometry/paths';
@@ -14,6 +14,8 @@ export interface Entry {
     sign: Sign;
     light: Light;
     turns: Turn[];
+    /** A physically closed entry, marked by temporary barriers. */
+    temporaryClosed?: boolean;
 }
 export interface Vehicle {
     id: string;
@@ -28,6 +30,10 @@ export interface NetworkExercise {
     laneCount: 1 | 2;
     /** Optional per-arm counts for crossings, in the order of arms. */
     lanesByArm?: (1 | 2)[];
+    /** Officer orders apply to a stationary snapshot of an ordinary crossing. */
+    agent?: Agent;
+    /** Surface of the road, not of individual lanes. */
+    unpavedArms?: number[];
     entries: Entry[];
     vehicles: Vehicle[];
 }
@@ -61,9 +67,13 @@ export function validateExercise(x: unknown): string | null {
         return 'Número de carriles por acceso no válido.';
     if (s.entries.length !== s.arms.reduce((n, d) => n + entryCount(s, d), 0))
         return 'Faltan controles de carril.';
+    if (s.agent !== undefined && (!['none','ns','ew','all'].includes(s.agent) || s.layout !== 'cross' && s.agent !== 'none'))
+        return 'Orden de agente no admitida en esta geometría.';
+    if (s.unpavedArms !== undefined && (s.layout !== 'cross' || !Array.isArray(s.unpavedArms) || new Set(s.unpavedArms).size !== s.unpavedArms.length || s.unpavedArms.some(d=>!s.arms.includes(d))))
+        return 'Superficie de los accesos no válida.';
     const keys = new Set<string>();
     for (const e of s.entries) {
-        if (!obj(e) || !s.arms.includes(e.dir) || !Number.isInteger(e.lane) || e.lane < 0 || e.lane >= entryCount(s, e.dir) || !Array.isArray(e.turns) || !['none', 'stop', 'yield', 'priority'].includes(e.sign) || !['none', 'red', 'green', 'amber', 'off'].includes(e.light))
+        if (!obj(e) || !s.arms.includes(e.dir) || !Number.isInteger(e.lane) || e.lane < 0 || e.lane >= entryCount(s, e.dir) || !Array.isArray(e.turns) || !['none', 'stop', 'yield', 'priority'].includes(e.sign) || !['none', 'red', 'green', 'amber', 'off', 'flash'].includes(e.light) || (e.temporaryClosed !== undefined && typeof e.temporaryClosed !== 'boolean'))
             return 'Control de carril no admitido.';
         if (s.layout === 'round' && (!['none', 'yield', 'stop'].includes(e.sign) || e.light !== 'none'))
             return 'En esta glorieta no se admiten semáforos ni señales de vía preferente en la entrada.';
@@ -103,7 +113,7 @@ export function buildExercise(s: NetworkExercise): NetworkScene {
         const width = crossWidth(s.laneCount), offset = (d: number, l: number) => laneOffset(entryCount(s, d), l);
         for (const e of s.entries) {
             const { dir: d, lane: l } = e, x = offset(d, l);
-            add(laneId(d, l), `road-${d}`, [p(-x, -190, d), p(-x, -width, d)], { sign: e.sign, light: e.light });
+            add(laneId(d, l), `road-${d}`, [p(-x, -190, d), p(-x, -width, d)], { sign: e.sign, light: e.light, ...(s.unpavedArms?.includes(d) ? {unpaved:true} : {}) });
             add(`out-${d}-${l}`, `road-${d}`, [p(x, -width, d), p(x, -190, d)]);
         }
         for (const e of s.entries)
@@ -176,8 +186,14 @@ export function solveExercise(s: NetworkExercise): Result {
     if (error)
         return { error };
     const { network } = buildExercise(s), moves = new Map(network.movements.map(m => [m.id, m])), lanes = new Map(network.lanes.map(l => [l.id, l]));
+    const officer = s.agent !== undefined && s.agent !== 'none';
+    // Transverse users and groups already crossing need individual agent orders.
+    if (officer && s.vehicles.some(v=>crossing(v)||kind(v)==='group'))
+        return {error:'Con agente y pasos transversales o grupos ya en el cruce faltan órdenes individuales.'};
+    if (s.unpavedArms?.length && s.vehicles.some(v=>['bike','tram','group','urgent'].includes(kind(v))))
+        return {error:'La combinación de superficie especial y este participante aún no se evalúa.'};
     // Exceptions to signal/stop obligations in emergency service are not simulated.
-    if (s.vehicles.some(v=>kind(v)==='urgent' && (activeLight(lanes.get(moves.get(v.movementId)!.fromLane)!.control) || lanes.get(moves.get(v.movementId)!.fromLane)!.control.sign !== 'none')))
+    if (!officer && s.vehicles.some(v=>kind(v)==='urgent' && (activeLight(lanes.get(moves.get(v.movementId)!.fromLane)!.control) || lanes.get(moves.get(v.movementId)!.fromLane)!.control.sign !== 'none')))
         return {error:'El paso de una ambulancia urgente con señalización propia necesita una comprobación de seguridad que este modelo no representa.'};
     if (s.vehicles.some(v=>kind(v)==='group' && s.entries.some(e=>activeLight(e)||e.sign!=='none')))
         return {error:'El grupo de ciclistas que ya ha iniciado el cruce solo se modela sin señalización.'};
@@ -189,7 +205,16 @@ export function solveExercise(s: NetworkExercise): Result {
     const control = (m: Movement) => lanes.get(m.fromLane)!.control;
     for (const v of s.vehicles) {
         const c = control(moves.get(v.movementId)!);
-        if (c.light === 'red' || c.light === 'amber')
+        const m = moves.get(v.movementId)!;
+        const entry = s.entries.find(e=>laneId(e.dir,e.lane)===m.fromLane);
+        if (entry?.temporaryClosed)
+            r.blocked.push({id:v.id,why:'Carril cerrado físicamente por balizamiento de obras; no se puede atravesar la barrera (arts. 60.2 y 133).'});
+        else if (officer) {
+            if (s.agent === 'all' || Number(m.fromLane.split('-')[1]) % 2 !== (s.agent === 'ns' ? 0 : 1))
+                r.blocked.push({id:v.id,why:'El agente ordena detenerse, también a los vehículos prioritarios (arts. 68.1 y 133).'});
+            else r.allowed.push(v.id);
+        }
+        else if (c.light === 'red' || c.light === 'amber')
             r.blocked.push({ id: v.id, why: c.light === 'red' ? 'Semáforo rojo (art. 56.3).' : 'Amarillo fijo: se presupone que puede detenerse sin peligro.' });
         else {
             r.allowed.push(v.id);
@@ -212,6 +237,16 @@ export function solveExercise(s: NetworkExercise): Result {
                 const mx=crossing(a)?ma:mb, my=crossing(a)?mb:ma, d=mx.id.split('-')[1];
                 if (my.fromLane.split('-')[1]!==d && my.toLane.split('-')[1]!==d) continue;
             } else if (!sameSectorOuter && movementConflict(ma, mb, 20) === 'none') continue;
+            // An agent authorises a direction, not an arbitrary ordering of conflicting moves.
+            if (officer) {
+                const da=Number(ma.fromLane.split('-')[1]), db=Number(mb.fromLane.split('-')[1]);
+                const special=[kind(a),kind(b)].some(k=>['urgent','tram','bike'].includes(k));
+                if (!special && (da-db+4)%4===2 && (ma.turn==='left') !== (mb.turn==='left')) {
+                    const [x,y]=ma.turn==='left'?[b,a]:[a,b];
+                    r.edges.push({from:x.id,to:y.id,why:'El agente permite ambos sentidos; el giro a la izquierda debe respetar al sentido contrario.',ref:'Arts. 74.1 y 133'});
+                } else r.unknown.push({a:a.id,b:b.id,why:'El agente permite ambos movimientos, pero faltan indicaciones para resolver este conflicto.'});
+                continue;
+            }
             const userEdge=userPriority(a,b,ma,mb,control(ma),control(mb),s.layout);
             if (userEdge) {
                 if ('from' in userEdge) r.edges.push(userEdge); else r.unknown.push(userEdge);
@@ -239,7 +274,7 @@ export function solveExercise(s: NetworkExercise): Result {
                     continue;
                 }
                 // Avoid interpreting inconsistent phases or mixed controlled/uncontrolled approaches.
-                if ((ca.light === 'green') !== (cb.light === 'green') || ca.light === 'green' && cb.light === 'green' && (da - db + 4) % 2 === 1) {
+                if (((ca.light === 'green') !== (cb.light === 'green') && ca.light !== 'flash' && cb.light !== 'flash') || ca.light === 'green' && cb.light === 'green' && (da - db + 4) % 2 === 1) {
                     r.unknown.push({ a: a.id, b: b.id, why: 'Fase semafórica conflictiva o incompleta; no se atribuye prioridad.' });
                     continue;
                 }
@@ -307,5 +342,17 @@ export function randomUsersExercise(rng: () => number = Math.random): NetworkExe
     const free=candidates.filter(m=>!used.has(m.fromLane) && (k!=='pedTurn' || s.vehicles.some(w=>w!==v && net.movements.find(x=>x.id===w.movementId)!.turn!=='straight' && net.movements.find(x=>x.id===w.movementId)!.toLane.split('-')[1]===m.id.split('-')[1])));
     if(free.length){v.kind=k;v.movementId=free[Math.floor(rng()*free.length)].id;}
     if(['urgent','group','tram','ped','cycle','pedTurn'].includes(k)) for(const e of s.entries){e.sign='none';e.light='none';}
+    return s;
+}
+
+/** Opt-in ordinary crossings with regulation and temporary closure. */
+export function randomRegulatedExercise(rng:()=>number=Math.random):NetworkExercise {
+    const s=randomExercise(rng,'cross');
+    switch(Math.floor(rng()*4)) {
+        case 0: s.agent=(['ns','ew','all'] as const)[Math.floor(rng()*3)];break;
+        case 1: for(const e of s.entries)if(rng()<.35)e.temporaryClosed=true;break;
+        case 2: for(const e of s.entries){e.sign='none';e.light='none';}s.unpavedArms=s.arms.filter(()=>rng()<.5);break;
+        case 3: for(const e of s.entries)if(rng()<.5)e.light='flash';break;
+    }
     return s;
 }

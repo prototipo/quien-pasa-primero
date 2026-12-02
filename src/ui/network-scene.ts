@@ -1,4 +1,5 @@
 import { buildExercise, entryCount, crossWidth, type NetworkExercise } from '../network/configurable';
+import { officerSymbol } from "./officer-symbol";
 import { specialVehicleSymbol, pedestrianSymbol } from "./vehicle-symbols";
 import { DIRNAME, KINDS, kind, crossing } from '../domain/constants';
 import type { Sign, Light, Kind } from '../domain/types';
@@ -7,8 +8,8 @@ const colors = ['#246bd7', '#dc524b', '#e6a51a', '#8957c6', '#087f79', '#b45586'
 const line = (pts: Point[]) => pts.map(p => p.map(x => x.toFixed(2)).join(',')).join(' ');
 function signal(x: number, y: number, sign: Sign, light: Light) {
     const signBody = sign === 'stop' ? '<path d="M-7 -12 H7 L12 -7 V7 L7 12 H-7 L-12 7 V-7Z" fill="#b82c32" stroke="white"/><text y="3" font-size="6" text-anchor="middle" fill="white" font-weight="bold">STOP</text>' : sign === 'yield' ? '<path d="M-12 -9 H12 L0 11Z" fill="white" stroke="#c12d32" stroke-width="3"/>' : sign === 'priority' ? '<path d="M0 -12 L12 0 L0 12 L-12 0Z" fill="#efc42c" stroke="white" stroke-width="2"/>' : '';
-    const lights = light === 'none' ? '' : `<g transform="translate(${sign === 'none' ? 0 : 17} 0)"><rect x="-6" y="-14" width="12" height="28" rx="3" fill="#24343a" stroke="white"/>${['red', 'amber', 'green'].map((l, i) => `<circle cy="${(i - 1) * 8}" r="3.5" fill="${light === l ? ['#ff4949', '#ffd458', '#5ae475'][i] : '#68746d'}"/>`).join('')}</g>`;
-    return `<g transform="translate(${x} ${y})">${signBody}${lights}</g>`;
+    const lights = light === 'none' ? '' : `<g transform="translate(${sign === 'none' ? 0 : 17} 0)"><rect x="-6" y="-14" width="12" height="28" rx="3" fill="#24343a" stroke="white"/>${['red', 'amber', 'green'].map((l, i) => `<circle cy="${(i - 1) * 8}" r="3.5" fill="${(light === l || light === 'flash' && l === 'amber') ? ['#ff4949', '#ffd458', '#5ae475'][i] : '#68746d'}"/>`).join('')}</g>`;
+    return `<g transform="translate(${x} ${y})">${signBody}${lights}${light==='flash'?'<text y="23" font-size="8" fill="white" text-anchor="middle" stroke="#485459" paint-order="stroke">INT.</text>':''}</g>`;
 }
 /** The drawn starting pose and animation share exactly the same polyline. */
 export function vehiclePath(l: RoadLane, m: Movement, exit?: RoadLane): Point[] {
@@ -47,7 +48,7 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
         out += `<rect x="${-w}" y="${-w}" width="${2 * w}" height="${2 * w}" fill="#485459"/>`;
         for (const d of s.arms) {
             const aw = crossWidth(entryCount(s,d));
-            out += `<g transform="rotate(${90 * d})"><rect x="${-aw}" y="-235" width="${2 * aw}" height="${235 - w + 1}" fill="#485459"/><path d="M0 -235V${-w} M${-aw} -235V${-w} M${aw} -235V${-w}" stroke="#e7e8d9" stroke-width="1.5" fill="none"/>${entryCount(s,d) === 2 ? `<path d="M-33 -235V${-w} M33 -235V${-w}" stroke="#e7e8d9" stroke-dasharray="9 7" fill="none"/>` : ''}</g>`;
+            out += `<g transform="rotate(${90 * d})"><rect x="${-aw}" y="-235" width="${2 * aw}" height="${235 - w + 1}" fill="${s.unpavedArms?.includes(d)?'#947955':'#485459'}"/><path d="M0 -235V${-w} M${-aw} -235V${-w} M${aw} -235V${-w}" stroke="#e7e8d9" stroke-width="1.5" fill="none"/>${entryCount(s,d) === 2 ? `<path d="M-33 -235V${-w} M33 -235V${-w}" stroke="#e7e8d9" stroke-dasharray="9 7" fill="none"/>` : ''}</g>`;
         }
         for (const d of s.arms) {
             const a = d * Math.PI / 2 - Math.PI / 2;
@@ -93,6 +94,11 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
             const end = p.at(-1)!;
             const prev = p[0];
             const dx = end[0] - prev[0], dy = end[1] - prev[1], norm = Math.hypot(dx, dy);
+            const entry=s.entries.find(e=>l.id===`in-${e.dir}-${e.lane}`);
+            if(entry?.temporaryClosed) {
+                const angle=Math.atan2(dy,dx)*180/Math.PI-90;
+                out+=`<g class="network-closure" transform="translate(${end[0]} ${end[1]}) rotate(${angle})"><rect x="-13" y="-5" width="26" height="10" rx="1" fill="white" stroke="#4a3030"/><path d="M-12 4L-5 -4 M-3 4L4 -4 M6 4L13 -4" stroke="#c33b32" stroke-width="5"/></g>`;
+            }
             out += signal(end[0] - dx / norm * 9 - dy / norm * 13, end[1] - dy / norm * 9 + dx / norm * 13, l.control.sign, l.control.light);
         }
     }
@@ -116,5 +122,5 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
         const body=custom??`<rect x="-10" y="-20" width="20" height="40" rx="5" fill="${c}" stroke="#24383a" stroke-width="1.5"/><path d="M-7 -11H7L6 -4H-6Z M-6 7H6L7 12H-7Z" fill="#263a43"/><path d="M-7 17h4 m6 0h4" stroke="#fff4cb" stroke-width="2.5"/>`;
         cars += `<g data-network-car="${v.id}" class="svgcar" tabindex="0" role="button" aria-label="Seleccionar ${KINDS[k]} ${v.id}" aria-pressed="${order.includes(v.id)}" transform="translate(${start[0]} ${start[1]})"><g data-network-body transform="rotate(${angle})">${body}</g><g class="participant-id" transform="${custom?(['ambulance','urgent'].includes(k)?'translate(46 -40)':'translate(36 -35)'):''}"><circle r="9" fill="${c}" stroke="white"/><text y="4" text-anchor="middle" fill="${v.id === 'C' ? '#222' : 'white'}" font-size="11" font-weight="bold">${v.id}</text></g>${order.includes(v.id) ? `<circle cx="15" cy="-15" r="8" fill="white"/><text x="15" y="-12" text-anchor="middle" font-size="10" font-weight="bold">${order.indexOf(v.id) + 1}</text>` : ''}</g>`;
     }
-    return out + cars + '</svg>';
+    return out + officerSymbol(s.agent??'none') + cars + '</svg>';
 }

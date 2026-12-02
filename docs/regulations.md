@@ -25,3 +25,8 @@ Se revisaron los artículos 56, 57, 58, 74 y 75 del [texto consolidado del RGC](
 ## Glorietas de dos carriles (v0.7.1)
 
 Revisión del [RGC, texto consolidado](https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514), arts. 57.1.c (preferencia de la circulación en la glorieta frente a la entrada) y 74.2 (preferencia de quien circula por el carril que se pretende ocupar), y de la [guía de circulación en glorietas de la DGT](https://www.dgt.es/comunicacion/noticias/glorietas-como-circular-de-forma-segura/), consultados el 2 de diciembre de 2026. El modelo se limita a una glorieta convencional, sin canalización específica. Para salir exige haberse situado previamente en el exterior. Se modela el cambio local al exterior y se respeta a quien ya ocupa ese carril; no se presupone que los cambios sean seguros en tráfico real.
+
+
+## Regulación en redes (v0.7.6)
+
+Consultado el [texto consolidado del RGC](https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514) el 2 de diciembre de 2026. Art. 133 y anexo I, apartado 1: preferencia de las órdenes de agentes; art. 68.1: obligatoriedad de las órdenes de agentes también para vehículos prioritarios; art. 57.1.a: prioridad de la vía pavimentada en ausencia de señal reguladora; anexo I, 4.2.d–e: cautela y obligación de respetar otras señales de detención con amarillo intermitente, paso con verde sujeto a excepciones; art. 60.2 y 133: circulación por el lugar señalado durante obras y preeminencia del balizamiento circunstancial. El cierre se representa como una barrera física, no como una orden que puede anularse por un semáforo. Se conserva el modelo estático y la revisión profesional pendiente.

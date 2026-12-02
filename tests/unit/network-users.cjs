@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const E=require('../../.build/index');
 const {drawing,participantPath,poseAt}=require('../../.build/ui/network-scene');
 const {copyBasicCrossing}=require('../../.build/ui/editor-conversion');
-const cases=E.networkClassics.slice(18);
+const cases=E.networkClassics.slice(18,29);
 function signature(r){return [r.status,r.orders.map(o=>o.join()).sort(),r.edges.map(e=>e.from+'>'+e.to).sort()];}
 // All rotations of independently specified outcomes; orientation does not change legal precedence.
 let rotations=0;

@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.7.6
+
+- Órdenes estáticas de agentes en cruces ortogonales, cierres físicos de carril por obras, superficie de los accesos y amarillo intermitente en redes configurables. Símbolo de agente compartido entre las vistas.
+- Ocho ejercicios adicionales, generador con regulación, importación y exportación de las nuevas propiedades, pruebas de precedencias y de obligaciones de detención, ampliación de copia conservadora del editor básico.
+- Se mantiene el motor original. Estrechamientos, regulación alterna por personal de obras e incorporaciones aún requieren una geometría común específica; permanecen en la configuración básica.
+
 ## 0.7.5
 
 - Primera integración de participantes distintos del coche en las redes configurables. Pasos transversales asociados a accesos, símbolos reutilizados y selector de tipo.

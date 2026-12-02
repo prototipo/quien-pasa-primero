@@ -37,7 +37,7 @@ fs.writeFileSync(sw, fs.readFileSync(sw,'utf8').replace('cruces-v5', 'cruces-v5-
 // Kept outside dist so Pages does not publish an unnecessary duplicate.
 const standalone = html.replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
   .replace('<link rel="manifest" href="manifest.webmanifest">','')
-  .replace('<link rel="icon" href="icon.svg" type="image/svg+xml">','')
+  .replace('<link rel="icon" href="favicon.svg" type="image/svg+xml">',()=>'<link rel="icon" href="data:image/svg+xml;base64,'+Buffer.from(fs.readFileSync(path.join(root,'public/favicon.svg'))).toString('base64')+'" type="image/svg+xml">')
   .replace('<script src="assets/qpp.js"></script>',()=>'<script>'+bundle.replace(/<\/script/gi,'<\\/script')+'</script>');
 fs.writeFileSync(path.join(compiled,'standalone.html'),standalone);
 console.log(`Built ${modules.length} modules; dist/ and .build/standalone.html`);

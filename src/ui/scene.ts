@@ -1,3 +1,4 @@
+import { roundRoads } from './round-roads';
 import * as E from "../index";
 import { esc } from "./helpers";
 import { participant } from "./labels";
@@ -39,9 +40,7 @@ export function sceneMarkup(s: Scenario, mode: string) {
     }
     else if (E.isRound(s)) {
         const outer = s.round === 2 ? 108 : 99, inner = s.round === 2 ? 50 : 58;
-        for (const d of dirs)
-            svg += `<rect transform="rotate(${90 * d})" x="-45" y="-260" width="90" height="${260 - outer + 18}" fill="${road}"/><path transform="rotate(${90 * d})" d="M0 -260 V-${outer}" stroke="#e9e9d8" stroke-width="2" stroke-dasharray="12 9"/>`;
-        svg += `<circle r="${outer}" fill="${road}" stroke="${edge}" stroke-width="2"/><circle r="${inner}" fill="${grass}" stroke="${edge}" stroke-width="4"/>`;
+        svg+=roundRoads(dirs,outer,inner,45,road,edge,grass);
         if (s.round === 2)
             svg += '<circle r="73" fill="none" stroke="#e9e9d8" stroke-width="2" stroke-dasharray="12 9"/>';
         svg += `<text text-anchor="middle" y="-5" class="direction-label">GLORIETA</text><text text-anchor="middle" y="12" class="signal-label">${s.round} carril(es)</text>`;

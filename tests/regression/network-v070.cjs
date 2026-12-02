@@ -14,9 +14,10 @@ function oldRandom(rng,layout){
     return s;
 }
 let seed=703123;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
-const hash=createHash('sha256'), semantics=createHash('sha256');
-for(let i=0;i<4000;i++){const s=oldRandom(rand,i%2?'cross':'round');assert.equal(validateExercise(s),null);const net=buildExercise(s), r=solveExercise(s);hash.update(JSON.stringify([s,net,r])+'\n');semantics.update(JSON.stringify([s,{...net,network:{...net.network,movements:net.network.movements.map(({points,...m})=>m)}},r])+'\n');}
+const hash=createHash('sha256'), semantics=createHash('sha256'), topology=createHash('sha256');
+for(let i=0;i<4000;i++){const s=oldRandom(rand,i%2?'cross':'round');assert.equal(validateExercise(s),null);const net=buildExercise(s), r=solveExercise(s);hash.update(JSON.stringify([s,net,r])+'\n');semantics.update(JSON.stringify([s,{...net,network:{...net.network,movements:net.network.movements.map(({points,...m})=>m)}},r])+'\n');topology.update(JSON.stringify([s,{...net,network:{...net.network,nodes:net.network.nodes.map(({point,...n})=>n),lanes:net.network.lanes.map(({points,...l})=>l),movements:net.network.movements.map(({points,...m})=>m)}},r])+'\n');}
 const digest=hash.digest('hex');
 const semanticDigest=semantics.digest('hex');
-if(process.env.QPP_REFERENCE_ENGINE)console.log(JSON.stringify({geometry: digest, semantics: semanticDigest}));
-else{const ref=require('./network-v070-baseline.json');assert.equal(semanticDigest,ref.semantics);assert.equal(digest,ref.geometryV072);console.log('4,000 v0.7.0 network scenarios: exact topology and result regression; corrected geometry snapshot OK');}
+const topologyDigest=topology.digest('hex');
+if(process.env.QPP_REFERENCE_ENGINE)console.log(JSON.stringify({geometry: digest, semantics: semanticDigest, topology:topologyDigest}));
+else{const ref=require('./network-v070-baseline.json');assert.equal(topologyDigest,ref.topologyAndResults);assert.equal(semanticDigest,ref.lanesV0710);assert.equal(digest,ref.geometryV0710);console.log('4,000 v0.7.0 network scenarios: exact topology and result regression; compact roundabout geometry snapshot OK');}

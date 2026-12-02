@@ -1,10 +1,20 @@
-# ¿Quién pasa primero? — v0.7.9
+# ¿Quién pasa primero? — v0.7.10
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.7.9
+## Versión 0.7.10
+
+Identidad visual: logotipo SVG con fondo verde lima, flecha y tres marcas por brazo horizontal; favicon independiente de colores invertidos, sin marcas laterales. El icono de instalación mantiene el logotipo principal. La edición autónoma incluye el favicon y la web lo precarga mediante el service worker.
+
+Glorietas de tres a seis accesos en la red: una calzada de dos sentidos por acceso, carriles paralelos contiguos y bordes de unión redondeados. Las trayectorias de entrada y salida se han ajustado a sus carriles. Las glorietas de plantillas anteriores comparten el mismo dibujo de carretera, con sus dimensiones y trayectorias históricas. Se mantienen uno o dos carriles circulares y un carril por sentido en cada acceso; no se admiten accesos multicarril. Se añade un recorrido acotado por varios sectores en el carril exterior y la geometría oblicua histórica (cizallamiento de 0,30, no ángulos arbitrarios).
+
+El editor normal trabaja sobre un único borrador de red: el interruptor de opciones avanzadas muestra controles adicionales sin cambiar la situación. El editor de plantillas antiguas sigue disponible expresamente para conservar la compatibilidad con los formatos y controles originales. La transferencia al editor de red requiere confirmación. Los JSON de red se abren en el editor avanzado; los JSON antiguos, en el editor de compatibilidad.
+
+Se convierten los 59 casos clásicos y los 1.359 escenarios de la auditoría histórica, incluidos los 45 pendientes. La resolución durante el juego todavía compara ambas decisiones y conserva la alternativa original si la conversión no es admisible. No se ha eliminado el motor original ni se ha probado equivalencia universal. No hay simulación temporal continua ni rutas circulares arbitrarias. Véase [verificación de v0.7.10](docs/verification-v0.7.10.md).
+
+## Versión 0.7.9 (histórico)
 
 El editor avanzado admite dos estados sucesivos: fases verde/rojo alternas y un vehículo que ya ha iniciado legalmente el cruce antes de que llegue otro. El avance es manual, tras una respuesta válida y la confirmación de despeje. La duración es nominal, sin cálculo de intervalos de seguridad. Las secuencias se limitan a cruces de cuatro accesos y un carril, sin otras restricciones, con turismos o motocicletas. El caso de ocupación inicial se limita a dos trayectorias rectas perpendiculares sin señales. Cambiar la geometría, los participantes o las señales restablece el modo estático; los escenarios anteriores se conservan.
 
@@ -88,4 +98,4 @@ Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la ra
 - [Plan de desarrollo](docs/roadmap.md)
 - [Historial](CHANGELOG.md) y [documentación histórica de v0.4](docs/history-v0.4.md)
 - [Modelo de redes](docs/network-model.md)
-- [Resultados de verificación](docs/verification-v0.7.9.md)
+- [Resultados de verificación](docs/verification-v0.7.10.md)

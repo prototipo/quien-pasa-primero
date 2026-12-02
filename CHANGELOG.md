@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.7.10
+
+- Logotipo SVG de cruce y favicon independiente con colores invertidos; icono instalable, versión autónoma y precaché actualizados.
+- Calzada bidireccional contigua y uniones redondeadas en todos los accesos de glorietas. Las trayectorias de red usan carriles paralelos. Geometría oblicua y recorrido circular acotado por varios sectores; validación y JSON ampliados.
+- Vista sencilla y avanzada de un único borrador de red. Editor de plantillas antiguas separado para compatibilidad; transferencia explícita sin pérdida comprobada de decisiones.
+- 1.359/1.359 escenarios históricos convertidos y 59/59 clásicos. Conservada la comparación con el motor original en los modos de juego. Pruebas independientes de geometría, iconos y conversiones; se mantienen las pruebas previas y la PWA.
+
 ## 0.7.9
 
 - Secuencias acotadas de dos estados (fases semafóricas y despeje inicial), dos nuevos ejemplos, controles avanzados y validación JSON.

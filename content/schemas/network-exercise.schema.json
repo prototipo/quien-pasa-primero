@@ -123,7 +123,7 @@
           },
           "movementId": {
             "type": "string",
-            "pattern": "^(crossing-[0-3]|move-[0-3]-[01]-(straight|right|left)|round-[0-5]-(enter|continue|exit|outward|inner-continue)|corridor-[01])$"
+            "pattern": "^(crossing-[0-3]|move-[0-3]-[01]-(straight|right|left)|round-[0-5]-(enter|continue|exit|outward|inner-continue|loop)|corridor-[01])$"
           },
           "kind": {
             "enum": [
@@ -259,6 +259,12 @@
           "additionalProperties": false
         }
       ]
+    },
+    "skew": {
+      "type": "boolean"
+    },
+    "extendedRound": {
+      "type": "boolean"
     }
   },
   "allOf": [

@@ -47,3 +47,7 @@ Consultado el [RGC consolidado](https://www.boe.es/buscar/act.php?id=BOE-A-2003-
 ## Secuencias (v0.7.9)
 
 Consultado el texto consolidado del RGC (BOE-A-2003-23514), arts. 57 y 59, y anexo I, 4.2, el 2 de diciembre de 2026. Llegar antes no sustituye la prioridad a la derecha. Si un vehículo ya ha iniciado legalmente el cruce, en el supuesto modelado el otro espera para no interferir; no se trata de una regla general de llegada. Las dos fases se muestran como instantáneas con despeje e intervalo de seguridad presupuestos, no como una configuración semafórica real. No se cambian las reglas anteriores.
+
+## Recorridos multisector (v0.7.10)
+
+Se mantiene el art. 57.1.c del [Reglamento General de Circulación](https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514): el vehículo que circula por la vía circular tiene preferencia frente a quien pretende acceder en caso de conflicto. El recorrido nuevo permanece en el carril exterior. No se amplía la regla a salidas desde el carril interior ni a cambios de carril no representados. Consulta: 2 de diciembre de 2026.

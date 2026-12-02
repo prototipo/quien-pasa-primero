@@ -1,4 +1,5 @@
-import { solveForPlay } from './editor-conversion';
+import { solveForPlay, copyBasicScenario } from './editor-conversion';
+import { buildExercise } from '../network/configurable';
 import * as E from "../index";
 import { esc, clone, options } from "./helpers";
 import { participant, description } from "./labels";
@@ -46,10 +47,11 @@ export function start() {
         renderEditor(err); }
     function renderNetwork() {
         const target = optional<HTMLElement>('network-info')!;
-        const model = E.ordinaryNetwork(scenario);
+        const converted=copyBasicScenario(scenario);
+        const model = converted?buildExercise(converted):E.ordinaryNetwork(scenario);
         if (!model) { target.textContent = 'Este ejercicio utiliza todavía el modelo especializado de la versión anterior.'; return; }
         const {network, participants} = model;
-        target.innerHTML = `<p>${network.lanes.length} carriles dirigidos · ${network.movements.length} conexiones permitidas · ${network.nodes.length} nodos.</p><p class="muted small">Los carriles de entrada y salida se modelan por separado. Las conexiones describen movimientos posibles, no autorización de paso.</p><ul>${participants.map(p => {const m=network.movements.find(m=>m.id===p.movementId)!;const a=network.lanes.find(l=>l.id===m.fromLane)!;const b=network.lanes.find(l=>l.id===m.toLane)!;const label=(l:typeof a)=>`${E.DIRNAME[Number(l.road.split('-')[1])]}, carril ${Number(l.id.split('-')[2])+1}`;return `<li>${esc(p.id)}: ${label(a)} → ${label(b)} (${E.TURNS[m.turn]}). ${E.SIGNS[a.control.sign]}; ${E.LIGHTS[a.control.light]}.</li>`;}).join('')}</ul><p class="muted small">Modelo de geometría simplificada, sin distancias reales. La resolución conserva las reglas verificadas en la versión anterior.</p>`;
+        target.innerHTML = `<p>${network.lanes.length} carriles dirigidos · ${network.movements.length} conexiones permitidas · ${network.nodes.length} nodos.</p><p class="muted small">Los carriles de entrada y salida se modelan por separado. Las conexiones describen movimientos posibles, no autorización de paso.</p><ul>${participants.map(p => {const m=network.movements.find(m=>m.id===p.movementId)!;const a=network.lanes.find(l=>l.id===m.fromLane)!;const b=network.lanes.find(l=>l.id===m.toLane)!;const label=(l:typeof a)=>l.road.startsWith('road-')&&l.id.split('-').length===3?`${converted?.layout==='round'?'Acceso '+(Number(l.road.split('-')[1])+1):E.DIRNAME[Number(l.road.split('-')[1])]}, carril ${Number(l.id.split('-')[2])+1}`:l.road==='ring'?`${l.id.startsWith('inner')?'Interior':'Exterior'}, sector ${Number(l.id.split('-')[1])+1}`:l.id;return `<li>${esc(p.id)}: ${label(a)} → ${label(b)} (${E.TURNS[m.turn]}). ${E.SIGNS[a.control.sign]}; ${E.LIGHTS[a.control.light]}.</li>`;}).join('')}</ul><p class="muted small">Modelo de geometría simplificada, sin distancias reales. La resolución conserva las reglas verificadas en la versión anterior.</p>`;
     }
     function draw() { const s = scenario; const svg = sceneMarkup(s, mode); $('scene').innerHTML = svg; $('scene').querySelectorAll<SVGGElement>('[data-car]').forEach(el => { el.onclick = () => selectCar(el.dataset.car); el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();

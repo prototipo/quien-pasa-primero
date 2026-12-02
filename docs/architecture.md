@@ -35,3 +35,7 @@ El service worker usa una clave de caché derivada de la compilación; se elimin
 ## Navegación unificada en v0.7.4
 
 `ui/editor-shell.ts` controla la visibilidad y la selección del único Editor. `browser.ts` coordina ambos controladores y el importador común; los contratos JSON no cambian. `ui/editor-conversion.ts` permite copiar solo cruces ordinarios de un carril por sentido cuando conserva todos los datos relevantes y los dos motores coinciden en estados, precedencias, bloqueos, STOP y órdenes admitidos. Los dos borradores viven en memoria y no se sincronizan automáticamente; no se convierten configuraciones avanzadas a básicas. Los motores y sus reglas se mantienen separados.
+
+## v0.7.10
+
+`ui/network-editor.ts` mantiene el borrador normal del editor. `ui/editor-shell.ts` conmuta la vista sencilla o avanzada sin sustituir el escenario. `browser.ts` abre las plantillas antiguas únicamente mediante su acceso de compatibilidad o la importación de su formato; la transferencia a red se confirma antes de reemplazar el borrador. `ui/round-roads.ts` comparte el dibujo de glorietas entre ambas vistas. Los modos de juego conservan la comparación de decisiones de `solveForPlay`, por lo que el motor original no es todavía solo una fixture de pruebas.

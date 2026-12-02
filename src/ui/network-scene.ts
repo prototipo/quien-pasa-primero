@@ -1,4 +1,5 @@
-import { buildExercise, entryCount, crossWidth, type NetworkExercise } from '../network/configurable';
+import { roundRoads } from './round-roads';
+import { buildExercise, entryCount, crossWidth, roundOuterRadius, type NetworkExercise } from '../network/configurable';
 import { officerSymbol } from "./officer-symbol";
 import { specialVehicleSymbol, pedestrianSymbol } from "./vehicle-symbols";
 import { DIRNAME, KINDS, kind, crossing } from '../domain/constants';
@@ -18,7 +19,7 @@ export function vehiclePath(l: RoadLane, m: Movement, exit?: RoadLane): Point[] 
     const start: Point = [end[0]-dx/d*Math.min(43,d),end[1]-dy/d*Math.min(43,d)];
     const path = [...(l.road==='ring' ? p.slice(Math.floor(p.length/2)) : [start,end]), ...m.points.slice(1)];
     // Continue into the destination road so the arrow is aligned with the exit lane.
-    if (exit && (m.id.startsWith('move-')||m.id.startsWith('corridor-'))) {
+    if (exit && (m.id.startsWith('move-')||m.id.startsWith('corridor-')||m.id.endsWith('-exit')||m.id.endsWith('-loop'))) {
         const a = exit.points[0], b = exit.points[1], dx = b[0]-a[0], dy = b[1]-a[1];
         const d = Math.hypot(dx,dy), k = Math.min(42,d)/d;
         path.push([a[0]+k*dx,a[1]+k*dy]);
@@ -66,6 +67,7 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
         out+=`<text x="-240" y="-215" font-size="11" fill="#243b35" font-weight="bold">${label}</text>`;
         for(const m of network.movements){const l=lanes.get(m.fromLane)!,role=Number(m.id.at(-1)),label=condition.startsWith('change')?(role===0?'Cambia de carril':'Carril de destino'):condition==='merge'?(role===0?'Aceleración':'Vía principal'):`Sentido ${role+1}`;const p=l.points[0],a=orientation*Math.PI/2,offset=condition.startsWith('change')?(p[0] * Math.cos(a)+p[1]*Math.sin(a)<0?-65:65):condition==='merge'?(role===0?-37:37):(role===0?-60:60);const x=p[0]+offset*Math.cos(a),y=p[1]+offset*Math.sin(a);out+=`<text x="${x}" y="${y-8}" text-anchor="middle" font-size="10" fill="white" stroke="#485459" stroke-width="3" paint-order="stroke">${label}</text>`;}
     } else if (s.layout === 'cross') {
+        if(s.skew)out+='<g transform="matrix(1 0 .30 1 0 0)">';
         const w = crossWidth(s.laneCount);
         out += `<rect x="${-w}" y="${-w}" width="${2 * w}" height="${2 * w}" fill="#485459"/>`;
         for (const d of s.arms) {
@@ -77,27 +79,17 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
             const a = d * Math.PI / 2 - Math.PI / 2;
             out += `<text x="${Math.cos(a) * 212}" y="${Math.sin(a) * 212 + 4}" font-size="11" fill="white" text-anchor="middle" paint-order="stroke" stroke="#485459" stroke-width="3">${DIRNAME[d]}</text>`;
         }
+        if(s.skew)out+='</g>';
     }
     else {
-        for (const l of network.lanes.filter(l => l.road !== 'ring')) {
-            const outer = l.id.startsWith('in-') ? l.points[0] : l.points.at(-1)!;
-            const far: Point = [outer[0] * 1.65, outer[1] * 1.65];
-            out += draw([far, ...(l.id.startsWith('in-') ? l.points : [...l.points].reverse())], '#485459', 32);
-        }
-        const outside = s.laneCount===2 ? 125 : 109;
-        out += `<circle r="92" fill="none" stroke="#485459" stroke-width="${s.laneCount===2?66:34}"/><circle r="${s.laneCount===2?59:75}" fill="none" stroke="#e7e8d9" stroke-width="1.4"/>`;
+        const outside = roundOuterRadius(s.laneCount), inside=s.laneCount===2?59:75;
+        out+=roundRoads(s.arms,outside,inside,32,'#485459','#e7e8d9','#b8cdb2',true);
         if(s.laneCount===2) out+='<circle r="92" fill="none" stroke="#e7e8d9" stroke-width="1.5" stroke-dasharray="8 6"/>';
-        for (const d of s.arms) {
-            const a = -Math.PI / 2 + d * 2 * Math.PI / s.arms.length, b = a + 2 * Math.PI / s.arms.length;
-            const xy = (r: number, t: number) => [r * Math.cos(t), r * Math.sin(t)];
-            const p = xy(outside, a + .37), q = xy(outside, b - .37), label = xy(216, a);
-            out += `<path d="M${p.join(' ')} A${outside} ${outside} 0 0 1 ${q.join(' ')}" stroke="#e7e8d9" stroke-width="1.5" fill="none"/><text x="${label[0]}" y="${label[1] + 4}" text-anchor="middle" font-size="11" font-weight="bold" fill="#253d36" paint-order="stroke" stroke="#b8cdb2" stroke-width="4">${d + 1}</text>`;
-        }
     }
     for (const v of s.vehicles.filter(crossing)) {
         const m=moves.get(v.movementId)!,d=Number(m.id.split('-')[1]),w=crossWidth(entryCount(s,d)),y=-crossWidth(s.laneCount)-28;
         const mark=kind(v)==='ped'?Array.from({length:Math.floor(2*w/11)},(_,i)=>`<rect x="${-w+i*11}" y="${y-8}" width="6" height="16" fill="#fff"/>`).join(''):kind(v)==='cycle'?`<path d="M${-w} ${y-8}H${w} M${-w} ${y+8}H${w}" stroke="white" stroke-width="3" stroke-dasharray="6 5"/>`:'';
-        out+=`<g transform="rotate(${90*d})" data-crossing="${v.id}">${mark}</g>`;
+        out+=`${s.skew?'<g transform="matrix(1 0 .30 1 0 0)">':''}<g transform="rotate(${90*d})" data-crossing="${v.id}">${mark}</g>${s.skew?'</g>':''}`;
     }
     for (const v of s.vehicles.filter(v=>kind(v)==='tram')) {
         const m=moves.get(v.movementId)!,l=lanes.get(m.fromLane)!,exit=lanes.get(m.toLane)!;

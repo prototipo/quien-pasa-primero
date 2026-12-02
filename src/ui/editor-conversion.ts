@@ -9,10 +9,11 @@ import { solve } from '../engine/solve';
 import { createExercise, movementId, crossingMove, solveExercise, validateExercise, type NetworkExercise } from '../network/configurable';
 
 /** Copy only supported ordinary one-lane crossings; never discard unsupported information. */
-export function copyBasicCrossing(s: Scenario): NetworkExercise | null {
-    if (validate(s) || s.extension || isRound(s) || twoLanes(s) || s.skew || s.phasePlan || s.controls.some(c => !['none', 'off', 'red', 'green', 'amber', 'flash','redRight'].includes(c.light))) return null;
+export function copyBasicCrossing(s: Scenario, allowSkew=false): NetworkExercise | null {
+    if (validate(s) || s.extension || isRound(s) || twoLanes(s) || s.skew&&!allowSkew || s.phasePlan || s.controls.some(c => !['none', 'off', 'red', 'green', 'amber', 'flash','redRight'].includes(c.light))) return null;
     const arms = [0,1,2,3].filter(d => d !== s.missing);
     const network = createExercise('cross', arms, 1);
+    if(s.skew)network.skew=true;
     if (agent(s) !== 'none') network.agent = agent(s);
     const unpaved = arms.filter(d=>s.controls[d].unpaved);
     if (unpaved.length) network.unpavedArms=unpaved;
@@ -33,7 +34,7 @@ export function copyBasicCrossing(s: Scenario): NetworkExercise | null {
 /** Additional lossless migration of the bounded corridor exercises. */
 export function copyBasicScenario(s:Scenario):NetworkExercise|null {
     if(!s.extension && isRound(s))return copyLocalRound(s);
-    if(!s.extension) return s.phasePlan || twoLanes(s) ? copySequenceOrLanes(s) : copyBasicCrossing(s);
+    if(!s.extension) return s.phasePlan || twoLanes(s) ? copySequenceOrLanes(s) : copyBasicCrossing(s,true);
     if(['arrival','timed','turn'].includes(s.extension.type))return copySequenceOrLanes(s);
     if(validate(s))return null;
     const {type,variant,d}=s.extension;
@@ -78,10 +79,13 @@ export function solveForPlay(s:Scenario):ReturnType<typeof solve> {
 
 /** Only local two-vehicle manoeuvres: the old multi-entry exercise spans two sectors. */
 function copyLocalRound(s:Scenario):NetworkExercise|null {
-    if(validate(s)||s.roundMode==='multi')return null;
+    if(validate(s))return null;
     const n=createExercise('round',[0,1,2,3],s.round===2?2:1),d=s.cars[0].dir;
     n.entries.forEach(e=>e.sign=s.controls[e.dir].sign);
-    n.vehicles=[{id:s.cars[0].id,movementId:`round-${d}-${s.roundMode==='change'?'outward':'enter'}`},{id:s.cars[1].id,movementId:`round-${d}-continue`}];
+    if(s.roundMode==='multi'){
+        n.extendedRound=true;
+        n.vehicles=[{id:s.cars[0].id,movementId:`round-${d}-enter`},{id:s.cars[1].id,movementId:`round-${d}-loop`},{id:s.cars[2].id,movementId:`round-${(d+2)%4}-enter`}];
+    }else n.vehicles=[{id:s.cars[0].id,movementId:`round-${d}-${s.roundMode==='change'?'outward':'enter'}`},{id:s.cars[1].id,movementId:`round-${d}-continue`}];
     const a=solve(s),b=solveExercise(n);
     return a.error===undefined&&b.error===undefined&&decisionSignature(a)===decisionSignature(b)?n:null;
 }

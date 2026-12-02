@@ -36,3 +36,7 @@ El formato `NetworkExercise` incorpora `agent` (opcional: `none`, `ns`, `ew`, `a
 ## Ampliación v0.7.8
 
 El subtipo `corridor` admite `railOpen`, `railClosed`, `railMoving`, `railJam0`, `railJam1`, `changeLeft` y `changeRight`. En pasos a nivel hay dos trayectorias independientes y en cambios de carril una salida compartida. Los roles 0 y 1 son independientes de los identificadores. En cruces, `blockedExits` es una lista opcional de accesos de salida ocupados y `redRight` es un control de entrada con giro derecho permitido. Se evalúan los bloqueos físicos antes de las órdenes y luces; la flecha no autoriza otros movimientos. Se conserva la versión del esquema y las semillas históricas. Las nuevas opciones son legibles por esta versión, no necesariamente por versiones antiguas.
+
+## v0.7.10
+
+`skew` aplica el cizallamiento fijo a los nodos, carriles y conexiones de un cruce. `extendedRound` añade movimientos `round-d-loop` en el exterior: conectan el sector de origen con la salida situada al final del recorrido multisector. La calzada de cada acceso circular comparte una línea central y dos ejes paralelos separados 32 unidades gráficas, con los sentidos opuestos. La red y la animación comparten los puntos de sus trayectorias. La vista sencilla y la avanzada utilizan el mismo objeto de ejercicio; las plantillas antiguas se mantienen separadas por compatibilidad.

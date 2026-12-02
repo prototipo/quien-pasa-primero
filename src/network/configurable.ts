@@ -28,6 +28,10 @@ export interface Vehicle {
 export interface NetworkExercise {
     schemaVersion: 1;
     sequence?: Sequence;
+    /** Historical oblique crossing, same approach topology. */
+    skew?: boolean;
+    /** Optional extended circular paths in addition to local manoeuvres. */
+    extendedRound?: boolean;
     layout: Layout;
     corridor?: Corridor;
     arms: number[];
@@ -68,6 +72,8 @@ export function validateExercise(x: unknown): string | null {
     if (!obj(x) || x.schemaVersion !== 1 || (x.layout !== 'cross' && x.layout !== 'round' && x.layout !== 'corridor') || !Array.isArray(x.arms) || !Array.isArray(x.entries) || !Array.isArray(x.vehicles) || typeof x.laneCount !== 'number' || ![1, 2].includes(x.laneCount))
         return 'Formato de ejercicio de red no admitido.';
     const s = x as unknown as NetworkExercise;
+    if(s.skew!==undefined&&(typeof s.skew!=='boolean'||s.layout!=='cross'))return 'Geometría oblicua no válida.';
+    if(s.extendedRound!==undefined&&(typeof s.extendedRound!=='boolean'||s.layout!=='round'))return 'Recorrido circular no válido.';
     if(s.layout === 'corridor') return s.sequence===undefined?validateCorridor(s):'Secuencia no admitida en este tramo.';
     if(s.corridor !== undefined) return 'Configuración de tramo fuera de su geometría.';
     if (s.arms.length < 3 || s.arms.length > (s.layout === 'round' ? 6 : 4) || new Set(s.arms).size !== s.arms.length || s.arms.some(d => !Number.isInteger(d) || d < 0 || d >= (s.layout === 'round' ? s.arms.length : 4)) || s.arms.some((d, i) => i > 0 && d <= s.arms[i - 1]))
@@ -114,6 +120,11 @@ export function validateExercise(x: unknown): string | null {
 }
 const p = (x: number, y: number, d: number): Point => { const a = rotate([x, y], d); return [a[0], a[1]]; };
 const polar = (r: number, a: number): Point => [r * Math.cos(a), r * Math.sin(a)];
+/** Parallel access lanes, with a common centreline and no median. */
+export const roundAccessPoint = (angle:number, radial:number, lateral:number):Point => [radial*Math.cos(angle)-lateral*Math.sin(angle),radial*Math.sin(angle)+lateral*Math.cos(angle)];
+export const roundAccessOffset=16;
+export const roundOuterRadius=(count:1|2)=>count===2?125:109;
+
 function curve(a: Point, b: Point, c: Point, d: Point): Point[] { return Array.from({ length: 33 }, (_, i) => { const t = i / 32, u = 1 - t; return [u ** 3 * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t ** 3 * d[0], u ** 3 * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t ** 3 * d[1]]; }); }
 const arc = (r: number, a: number, b: number): Point[] => Array.from({ length: 25 }, (_, i) => polar(r, a + (b - a) * i / 24));
 export function buildExercise(s: NetworkExercise): NetworkScene {
@@ -145,15 +156,22 @@ export function buildExercise(s: NetworkExercise): NetworkScene {
             const d = e.dir, a = theta(d);
             add(`ring-${d}`, 'ring', arc(r, a - gap, a - 2 * Math.PI / n + gap));
             if (s.laneCount === 2) add(`inner-${d}`, 'ring', arc(inner, a - gap, a - 2 * Math.PI / n + gap));
-            add(laneId(d, 0), `road-${d}`, [polar(195, a - gap * .55), polar(reach, a - gap)], { sign: e.sign, light: e.light });
-            add(`out-${d}-0`, `road-${d}`, [polar(reach, a + gap), polar(195, a + gap * .55)]);
+            add(laneId(d, 0), `road-${d}`, [roundAccessPoint(a,195,-roundAccessOffset),roundAccessPoint(a,reach,-roundAccessOffset)], { sign: e.sign, light: e.light });
+            add(`out-${d}-0`, `road-${d}`, [roundAccessPoint(a,reach,roundAccessOffset),roundAccessPoint(a,195,roundAccessOffset)]);
         }
         for (const d of s.arms) {
             const a = theta(d), prev = (d + 1) % n, incoming = `ring-${prev}`, outgoing = `ring-${d}`;
             const end = polar(r, a + gap), start = polar(r, a - gap);
             move(roundMove(d, 'continue'), incoming, outgoing, 'straight', arc(r, a + gap, a - gap));
-            move(roundMove(d, 'enter'), laneId(d, 0), outgoing, 'right', [polar(reach, a - gap), start]);
-            move(roundMove(d, 'exit'), incoming, `out-${d}-0`, 'right', [end, polar(reach, a + gap)]);
+            move(roundMove(d, 'enter'), laneId(d, 0), outgoing, 'right', curve(roundAccessPoint(a,reach,-roundAccessOffset),roundAccessPoint(a,reach-15,-roundAccessOffset),roundAccessPoint(a,r+8,-r*Math.sin(gap)),start));
+            move(roundMove(d, 'exit'), incoming, `out-${d}-0`, 'right', curve(end,roundAccessPoint(a,r+8,r*Math.sin(gap)),roundAccessPoint(a,reach-15,roundAccessOffset),roundAccessPoint(a,reach,roundAccessOffset)));
+            if(s.extendedRound){
+                // Follow the outer lane across all remaining access sectors, then exit.
+                const target=a-2*Math.PI+2*Math.PI/n, finish=polar(r,target+gap);
+                const ring=Array.from({length:97},(_,i)=>polar(r,a+gap+(target-a)*i/96));
+                const departure=curve(finish,roundAccessPoint(target,r+8,r*Math.sin(gap)),roundAccessPoint(target,reach-15,roundAccessOffset),roundAccessPoint(target,reach,roundAccessOffset));
+                move(`round-${d}-loop`,incoming,`out-${prev}-0`,'straight',[...ring,...departure.slice(1)]);
+            }
             if (s.laneCount === 2) {
                 move(roundMove(d, 'inner-continue'), `inner-${prev}`, `inner-${d}`, 'straight', arc(inner, a + gap, a - gap));
                 // Local lane change, never a direct exit from the inner lane.
@@ -169,6 +187,12 @@ export function buildExercise(s: NetworkExercise): NetworkScene {
             add(`walk-out-${d}`, `crossing-${d}`, [p(w,y,d),p(w+36,y,d)]);
             move(crossingMove(d),`walk-in-${d}`,`walk-out-${d}`,'straight',[p(-w,y,d),p(w,y,d)]);
         }
+    }
+    if(s.skew){
+        const shear=([x,y]:Point):Point=>[x+.30*y,y];
+        network.nodes.forEach(n=>n.point=shear(n.point));
+        network.lanes.forEach(l=>l.points=l.points.map(shear));
+        network.movements.forEach(m=>m.points=m.points.map(shear));
     }
     return { network, participants: s.vehicles.map(v => ({ ...v, kind: kind(v) })) };
 }
@@ -190,7 +214,7 @@ export function movementLabel(s: NetworkExercise, m: Movement): string {
     const parts = m.id.split('-'), d = Number(parts[1]);
     if (m.id.startsWith('crossing-')) return `${DIRNAME[d]} · cruzar transversalmente`;
     if (s.layout === 'round')
-        return `Acceso ${d + 1} · ${parts[2] === 'enter' ? 'entrar' : parts[2] === 'continue' ? 'seguir por el exterior' : parts[2] === 'inner' ? 'seguir por el interior' : parts[2] === 'outward' ? 'cambiar al exterior (sin salir)' : 'salir por el exterior'}`;
+        return `Acceso ${d + 1} · ${parts[2] === 'loop' ? 'recorrer varios sectores y salir' : parts[2] === 'enter' ? 'entrar' : parts[2] === 'continue' ? 'seguir por el exterior' : parts[2] === 'inner' ? 'seguir por el interior' : parts[2] === 'outward' ? 'cambiar al exterior (sin salir)' : 'salir por el exterior'}`;
     const target=m.toLane.split('-');
     return `${DIRNAME[d]} · carril ${Number(parts[2]) + 1} · ${TURNS[m.turn]} → ${DIRNAME[Number(target[1])]} ${Number(target[2])+1}`;
 }

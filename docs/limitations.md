@@ -46,3 +46,7 @@ Los pasos a nivel se limitan a dos trayectorias opuestas y a condiciones explíc
 ## Secuencias y transición de motores (v0.7.9)
 
 La secuencia representa como máximo dos instantáneas y no calcula velocidades, duración de paso, intervalos de seguridad ni colas. La ocupación inicial presupone entrada legal, salida libre y dos movimientos rectos perpendiculares sin señales. No atribuye prioridad por orden de llegada. Las maniobras locales de glorieta no equivalen a trayectos completos multisector. El dibujo y las transiciones de los modos clásicos aún se realizan con el modelo anterior. La coincidencia de decisiones no constituye una certificación normativa. Se mantienen los dos borradores del editor y el motor de referencia.
+
+## v0.7.10
+
+La geometría oblicua reproduce el cizallamiento fijo de las plantillas anteriores, no una intersección angular arbitraria. El recorrido multisector atraviesa el exterior y sale por un acceso determinado; no admite cambios de carril durante ese recorrido, destinos libres, colas ni distancias temporales. En las glorietas los accesos siguen teniendo un carril por sentido. La auditoría completa del conjunto histórico no establece equivalencia universal. El motor y editor de plantillas antiguas se mantienen como alternativa.

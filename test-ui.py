@@ -19,7 +19,7 @@ with sync_playwright() as p:
     page.locator('#case-select').select_option('9');page.locator('#uncertain').check();page.locator('#check').click()
     assert 'Respuesta correcta' in page.locator('#feedback').inner_text()
     # Render and solve every canonical scene using the expected first valid answer.
-    for i in range(29):
+    for i in range(40):
         page.locator('#case-select').select_option(str(i))
         r=page.evaluate('(i)=>Cruces.solve(Cruces.classics[i])',i)
         assert page.locator('#scene [data-car]').count()==page.evaluate('(i)=>Cruces.classics[i].cars.length',i)
@@ -28,7 +28,45 @@ with sync_playwright() as p:
             for id in r['orders'][0]: page.locator(f'[data-pick={id}]').click()
         page.locator('#check').click()
         assert 'Respuesta correcta' in page.locator('#feedback').inner_text(),i
+    # Phase transition removes cars that have passed, retains stopped cars.
+    page.locator('#case-select').select_option('33')
+    page.locator('[data-pick=A]').click();page.locator('[data-pick=C]').click();page.locator('#check').click()
+    page.locator('#advance-phase').click()
+    assert page.locator('#scene [data-car]').count()==1
+    page.locator('[data-pick=B]').click();page.locator('#check').click()
+    assert 'Respuesta correcta' in page.locator('#feedback').inner_text()
+    assert page.locator('#advance-phase').is_disabled()
+    # Parallel animation: both cars must be moving before either is hidden.
+    page.locator('#case-select').select_option('29')
+    page.locator('[data-pick=A]').click();page.locator('[data-pick=B]').click();page.locator('#check').click()
+    initial=[page.locator('#svg-'+id).get_attribute('transform') for id in 'AB']
+    page.locator('#replay').click();page.wait_for_timeout(300)
+    assert all(page.locator('#svg-'+id).get_attribute('transform')!=initial[i] for i,id in enumerate('AB'))
+    page.wait_for_timeout(750)
+    assert all(page.locator('#svg-'+id).evaluate('(el)=>el.style.opacity')=='0' for id in 'AB')
     page.locator('[data-mode=editor]').click()
+    # Multiple lanes and full roundabout configuration round trip.
+    page.locator('#shape').select_option('lanes')
+    assert page.locator('#scene [data-car]').count()==3
+    page.locator('[data-lane-dir="2"][data-lane="1"]').check()
+    assert page.locator('#scene [data-car]').count()==4
+    with page.expect_download() as download:
+        page.locator('#export').click()
+    lanes_file=download.value.path()
+    page.locator('#shape').select_option('cross');page.locator('#import').set_input_files(lanes_file)
+    expect(page.locator('#shape')).to_have_value('lanes')
+    assert page.locator('[data-lane-dir="2"][data-lane="1"]').is_checked()
+    page.locator('#shape').select_option('round1');page.locator('#round-maneuver').select_option('multi');page.locator('#solve-editor').click()
+    assert '57.1.c' in page.locator('#feedback').inner_text()
+    assert page.locator('#scene [data-car]').count()==3
+    page.locator('#shape').select_option('cross')
+    # Direct pointer drag from vehicle A to the empty eastern approach.
+    page.locator("#scene").scroll_into_view_if_needed()
+    src=page.locator('#svg-A').bounding_box();dst=page.locator('[data-road-drop="1"]').bounding_box()
+    page.mouse.move(src['x']+src['width']/2,src['y']+src['height']/2);page.mouse.down();page.mouse.move(dst['x']+dst['width']/2,dst['y']+dst['height']/2,steps=8);page.mouse.up()
+    assert page.locator('[data-drag="1"]').count()==1
+    page.locator('#preset').select_option('34');page.locator('#solve-editor').click()
+    assert '59.1' in page.locator('#feedback').inner_text()
     page.locator('#shape').select_option('round2');page.locator('#round-maneuver').select_option('change');page.locator('#round-dir').select_option('2');page.locator('#solve-editor').click()
     assert '74.2' in page.locator('#feedback').inner_text()
     page.locator('#shape').select_option('cross')
@@ -55,5 +93,5 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':390,'height':844});page.locator('[data-mode=editor]').click()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
-    print('Browser desktop/mobile smoke test, 29 cases, editor drag/drop and JSON roundtrip: OK')
+    print('Browser desktop/mobile smoke test, 40 cases, phases, parallel animation, lane editor, direct drag/drop and JSON roundtrip: OK')
     browser.close()

@@ -164,7 +164,7 @@ with sync_playwright() as p:
     page.locator('#network-open').check()
     expect(page.locator('#legacy-workspace')).to_be_hidden()
     assert page.locator('.tabs button.active').count()==1
-    for i in range(18):
+    for i in range(page.evaluate("Cruces.networkClassics.length")):
         page.locator('#network-preset').select_option(str(i))
         r=page.evaluate('(i)=>Cruces.solveExercise(Cruces.networkClassics[i].scenario)',i)
         if r['status']!='solved':page.locator('#network-uncertain').check()
@@ -172,6 +172,20 @@ with sync_playwright() as p:
             for id in r['orders'][0]:page.locator(f'[data-net-pick={id}]').click()
         page.locator('#network-check').click()
         expect(page.locator('#network-feedback')).to_contain_text('Respuesta correcta')
+    # Mixed participant types, symbols, and JSON roundtrip.
+    page.locator('#network-preset').select_option('18')
+    expect(page.locator('[data-net-kind="1"]')).to_have_value('moto')
+    expect(page.locator('#network-drawing .motorcycle-symbol')).to_be_visible()
+    page.locator('[data-net-kind="1"]').select_option('ped')
+    expect(page.locator('#network-drawing .pedestrian-symbol')).to_be_visible()
+    expect(page.locator('[data-net-vehicle="1"]')).to_have_value('crossing-0')
+    page.locator('[data-net-kind="1"]').select_option('urgent')
+    expect(page.locator('#network-drawing .ambulance-symbol')).to_be_visible()
+    with page.expect_download() as downloaded:page.locator('#network-export').click()
+    saved_users=downloaded.value.path()
+    page.locator('#network-preset').select_option('0')
+    page.locator('#editor-import').set_input_files(saved_users)
+    expect(page.locator('[data-net-kind="1"]')).to_have_value('urgent')
     # Direct diagram selection, keyboard selection and valid sequence animation.
     page.locator('#network-preset').select_option('14')
     page.locator('[data-network-car=B]').click()
@@ -232,5 +246,5 @@ with sync_playwright() as p:
     expect(page.locator('#scene')).to_be_visible()
     assert page.locator('.tabs button.active').count()==1
     assert not errors,errors
-    print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop, new symbols, 18 network presets, direct selection, replay, asymmetric/multilane JSON roundtrip, unified editor, safe transfer and common importer: OK')
+    print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop, new symbols, 29 network presets, direct selection, replay, asymmetric/multilane JSON roundtrip, unified editor, safe transfer and common importer: OK')
     browser.close()

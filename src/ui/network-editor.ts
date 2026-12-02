@@ -1,7 +1,7 @@
-import { createExercise, buildExercise, validateExercise, solveExercise, randomExercise, movementLabel, possibleTurns, entryCount, type NetworkExercise, type Layout } from '../network/configurable';
-import { DIRNAME, LIGHTS, SIGNS, TURNS } from '../domain/constants';
-import type { Light, Sign, Turn } from '../domain/types';
-import { drawing, vehiclePath, poseAt } from './network-scene';
+import { createExercise, buildExercise, validateExercise, solveExercise, randomExercise, randomUsersExercise, movementsForKind, movementLabel, possibleTurns, entryCount, type NetworkExercise, type Layout } from '../network/configurable';
+import { DIRNAME, LIGHTS, SIGNS, TURNS, KINDS, kind } from '../domain/constants';
+import type { Kind, Light, Sign, Turn } from '../domain/types';
+import { drawing, participantPath, poseAt } from './network-scene';
 import { networkClassics } from '../scenarios/network-classics';
 import { clone } from './helpers';
 import { showEditorView } from './editor-shell';
@@ -44,9 +44,10 @@ export function startNetworkEditor() {
         el('network-controls').innerHTML = s.entries.map((e, i) => `<div class="approach"><h4>${round ? `Acceso ${e.dir + 1}` : DIRNAME[e.dir] + ' · carril ' + (e.lane + 1)}</h4><label>Señal<select data-net-sign="${i}">${options(Object.entries(SIGNS).filter(([v]) => !round || v !== 'priority'), e.sign)}</select></label>${round ? '' : `<label>Semáforo<select data-net-light="${i}">${options(Object.entries(LIGHTS).filter(([v]) => ['none', 'off', 'red', 'green', 'amber'].includes(v)), e.light)}</select></label><div>${possibleTurns(s.arms, entryCount(s,e.dir), e.dir, e.lane).map(t => `<label class="checkrow"><input type="checkbox" data-net-turn="${i}:${t}" ${e.turns.includes(t) ? 'checked' : ''}>${TURNS[t]}</label>`).join('')}</div>`}</div>`).join('');
         const moves = buildExercise(s).network.movements;
         const occupied = new Set(s.vehicles.map(v => moves.find(m => m.id === v.movementId)!.fromLane));
-        el('network-vehicles').innerHTML = s.vehicles.map((v, i) => `<div class="approach"><h4>Coche ${v.id}</h4><label>Trayectoria<select data-net-vehicle="${i}">${options(moves.filter(m => m.id === v.movementId || !occupied.has(m.fromLane) || m.fromLane === moves.find(x => x.id === v.movementId)!.fromLane).map(m => [m.id, movementLabel(s, m)]), v.movementId)}</select></label><button class="quiet" data-net-remove="${i}">Quitar</button></div>`).join('');
-        el('network-picks').innerHTML = s.vehicles.map(v => `<button class="secondary" data-net-pick="${v.id}">Coche ${v.id}</button>`).join('');
-        (el('network-add') as HTMLButtonElement).disabled = s.vehicles.length === 6 || moves.every(m => occupied.has(m.fromLane));
+        const freeFor = (v: NetworkExercise['vehicles'][number], k: Kind) => movementsForKind(s,k).filter(m => !occupied.has(m.fromLane) || m.fromLane === moves.find(x=>x.id===v.movementId)!.fromLane);
+        el('network-vehicles').innerHTML = s.vehicles.map((v, i) => `<div class="approach"><h4>Participante ${v.id}</h4><label>Tipo<select data-net-kind="${i}">${options(Object.entries(KINDS).filter(([k])=>freeFor(v,k as Kind).length),kind(v))}</select></label><label>Trayectoria<select data-net-vehicle="${i}">${options(freeFor(v,kind(v)).map(m => [m.id, movementLabel(s, m)]), v.movementId)}</select></label><button class="quiet" data-net-remove="${i}">Quitar</button></div>`).join('');
+        el('network-picks').innerHTML = s.vehicles.map(v => `<button class="secondary" data-net-pick="${v.id}">${esc(KINDS[kind(v)])} ${v.id}</button>`).join('');
+        (el('network-add') as HTMLButtonElement).disabled = s.vehicles.length === 6 || [...movementsForKind(s,'car'),...movementsForKind(s,'ped')].every(m => occupied.has(m.fromLane));
         reset();
         redraw();
     }
@@ -79,6 +80,14 @@ export function startNetworkEditor() {
             e.turns = e.turns.filter(x => x !== turn);
         update();
     }
+    else if (d.netKind !== undefined) {
+        const v=s.vehicles[+d.netKind], k=t.value as Kind, net=buildExercise(s).network;
+        const occupied=new Set(s.vehicles.filter(x=>x!==v).map(x=>net.movements.find(m=>m.id===x.movementId)!.fromLane));
+        const candidates=movementsForKind(s,k).filter(m=>!occupied.has(m.fromLane));
+        const chosen=candidates.find(m=>m.id===v.movementId)??candidates[0];
+        if(chosen){v.movementId=chosen.id;if(k==='car')delete v.kind;else v.kind=k;}
+        render();
+    }
     else if (d.netVehicle !== undefined) {
         s.vehicles[+d.netVehicle].movementId = t.value;
         update();
@@ -105,17 +114,18 @@ export function startNetworkEditor() {
         for(const id of sequence){
             if(token!==animation)return;
             const v=s.vehicles.find(v=>v.id===id)!,m=network.movements.find(m=>m.id===v.movementId)!,l=network.lanes.find(l=>l.id===m.fromLane)!;
-            const path=vehiclePath(l,m,network.lanes.find(l=>l.id===m.toLane)),car=el('network-drawing').querySelector<SVGGElement>(`[data-network-car="${id}"]`)!;
+            const path=participantPath(l,m,network.lanes.find(l=>l.id===m.toLane),kind(v)),car=el('network-drawing').querySelector<SVGGElement>(`[data-network-car="${id}"]`)!;
             const body=car.querySelector<SVGGElement>('[data-network-body]')!;
             await new Promise<void>(resolve=>{let start:number|undefined;function frame(now:number){if(token!==animation){resolve();return;}start??=now;const f=Math.min(1,(now-start)/850),pose=poseAt(path,f);car.setAttribute('transform',`translate(${pose.x} ${pose.y})`);body.setAttribute('transform',`rotate(${pose.angle})`);if(f<1)requestAnimationFrame(frame);else{car.style.opacity='0';car.style.pointerEvents='none';resolve();}}requestAnimationFrame(frame);});
         }
     }
     el('network-replay').onclick=()=>{void replay();};
-    el('network-add').onclick = () => { const moves = buildExercise(s).network.movements, occupied = new Set(s.vehicles.map(v => moves.find(m => m.id === v.movementId)!.fromLane)), m = moves.find(m => !occupied.has(m.fromLane)), id = 'ABCDEF'.split('').find(id => !s.vehicles.some(v => v.id === id)); if (m && id) {
-        s.vehicles.push({ id, movementId: m.id });
+    el('network-add').onclick = () => { const moves = buildExercise(s).network.movements, occupied = new Set(s.vehicles.map(v => moves.find(m => m.id === v.movementId)!.fromLane)), road = movementsForKind(s,'car').find(m => !occupied.has(m.fromLane)), m = road ?? movementsForKind(s,'ped').find(m=>!occupied.has(m.fromLane)), id = 'ABCDEF'.split('').find(id => !s.vehicles.some(v => v.id === id)); if (m && id) {
+        s.vehicles.push({ id, movementId: m.id, ...(road?{}:{kind:'ped' as const}) });
         render();
     } };
     el('network-random').onclick = () => { s = randomExercise(Math.random, s.layout); render(); };
+    el('network-random-users').onclick=()=>{s=randomUsersExercise();render();};
     el('network-reset').onclick = () => { reset(); redraw(); };
     el('network-check').onclick = () => { const r = solveExercise(s), uncertain = (el('network-uncertain') as HTMLInputElement).checked; if (r.status === undefined) {
         el('network-feedback').textContent = r.error;

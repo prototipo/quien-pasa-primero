@@ -61,3 +61,5 @@ export function specialVehicleSymbol(kind: Kind, col: string): string | undefine
     }
     return undefined;
 }
+
+export function pedestrianSymbol(col:string):string {return `<g class="pedestrian-symbol" transform="rotate(180) scale(1.12)" stroke-linecap="round" stroke-linejoin="round"><path d="M0 5 L-7 18 M0 5 L8 17 M-5 -3 L-12 5 M5 -3 L12 -8" stroke="#152e38" stroke-width="7"/><path d="M0 5 L-7 18 M0 5 L8 17" stroke="#e9edf0" stroke-width="4"/><path d="M-5 -3 L-12 5 M5 -3 L12 -8" stroke="#edc39a" stroke-width="4"/><rect x="-7" y="-7" width="14" height="15" rx="4" fill="${col}" stroke="white" stroke-width="1.5"/><circle cy="-13" r="6" fill="#edc39a" stroke="#243b38" stroke-width="1.5"/><path d="M-6 -14 Q0 -22 6 -14" fill="#34413c"/></g>`;}

@@ -1,5 +1,6 @@
-import { destination, DIRNAME, TURNS } from '../domain/constants';
-import type { Control, Light, Participant, Resolution, Result, Scenario, Sign, Turn } from '../domain/types';
+import { destination, DIRNAME, TURNS, KINDS, kind, crossing, activeLight } from '../domain/constants';
+import type { Control, Kind, Light, Participant, Resolution, Result, Scenario, Sign, Turn } from '../domain/types';
+import { userPriority } from '../rules/network-users';
 import { pair } from '../rules/priority';
 import { rotate } from '../geometry/paths';
 import { movementConflict } from './geometry';
@@ -17,6 +18,8 @@ export interface Entry {
 export interface Vehicle {
     id: string;
     movementId: string;
+    /** Omitted in v1 files created before v0.7.5: ordinary car. */
+    kind?: Kind;
 }
 export interface NetworkExercise {
     schemaVersion: 1;
@@ -33,6 +36,7 @@ const turns: Turn[] = ['straight', 'right', 'left'];
 const ids = ['A', 'B', 'C', 'D', 'E', 'F'];
 export const laneId = (d: number, l: number) => `in-${d}-${l}`;
 export const movementId = (d: number, l: number, t: Turn) => `move-${d}-${l}-${t}`;
+export const crossingMove = (d: number) => `crossing-${d}`;
 export const roundMove = (d: number, t: 'enter' | 'continue' | 'exit' | 'outward' | 'inner-continue') => `round-${d}-${t}`;
 export const entryCount = (s: NetworkExercise, d: number): 1 | 2 => s.layout === 'round' ? 1 : s.lanesByArm?.[s.arms.indexOf(d)] ?? s.laneCount;
 export const crossWidth = (count: 1 | 2) => count === 1 ? 52 : 78;
@@ -71,14 +75,16 @@ export function validateExercise(x: unknown): string | null {
             return 'Carril duplicado.';
         keys.add(key);
     }
-    if (s.vehicles.length > 6 || s.vehicles.some(v => !obj(v) || !ids.includes(v.id) || typeof v.movementId !== 'string') || new Set(s.vehicles.map(v => v.id)).size !== s.vehicles.length)
-        return 'Se admiten hasta seis coches con identificadores distintos.';
+    if (s.vehicles.length > 6 || s.vehicles.some(v => !obj(v) || !ids.includes(v.id) || typeof v.movementId !== 'string' || (v.kind !== undefined && (typeof v.kind !== 'string' || !Object.hasOwn(KINDS, v.kind)))) || new Set(s.vehicles.map(v => v.id)).size !== s.vehicles.length)
+        return 'Se admiten hasta seis participantes con identificadores distintos.';
     const net = buildExercise(s), moves = new Map(net.network.movements.map(m => [m.id, m]));
     const occupied = new Set<string>();
     for (const v of s.vehicles) {
         const m = moves.get(v.movementId);
         if (!m)
             return 'Un vehículo tiene un movimiento no permitido.';
+        if (!movementAdmitted(s, kind(v), m))
+            return 'Tipo de participante o trayectoria no admitida en esta configuración.';
         if (occupied.has(m.fromLane))
             return 'Todavía no se admiten colas: un vehículo por carril de origen.';
         occupied.add(m.fromLane);
@@ -133,10 +139,32 @@ export function buildExercise(s: NetworkExercise): NetworkScene {
             }
         }
     }
-    return { network, participants: s.vehicles.map(v => ({ ...v, kind: 'car' })) };
+    if (s.layout === 'cross' && s.vehicles.some(crossing)) {
+        const width = crossWidth(s.laneCount);
+        for (const d of s.arms) {
+            const w = crossWidth(entryCount(s,d)), y = -width-28;
+            add(`walk-in-${d}`, `crossing-${d}`, [p(-w-36,y,d),p(-w,y,d)]);
+            add(`walk-out-${d}`, `crossing-${d}`, [p(w,y,d),p(w+36,y,d)]);
+            move(crossingMove(d),`walk-in-${d}`,`walk-out-${d}`,'straight',[p(-w,y,d),p(w,y,d)]);
+        }
+    }
+    return { network, participants: s.vehicles.map(v => ({ ...v, kind: kind(v) })) };
+}
+export function movementAdmitted(s: NetworkExercise, k: Kind, m: Movement): boolean {
+    if (crossing({kind:k})) return s.layout === 'cross' && m.id.startsWith('crossing-');
+    if (m.id.startsWith('crossing-')) return false;
+    if (k === 'tram') return s.layout === 'cross' && s.laneCount === 1 && m.turn === 'straight';
+    if (k === 'group') return s.layout === 'cross' && m.turn === 'straight';
+    if (k === 'urgent') return s.layout === 'cross';
+    return true;
+}
+export function movementsForKind(s: NetworkExercise, k: Kind): Movement[] {
+    const scene = crossing({kind:k}) && s.layout === 'cross' ? {...s,vehicles:[{id:'A',kind:k,movementId:crossingMove(s.arms[0])}]} : s;
+    return buildExercise(scene).network.movements.filter(m=>movementAdmitted(s,k,m));
 }
 export function movementLabel(s: NetworkExercise, m: Movement): string {
     const parts = m.id.split('-'), d = Number(parts[1]);
+    if (m.id.startsWith('crossing-')) return `${DIRNAME[d]} · cruzar transversalmente`;
     if (s.layout === 'round')
         return `Acceso ${d + 1} · ${parts[2] === 'enter' ? 'entrar' : parts[2] === 'continue' ? 'seguir por el exterior' : parts[2] === 'inner' ? 'seguir por el interior' : parts[2] === 'outward' ? 'cambiar al exterior (sin salir)' : 'salir por el exterior'}`;
     const target=m.toLane.split('-');
@@ -148,6 +176,15 @@ export function solveExercise(s: NetworkExercise): Result {
     if (error)
         return { error };
     const { network } = buildExercise(s), moves = new Map(network.movements.map(m => [m.id, m])), lanes = new Map(network.lanes.map(l => [l.id, l]));
+    // Exceptions to signal/stop obligations in emergency service are not simulated.
+    if (s.vehicles.some(v=>kind(v)==='urgent' && (activeLight(lanes.get(moves.get(v.movementId)!.fromLane)!.control) || lanes.get(moves.get(v.movementId)!.fromLane)!.control.sign !== 'none')))
+        return {error:'El paso de una ambulancia urgente con señalización propia necesita una comprobación de seguridad que este modelo no representa.'};
+    if (s.vehicles.some(v=>kind(v)==='group' && s.entries.some(e=>activeLight(e)||e.sign!=='none')))
+        return {error:'El grupo de ciclistas que ya ha iniciado el cruce solo se modela sin señalización.'};
+    if (s.vehicles.some(crossing) && s.entries.some(activeLight))
+        return {error:'Los pasos transversales con semáforos requieren una fase propia que aún no se representa.'};
+    if (s.vehicles.some(v=>kind(v)==='pedTurn' && !s.vehicles.some(w=>!crossing(w) && moves.get(w.movementId)!.turn!=='straight' && moves.get(w.movementId)!.toLane.split('-')[1]===v.movementId.split('-')[1])))
+        return {error:'El peatón sin paso señalizado necesita un vehículo que gire hacia la vía que está cruzando.'};
     const r: Resolution = { status: 'solved', allowed: [], blocked: [], edges: [], unknown: [], stops: [], orders: [] };
     const control = (m: Movement) => lanes.get(m.fromLane)!.control;
     for (const v of s.vehicles) {
@@ -167,8 +204,19 @@ export function solveExercise(s: NetworkExercise): Result {
             // A lateral move must respect the vehicle occupying the adjacent outer lane
             // at the same sector, even if its local exit polyline diverges.
             const sameSectorOuter = s.layout === 'round' && ((ma.id.endsWith('-outward') && mb.fromLane.startsWith('ring-')) || (mb.id.endsWith('-outward') && ma.fromLane.startsWith('ring-'))) && ma.id.split('-')[1] === mb.id.split('-')[1];
-            if (!sameSectorOuter && movementConflict(ma, mb, 20) === 'none')
+            // Transverse crossings are outside the central conflict area. Use their
+            // explicit road association rather than just the central polylines.
+            const crosses = crossing(a) || crossing(b);
+            if (crosses) {
+                if (crossing(a) && crossing(b)) continue;
+                const mx=crossing(a)?ma:mb, my=crossing(a)?mb:ma, d=mx.id.split('-')[1];
+                if (my.fromLane.split('-')[1]!==d && my.toLane.split('-')[1]!==d) continue;
+            } else if (!sameSectorOuter && movementConflict(ma, mb, 20) === 'none') continue;
+            const userEdge=userPriority(a,b,ma,mb,control(ma),control(mb),s.layout);
+            if (userEdge) {
+                if ('from' in userEdge) r.edges.push(userEdge); else r.unknown.push(userEdge);
                 continue;
+            }
             if (s.layout === 'round') {
                 const ea = ma.fromLane.startsWith('in-'), eb = mb.fromLane.startsWith('in-');
                 if (ea !== eb) {
@@ -245,5 +293,19 @@ export function randomExercise(rng: () => number = Math.random, layout: Layout =
         sources.add(m.fromLane);
         s.vehicles.push({ id: ids[s.vehicles.length], movementId: m.id });
     }
+    return s;
+}
+
+/** Opt-in mixed-user generator; historical random stream is deliberately unchanged. */
+export function randomUsersExercise(rng: () => number = Math.random): NetworkExercise {
+    const s = randomExercise(rng,'cross');
+    const choices: Kind[]=['moto','truck','ambulance','bike','ped','cycle','pedTurn','tram','group','urgent'];
+    if (!s.vehicles.length) return s;
+    const v=s.vehicles[Math.floor(rng()*s.vehicles.length)], k=choices[Math.floor(rng()*choices.length)];
+    const candidates=movementsForKind(s,k), net=buildExercise(s).network;
+    const used=new Set(s.vehicles.filter(x=>x!==v).map(x=>net.movements.find(m=>m.id===x.movementId)!.fromLane));
+    const free=candidates.filter(m=>!used.has(m.fromLane) && (k!=='pedTurn' || s.vehicles.some(w=>w!==v && net.movements.find(x=>x.id===w.movementId)!.turn!=='straight' && net.movements.find(x=>x.id===w.movementId)!.toLane.split('-')[1]===m.id.split('-')[1])));
+    if(free.length){v.kind=k;v.movementId=free[Math.floor(rng()*free.length)].id;}
+    if(['urgent','group','tram','ped','cycle','pedTurn'].includes(k)) for(const e of s.entries){e.sign='none';e.light='none';}
     return s;
 }

@@ -1,19 +1,19 @@
-import { agent, kind, isRound, twoLanes } from '../domain/constants';
+import { agent, kind, crossing, isRound, twoLanes } from '../domain/constants';
 import type { Scenario } from '../domain/types';
 import { validate } from '../domain/validate';
 import { solve } from '../engine/solve';
-import { createExercise, movementId, solveExercise, validateExercise, type NetworkExercise } from '../network/configurable';
+import { createExercise, movementId, crossingMove, solveExercise, validateExercise, type NetworkExercise } from '../network/configurable';
 
 /** Copy only supported ordinary one-lane crossings; never discard unsupported information. */
 export function copyBasicCrossing(s: Scenario): NetworkExercise | null {
-    if (validate(s) || s.extension || isRound(s) || twoLanes(s) || s.skew || s.phasePlan || s.blockedExits?.length || agent(s) !== 'none' || s.cars.some(c => kind(c) !== 'car') || s.controls.some(c => c.unpaved || !['none', 'off', 'red', 'green', 'amber'].includes(c.light))) return null;
+    if (validate(s) || s.extension || isRound(s) || twoLanes(s) || s.skew || s.phasePlan || s.blockedExits?.length || agent(s) !== 'none' || s.controls.some(c => c.unpaved || !['none', 'off', 'red', 'green', 'amber'].includes(c.light))) return null;
     const arms = [0,1,2,3].filter(d => d !== s.missing);
     const network = createExercise('cross', arms, 1);
     for (const e of network.entries) {
         e.sign = s.controls[e.dir].sign;
         e.light = s.controls[e.dir].light;
     }
-    network.vehicles = s.cars.map(c => ({ id: c.id, movementId: movementId(c.dir, 0, c.turn) }));
+    network.vehicles = s.cars.map(c => ({ id: c.id, movementId: crossing(c)?crossingMove(c.dir):movementId(c.dir, 0, c.turn), ...(kind(c)==='car'?{}:{kind:kind(c)}) }));
     if (validateExercise(network)) return null;
     // Models use different geometry. Do not copy if their teaching decisions differ.
     const a = solve(s), b = solveExercise(network);

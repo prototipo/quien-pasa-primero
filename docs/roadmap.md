@@ -9,6 +9,10 @@
 - v0.7.2: separación visual de los dos editores, corrección de flechas y curvas de giro, pruebas de regresión de las soluciones.
 - v0.7.3: distinción visual de bicicletas, motocicletas y ambulancias; sincronización y diagnóstico de la prueba PWA.
 - v0.7.4: entrada única del editor, configuración básica y avanzada, importación común y copia conservadora entre modelos.
+- v0.7.5: primera integración de participantes y pasos transversales en el modelo generalizado, con límites explícitos.
+- v0.7.6: agentes, señalización circunstancial, obras, estrechamientos e incorporaciones.
+- v0.7.7: pasos a nivel, casos restantes y validación común.
+- v0.7.8: sustitución del motor original en la aplicación, condicionada a la paridad de funcionalidades y la comprobación normativa.
 - v0.8.0: llegadas, ocupación, colas y transiciones temporales.
 - v0.9.0: fases por carril, combinación de señales y aprendizaje por errores.
 - v1.0.0: revisión técnica y normativa, accesibilidad y primera versión estable.

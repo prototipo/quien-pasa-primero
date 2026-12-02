@@ -117,7 +117,22 @@
           },
           "movementId": {
             "type": "string",
-            "pattern": "^(move-[0-3]-[01]-(straight|right|left)|round-[0-5]-(enter|continue|exit|outward|inner-continue))$"
+            "pattern": "^(crossing-[0-3]|move-[0-3]-[01]-(straight|right|left)|round-[0-5]-(enter|continue|exit|outward|inner-continue))$"
+          },
+          "kind": {
+            "enum": [
+              "car",
+              "bike",
+              "ambulance",
+              "urgent",
+              "ped",
+              "cycle",
+              "pedTurn",
+              "moto",
+              "tram",
+              "group",
+              "truck"
+            ]
           }
         }
       }

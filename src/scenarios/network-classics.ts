@@ -1,5 +1,5 @@
 import { createExercise, type NetworkExercise } from '../network/configurable';
-import type { Resolution } from '../domain/types';
+import type { Kind, Resolution } from '../domain/types';
 export interface NetworkClassic {
     title: string;
     scenario: NetworkExercise;
@@ -35,3 +35,21 @@ export const networkClassics: NetworkClassic[] = [
     example('Glorieta: continuación por carriles separados',createExercise('round',five,2),['round-0-inner-continue','round-0-continue'],[['A','B'],['B','A']]),
     example('Glorieta: entrada y cambio al exterior en el mismo sector',createExercise('round',five,2),['round-0-enter','round-0-outward'],[['B','A']])
 ];
+
+function userExample(title:string,a:string,b:string,k:Kind,orders:string[][],status:Resolution['status']='solved'):NetworkClassic {
+    const c=example(title,createExercise(),[a,b],orders,status);
+    c.scenario.vehicles[1].kind=k;return c;
+}
+networkClassics.push(
+    userExample('Motocicleta: prioridad a la derecha','move-0-0-straight','move-3-0-straight','moto',[['B','A']]),
+    userExample('Ambulancia ordinaria: prioridad del otro acceso','move-0-0-straight','move-1-0-straight','ambulance',[['A','B']]),
+    userExample('Ambulancia urgente: facilitar el paso','move-0-0-straight','move-1-0-straight','urgent',[['B','A']]),
+    userExample('Tranvía en cruce sin señales','move-0-0-straight','move-1-0-straight','tram',[['B','A']]),
+    userExample('Grupo ciclista: primero ya en el cruce','move-0-0-straight','move-1-0-straight','group',[['B','A']]),
+    userExample('Giro a la izquierda con bicicleta próxima','move-0-0-left','move-2-0-straight','bike',[['B','A']]),
+    userExample('Peatón en paso señalizado de salida','move-0-0-straight','crossing-2','ped',[['B','A']]),
+    userExample('Ciclista en paso señalizado de entrada','move-0-0-straight','crossing-0','cycle',[['B','A']]),
+    userExample('Giro con peatón cruzando sin paso señalizado','move-0-0-left','crossing-1','pedTurn',[['B','A']]),
+    userExample('Paso de peatones en otro acceso','move-0-0-straight','crossing-1','ped',[['A','B'],['B','A']]),
+    userExample('Camión: no adquiere prioridad por tamaño','move-0-0-straight','move-1-0-straight','truck',[['A','B']])
+);

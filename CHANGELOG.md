@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.7.5
+
+- Primera integración de participantes distintos del coche en las redes configurables. Pasos transversales asociados a accesos, símbolos reutilizados y selector de tipo.
+- Reglas explícitas para pasos de peatones y ciclistas, giros con ciclista próximo, tranvías, grupos y ambulancias en urgencia. Combinaciones no representadas se rechazan o declaran no evaluables.
+- Once ejemplos adicionales, generador mixto y ampliación de copia conservadora del editor básico. Conservación de los JSON anteriores.
+- Pruebas específicas de resultados esperados, rotaciones, contraejemplos, permutaciones, animación y navegador. No se retira el motor original.
+
 ## 0.7.4
 
 - Una entrada Editor en el menú, configuración básica por defecto y casilla para opciones avanzadas de carriles. Solo se muestra un espacio de trabajo; se conservan ambos borradores durante la sesión.

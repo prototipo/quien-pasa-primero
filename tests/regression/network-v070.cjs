@@ -14,8 +14,9 @@ function oldRandom(rng,layout){
     return s;
 }
 let seed=703123;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
-const hash=createHash('sha256');
-for(let i=0;i<4000;i++){const s=oldRandom(rand,i%2?'cross':'round');assert.equal(validateExercise(s),null);hash.update(JSON.stringify([s,buildExercise(s),solveExercise(s)])+'\n');}
+const hash=createHash('sha256'), semantics=createHash('sha256');
+for(let i=0;i<4000;i++){const s=oldRandom(rand,i%2?'cross':'round');assert.equal(validateExercise(s),null);const net=buildExercise(s), r=solveExercise(s);hash.update(JSON.stringify([s,net,r])+'\n');semantics.update(JSON.stringify([s,{...net,network:{...net.network,movements:net.network.movements.map(({points,...m})=>m)}},r])+'\n');}
 const digest=hash.digest('hex');
-if(process.env.QPP_REFERENCE_ENGINE)console.log(digest);
-else{assert.equal(digest,require('./network-v070-baseline.json').sha256);console.log('4,000 v0.7.0 network scenarios: exact graph and result regression OK');}
+const semanticDigest=semantics.digest('hex');
+if(process.env.QPP_REFERENCE_ENGINE)console.log(JSON.stringify({geometry: digest, semantics: semanticDigest}));
+else{const ref=require('./network-v070-baseline.json');assert.equal(semanticDigest,ref.semantics);assert.equal(digest,ref.geometryV072);console.log('4,000 v0.7.0 network scenarios: exact topology and result regression; corrected geometry snapshot OK');}

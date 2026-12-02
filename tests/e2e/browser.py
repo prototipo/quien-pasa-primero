@@ -132,6 +132,16 @@ with sync_playwright() as p:
         page.locator('#case-select').select_option(str(i));expect(page.locator('.officer-symbol')).to_be_visible()
     # Configurable exercises and the separately versioned JSON round trip.
     page.locator('#network-open').click()
+    expect(page.locator('#network-editor')).to_be_visible()
+    expect(page.locator('#legacy-workspace')).to_be_hidden()
+    expect(page.locator('#network-open')).to_have_attribute('aria-pressed','true')
+    page.locator('[data-mode=editor]').click()
+    expect(page.locator('#editor')).to_be_visible()
+    expect(page.locator('#network-editor')).to_be_hidden()
+    expect(page.locator('#legacy-workspace')).to_be_visible()
+    page.locator('#network-open').click()
+    expect(page.locator('#legacy-workspace')).to_be_hidden()
+    assert page.locator('.tabs button.active').count()==1
     for i in range(18):
         page.locator('#network-preset').select_option(str(i))
         r=page.evaluate('(i)=>Cruces.solveExercise(Cruces.networkClassics[i].scenario)',i)
@@ -176,6 +186,11 @@ with sync_playwright() as p:
     assert page.locator('[data-net-vehicle]').count()==2
     page.locator('#network-random').click();expect(page.locator('#network-drawing svg')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # Leaving the network editor restores a single legacy workspace.
+    page.locator('[data-mode=classic]').click()
+    expect(page.locator('#network-editor')).to_be_hidden()
+    expect(page.locator('#scene')).to_be_visible()
+    assert page.locator('.tabs button.active').count()==1
     assert not errors,errors
     print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop, new symbols, 18 network presets, direct selection, replay, asymmetric/multilane JSON roundtrip: OK')
     browser.close()

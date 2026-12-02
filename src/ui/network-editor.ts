@@ -52,8 +52,15 @@ export function startNetworkEditor() {
     function update() { const valid = new Set(buildExercise(s).network.movements.map(m => m.id)); const before = s.vehicles.length; s.vehicles = s.vehicles.filter(v => valid.has(v.movementId)); render(); if (before !== s.vehicles.length)
         el('network-feedback').textContent = 'Se han retirado los coches cuyo movimiento ya no está permitido.'; }
     function configure() { const layout = select('network-layout').value as Layout, a = select('network-arms').value; const arms = layout === 'round' ? Array.from({ length: Number(a) || 4 }, (_, i) => i) : [0, 1, 2, 3].filter(d => a !== 't' + d); s = createExercise(layout, arms, select('network-lanes').value === '2' ? 2 : 1); render(); }
-    toggle.onclick = () => { panel.hidden = !panel.hidden; toggle.setAttribute('aria-expanded', String(!panel.hidden)); if (!panel.hidden)
-        panel.scrollIntoView({ block: 'start' }); };
+    toggle.onclick = () => {
+        if (!panel.hidden) return;
+        document.getElementById('legacy-workspace')!.hidden = true;
+        document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+        panel.hidden = false;
+        toggle.classList.add('active'); toggle.setAttribute('aria-pressed', 'true');
+        redraw();
+    };
+    document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b => b.addEventListener('click', () => { animation++; }));
     select('network-layout').onchange = () => { s = createExercise(select('network-layout').value as Layout); render(); };
     select('network-arms').onchange = configure;
     select('network-lanes').onchange = configure;
@@ -104,7 +111,7 @@ export function startNetworkEditor() {
         for(const id of sequence){
             if(token!==animation)return;
             const v=s.vehicles.find(v=>v.id===id)!,m=network.movements.find(m=>m.id===v.movementId)!,l=network.lanes.find(l=>l.id===m.fromLane)!;
-            const path=vehiclePath(l,m),car=el('network-drawing').querySelector<SVGGElement>(`[data-network-car="${id}"]`)!;
+            const path=vehiclePath(l,m,network.lanes.find(l=>l.id===m.toLane)),car=el('network-drawing').querySelector<SVGGElement>(`[data-network-car="${id}"]`)!;
             const body=car.querySelector<SVGGElement>('[data-network-body]')!;
             await new Promise<void>(resolve=>{let start:number|undefined;function frame(now:number){if(token!==animation){resolve();return;}start??=now;const f=Math.min(1,(now-start)/850),pose=poseAt(path,f);car.setAttribute('transform',`translate(${pose.x} ${pose.y})`);body.setAttribute('transform',`rotate(${pose.angle})`);if(f<1)requestAnimationFrame(frame);else{car.style.opacity='0';car.style.pointerEvents='none';resolve();}}requestAnimationFrame(frame);});
         }

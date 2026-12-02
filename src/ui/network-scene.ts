@@ -10,11 +10,18 @@ function signal(x: number, y: number, sign: Sign, light: Light) {
     return `<g transform="translate(${x} ${y})">${signBody}${lights}</g>`;
 }
 /** The drawn starting pose and animation share exactly the same polyline. */
-export function vehiclePath(l: RoadLane, m: Movement): Point[] {
+export function vehiclePath(l: RoadLane, m: Movement, exit?: RoadLane): Point[] {
     const p = l.points, end = p.at(-1)!, prev = p[p.length-2];
     const dx=end[0]-prev[0], dy=end[1]-prev[1], d=Math.hypot(dx,dy);
     const start: Point = [end[0]-dx/d*43,end[1]-dy/d*43];
-    return [...(l.road==='ring' ? p.slice(Math.floor(p.length/2)) : [start,end]), ...m.points.slice(1)];
+    const path = [...(l.road==='ring' ? p.slice(Math.floor(p.length/2)) : [start,end]), ...m.points.slice(1)];
+    // Continue into the destination road so the arrow is aligned with the exit lane.
+    if (exit && m.id.startsWith('move-')) {
+        const a = exit.points[0], b = exit.points[1], dx = b[0]-a[0], dy = b[1]-a[1];
+        const d = Math.hypot(dx,dy), k = Math.min(42,d)/d;
+        path.push([a[0]+k*dx,a[1]+k*dy]);
+    }
+    return path;
 }
 export function poseAt(path: Point[], progress: number) {
     const lengths = path.slice(1).map((b,i)=>Math.hypot(b[0]-path[i][0],b[1]-path[i][1]));
@@ -76,13 +83,17 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
         for (const n of network.nodes)
             out += `<circle cx="${n.point[0]}" cy="${n.point[1]}" r="3" fill="white" stroke="#20584b"/>`;
     }
+    let cars = '';
     for (const v of s.vehicles) {
         const m = moves.get(v.movementId)!, l = lanes.get(m.fromLane)!;
-        const path=vehiclePath(l,m), pose=poseAt(path,0), start:Point=[pose.x,pose.y];
+        const path=vehiclePath(l,m,lanes.get(m.toLane)), pose=poseAt(path,0), start:Point=[pose.x,pose.y];
         const c = colors[v.id.charCodeAt(0) - 65];
-        out += draw(m.points, c, 3, 'stroke-dasharray="6 4" marker-end="url(#network-arrow)" pointer-events="none"');
+        const marker = `network-route-${v.id}`;
+        out += `<defs><marker id="${marker}" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="13" refX="13" refY="6.5" orient="auto"><path d="M1 1L13 6.5L1 12Z" fill="${c}" stroke="#faf8eb" stroke-width="1.1" stroke-linejoin="round"/></marker></defs>`;
+        out += draw(path, '#faf8eb', 5.2, 'opacity=".84" pointer-events="none"');
+        out += draw(path, c, 3.1, `data-network-route="${v.id}" stroke-dasharray="7 4" marker-end="url(#${marker})" pointer-events="none"`);
         const angle = pose.angle;
-        out += `<g data-network-car="${v.id}" class="svgcar" tabindex="0" role="button" aria-label="Seleccionar coche ${v.id}" aria-pressed="${order.includes(v.id)}" transform="translate(${start[0]} ${start[1]})"><g data-network-body transform="rotate(${angle})"><rect x="-10" y="-20" width="20" height="40" rx="5" fill="${c}" stroke="#24383a" stroke-width="1.5"/><path d="M-7 -11H7L6 -4H-6Z M-6 7H6L7 12H-7Z" fill="#263a43"/><path d="M-7 17h4 m6 0h4" stroke="#fff4cb" stroke-width="2.5"/></g><circle r="9" fill="${c}" stroke="white"/><text y="4" text-anchor="middle" fill="${v.id === 'C' ? '#222' : 'white'}" font-size="11" font-weight="bold">${v.id}</text>${order.includes(v.id) ? `<circle cx="15" cy="-15" r="8" fill="white"/><text x="15" y="-12" text-anchor="middle" font-size="10" font-weight="bold">${order.indexOf(v.id) + 1}</text>` : ''}</g>`;
+        cars += `<g data-network-car="${v.id}" class="svgcar" tabindex="0" role="button" aria-label="Seleccionar coche ${v.id}" aria-pressed="${order.includes(v.id)}" transform="translate(${start[0]} ${start[1]})"><g data-network-body transform="rotate(${angle})"><rect x="-10" y="-20" width="20" height="40" rx="5" fill="${c}" stroke="#24383a" stroke-width="1.5"/><path d="M-7 -11H7L6 -4H-6Z M-6 7H6L7 12H-7Z" fill="#263a43"/><path d="M-7 17h4 m6 0h4" stroke="#fff4cb" stroke-width="2.5"/></g><circle r="9" fill="${c}" stroke="white"/><text y="4" text-anchor="middle" fill="${v.id === 'C' ? '#222' : 'white'}" font-size="11" font-weight="bold">${v.id}</text>${order.includes(v.id) ? `<circle cx="15" cy="-15" r="8" fill="white"/><text x="15" y="-12" text-anchor="middle" font-size="10" font-weight="bold">${order.indexOf(v.id) + 1}</text>` : ''}</g>`;
     }
-    return out + '</svg>';
+    return out + cars + '</svg>';
 }

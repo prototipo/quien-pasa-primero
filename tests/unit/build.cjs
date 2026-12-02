@@ -8,7 +8,7 @@ for (const file of files) assert.ok(fs.statSync(path.join(dist,file)).size > 0,f
 const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');
 assert.match(html,/src="assets\/qpp\.js"/);
 assert.doesNotMatch(html,/src="(?:engine|app)\.js"/);
-assert.match(html,/Versión 0\.7\.1/);
+assert.match(html,/Versión 0\.7\.2/);
 assert.match(html,/no está avalada, homologada ni certificada/);
 const events={};let cacheName,precache,claimed=false,skipped=false,deleted=[];
 const hit={test:'cache hit'},network={test:'network'};

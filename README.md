@@ -1,12 +1,14 @@
-# ¿Quién pasa primero? — v0.7.1
+# ¿Quién pasa primero? — v0.7.2
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.7.1
+## Versión 0.7.2
 
-El botón **Editor de redes (nuevo)** abre un editor adicional que no sustituye a los modos clásicos. Permite cruces ortogonales de tres o cuatro accesos con uno o dos carriles por sentido, configurables independientemente por acceso, y glorietas convencionales de uno o dos carriles circulares con tres a seis accesos equidistantes de un carril. Se pueden elegir las señales, semáforos y movimientos admitidos por cada carril del cruce, hasta seis coches y sus movimientos locales. El grafo se muestra opcionalmente sobre la calzada. Los 18 ejercicios de red se seleccionan desde el propio editor; incluye generación aleatoria reproducible desde el motor, importación y exportación JSON. Cambiar la geometría reinicia los participantes y controles. Los JSON de v0.7.0 siguen siendo válidos; el campo opcional `lanesByArm` contiene los recuentos en el orden de `arms`.
+Los botones **Editor por plantillas** y **Editor por carriles** son modos independientes y excluyentes. El primero permite modificar situaciones predefinidas, incluidos participantes vulnerables, agentes y escenarios especiales; el segundo configura la estructura de carriles, señales y movimientos. La ayuda «¿Qué editor debo utilizar?» explica la diferencia. Los formatos JSON de ambos editores siguen siendo distintos. El editor por carriles permite cruces ortogonales de tres o cuatro accesos con uno o dos carriles por sentido, configurables independientemente por acceso, y glorietas convencionales de uno o dos carriles circulares con tres a seis accesos equidistantes de un carril. Se pueden elegir las señales, semáforos y movimientos admitidos por cada carril del cruce, hasta seis coches y sus movimientos locales. El grafo se muestra opcionalmente sobre la calzada. Los 18 ejercicios de red se seleccionan desde el propio editor; incluye generación aleatoria reproducible desde el motor, importación y exportación JSON. Cambiar la geometría reinicia los participantes y controles. Los JSON de v0.7.0 siguen siendo válidos; el campo opcional `lanesByArm` contiene los recuentos en el orden de `arms`.
+
+Las flechas de los vehículos tienen contorno claro y punta de tamaño fijo. Los giros de varios carriles enlazan tangencialmente con las vías de entrada y salida; se corrigen las curvas derechas del modelo de redes y las curvas del dibujo y animación de la plantilla de giro. Las reglas de precedencia no cambian.
 
 Los coches pueden seleccionarse directamente sobre el dibujo o con los botones, también mediante teclado. Tras validar una respuesta completa, **Animar respuesta** reproduce los movimientos locales en el orden elegido; el coche desaparece al concluir su maniobra. No es una simulación dinámica de ocupación ni calcula tiempos o distancias de seguridad.
 
@@ -41,7 +43,7 @@ La prueba de navegador usa Chromium de Playwright o un Chromium del sistema; pue
 
 ## Migración y GitHub Pages
 
-En `Settings → Pages → Build and deployment → Source`, elegir **GitHub Actions** en lugar de la publicación directa desde la rama. El flujo `.github/workflows/pages.yml` ejecuta la comprobación de tipos, la compilación, las pruebas del motor y del navegador antes de publicar `dist/` desde `main`. No publica pull requests. Si alguna prueba falla, no se ejecuta el despliegue. La corrección a Ubuntu 24.04 se conserva en ambos trabajos del flujo: Playwright 1.57.0 no pudo instalar Chromium con Ubuntu 26.04. El usuario confirmó la ejecución remota correcta tras esa corrección en v0.5.0. El usuario confirmó la ejecución remota correcta de v0.6.0; la ejecución remota de v0.7.1 queda por verificar.
+En `Settings → Pages → Build and deployment → Source`, elegir **GitHub Actions** en lugar de la publicación directa desde la rama. El flujo `.github/workflows/pages.yml` ejecuta la comprobación de tipos, la compilación, las pruebas del motor y del navegador antes de publicar `dist/` desde `main`. No publica pull requests. Si alguna prueba falla, no se ejecuta el despliegue. La corrección a Ubuntu 24.04 se conserva en ambos trabajos del flujo: Playwright 1.57.0 no pudo instalar Chromium con Ubuntu 26.04. El usuario confirmó la ejecución remota correcta tras esa corrección en v0.5.0. El usuario confirmó la ejecución remota correcta de v0.6.0; el despliegue remoto de esta versión queda por verificar.
 
 Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la raíz y conservar `.git`; no se retira ningún archivo. No hace falta modificar Settings → Pages nuevamente. En instalaciones anteriores a v0.5.0, seguir primero las instrucciones de migración de esa versión. La URL pública no cambia.
 
@@ -52,4 +54,4 @@ Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la ra
 - [Plan de desarrollo](docs/roadmap.md)
 - [Historial](CHANGELOG.md) y [documentación histórica de v0.4](docs/history-v0.4.md)
 - [Modelo de redes](docs/network-model.md)
-- [Resultados de verificación](docs/verification-v0.7.1.md)
+- [Resultados de verificación](docs/verification-v0.7.2.md)

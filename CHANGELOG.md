@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.7.2
+
+- Navegación con dos modos excluyentes: editor por plantillas y editor por carriles. Ayuda visible desde el menú principal y conservación de ambos formatos JSON.
+- Flechas con punta fija, contorno contrastado y prolongación sobre el carril de salida en los cruces de red. Las figuras de los vehículos se dibujan encima de todas las trayectorias.
+- Corrección geométrica de giros a la derecha en redes y de giros en el dibujo de la plantilla de carriles exclusivos; dibujo y animación comparten la trayectoria corregida. Sin cambios en las reglas de prioridad.
+- Referencias separadas para topología y solución, y geometría corregida; se conserva la huella histórica de v0.7.0. Pruebas de geometría y navegación adicionales.
+
 ## 0.7.1
 
 - Carriles por sentido configurables de forma independiente en cada acceso de los cruces; nuevas conexiones cuando la anchura de origen y destino difiere.

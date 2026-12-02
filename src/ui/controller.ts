@@ -20,7 +20,7 @@ export function start() {
         clearInterval(timerId); timerId = null; timerRemaining = scenario.extension?.type === 'timed' ? scenario.extension.seconds : 0; $('phase-clock').hidden = !timerRemaining; $('clock-value').textContent = timerRemaining + ' s'; $('clock-toggle').textContent = 'Iniciar cuenta'; $('clock-toggle').disabled = false; }
     function clearAnswer() { animation++; order = []; answered = false; choice = false; $('uncertain').checked = false; $('feedback').innerHTML = ''; $('replay').disabled = true; }
     function load(s: Scenario) { scenario = clone(s); clearAnswer(); resetTimer(); render(); }
-    function setMode(m: Mode) { mode = m; document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b => { b.classList.toggle('active', b.dataset.mode === m); b.setAttribute('aria-pressed', String(b.dataset.mode === m)); }); if (m === 'classic')
+    function setMode(m: Mode) { mode = m; document.getElementById('legacy-workspace')!.hidden = false; document.getElementById('network-editor')!.hidden = true; const networkTab = document.getElementById('network-open')!; networkTab.classList.remove('active'); networkTab.setAttribute('aria-pressed', 'false'); document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b => { b.classList.toggle('active', b.dataset.mode === m); b.setAttribute('aria-pressed', String(b.dataset.mode === m)); }); if (m === 'classic')
         load(E.classics[idx]); if (m === 'random')
         load(E.random(level)); if (m === 'challenge') {
         challenge = { n: 1, correct: 0, done: false };
@@ -279,6 +279,7 @@ export function start() {
             setMode('editor');
             $('editor-error').textContent = 'Enlace no válido: ' + message(err);
         }
+    document.getElementById('network-open')!.addEventListener('click', () => { animation++; if (timerId !== null) { clearInterval(timerId); timerId = null; } });
     if ('serviceWorker' in navigator && location.protocol.startsWith('http') && document.querySelector('link[rel=manifest]'))
         navigator.serviceWorker.register('./sw.js').catch(() => { });
 }

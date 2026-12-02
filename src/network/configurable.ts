@@ -103,7 +103,12 @@ export function buildExercise(s: NetworkExercise): NetworkScene {
         for (const e of s.entries)
             for (const t of e.turns) {
                 const { dir: d, lane: l } = e, dest = destination(d, t), dl = Math.min(l, entryCount(s, dest) - 1), x = offset(d, l), y = offset(dest, dl), a = p(-x, -width, d), b = p(y, -width, dest), q = width * .25;
-                move(movementId(d, l, t), laneId(d, l), `out-${dest}-${dl}`, t, curve(a, p(-x, -q, d), p(y, -q, dest), b));
+                // A right turn must stay in the corner between its entry and exit lanes.
+                // Bound the cubic handles by the available distances to the tangent intersection.
+                const k = 0.5522847498;
+                const c1 = t === 'right' ? p(-x, -width + k * (width - y), d) : p(-x, -q, d);
+                const c2 = t === 'right' ? p(y, -width + k * (width - x), dest) : p(y, -q, dest);
+                move(movementId(d, l, t), laneId(d, l), `out-${dest}-${dl}`, t, curve(a, c1, c2, b));
             }
     }
     else {

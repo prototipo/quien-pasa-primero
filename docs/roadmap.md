@@ -13,7 +13,8 @@
 - v0.7.6: agentes, amarillo intermitente, superficies y cierres físicos de carriles por obras.
 - v0.7.7: estrechamientos, regulación por personal de obras e incorporaciones en el modelo de redes. Se usa una versión SemVer de tres componentes en lugar de la propuesta 0.7.6.1.
 - v0.7.8: pasos a nivel, retenciones, cambios locales de carril y flechas complementarias; validación ampliada.
-- v0.7.9: completar migración de fases, llegadas, plantillas restantes y comprobar la paridad de los modos de juego. Retirar el motor original solo cuando se haya demostrado la compatibilidad; si no, dividir esta etapa.
+- v0.7.9: secuencias acotadas, conversión de carriles y glorietas locales, uso condicional de la resolución de red en los modos de juego; auditoría de los casos pendientes.
+- v0.7.10: cruces oblicuos, recorridos multisector, modelo único y sincronización de las dos vistas; retirar el motor original solo tras verificar todas las funciones.
 - v0.8.0: llegadas, ocupación, colas y transiciones temporales.
 - v0.9.0: fases por carril, combinación de señales y aprendizaje por errores.
 - v1.0.0: revisión técnica y normativa, accesibilidad y primera versión estable.

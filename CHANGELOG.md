@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.7.9
+
+- Secuencias acotadas de dos estados (fases semafóricas y despeje inicial), dos nuevos ejemplos, controles avanzados y validación JSON.
+- Conversión de cruces de dos carriles, carriles de giro y maniobras locales en glorietas. Resolución de red en los modos de juego condicionada a la equivalencia con la referencia original.
+- 48 conversiones fijas, 2.000 secuencias aleatorias y auditoría de 1.359 escenarios: 1.314 convertibles. Se conservan los motores, borradores y pruebas anteriores. No se calculan intervalos de seguridad ni recorridos multisector.
+
 ## 0.7.8
 
 - Pasos a nivel y cambios locales de carril en tramos especiales; salidas ocupadas y flecha verde complementaria en cruces avanzados.

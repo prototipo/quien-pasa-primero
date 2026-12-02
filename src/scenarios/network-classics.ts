@@ -96,3 +96,10 @@ networkClassics.push(
     regulatedExample('Flecha complementaria: giro y vehículo con verde',s=>{s.entries[0].light='redRight';s.entries[1].light='green';},[['B','A']],['move-0-0-right','move-1-0-straight']),
     regulatedExample('Flecha complementaria: no autoriza seguir recto',s=>{s.entries[0].light='redRight';s.entries[3].light='green';},[['B']])
 );
+
+const signalSequence=example('Dos fases semafóricas sucesivas',createExercise(),['move-0-0-straight','move-1-0-straight','move-2-0-straight'],[['A','C'],['C','A']]);
+signalSequence.scenario.entries.forEach(e=>e.light=e.dir%2===0?'green':'red');
+signalSequence.scenario.sequence={type:'signals',seconds:20};
+const clearingSequence=example('A ya está dentro del cruce cuando llega B',createExercise(),['move-0-0-straight','move-3-0-straight'],[['A']]);
+clearingSequence.scenario.sequence={type:'clearing',vehicle:'A'};
+networkClassics.push(signalSequence,clearingSequence);

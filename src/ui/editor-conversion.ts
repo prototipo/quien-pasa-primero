@@ -1,3 +1,6 @@
+import { nextPhase } from '../engine/transitions';
+import { nextNetworkPhase } from '../network/sequence';
+import { lane } from '../domain/constants';
 import { createCorridor, corridorMovement, type CorridorCondition } from '../network/corridor';
 import { agent, kind, crossing, isRound, twoLanes } from '../domain/constants';
 import type { Scenario } from '../domain/types';
@@ -29,7 +32,9 @@ export function copyBasicCrossing(s: Scenario): NetworkExercise | null {
 
 /** Additional lossless migration of the bounded corridor exercises. */
 export function copyBasicScenario(s:Scenario):NetworkExercise|null {
-    if(!s.extension)return copyBasicCrossing(s);
+    if(!s.extension && isRound(s))return copyLocalRound(s);
+    if(!s.extension) return s.phasePlan || twoLanes(s) ? copySequenceOrLanes(s) : copyBasicCrossing(s);
+    if(['arrival','timed','turn'].includes(s.extension.type))return copySequenceOrLanes(s);
     if(validate(s))return null;
     const {type,variant,d}=s.extension;
     const map:Record<string,CorridorCondition>={firstA:'first0',firstB:'first1',truck:'unknown',workA:'work0',workB:'work1',slope:'slope0'};
@@ -43,4 +48,40 @@ export function copyBasicScenario(s:Scenario):NetworkExercise|null {
     if(a.error!==undefined||b.error!==undefined)return null;
     const signature=(r:typeof a)=>JSON.stringify([r.status,[...r.allowed].sort(),r.blocked.map(x=>x.id).sort(),r.edges.map(x=>`${x.from}>${x.to}`).sort(),r.unknown.map(x=>[x.a,x.b].sort().join(':')).sort(),[...r.stops].sort(),r.orders.map(o=>o.join(',')).sort()]);
     return signature(a)===signature(b)?net:null;
+}
+
+/** Compare decisions, including the next snapshot, not only the first ordering. */
+export function decisionSignature(r: ReturnType<typeof solve>):string {
+    if(r.error!==undefined)return JSON.stringify(['error']);
+    return JSON.stringify([r.status,[...r.allowed].sort(),r.blocked.map(x=>x.id).sort(),r.edges.map(x=>`${x.from}>${x.to}`).sort(),r.unknown.map(x=>[x.a,x.b].sort().join(':')).sort(),[...r.stops].sort(),r.orders.map(o=>o.join(',')).sort()]);
+}
+function copySequenceOrLanes(s:Scenario):NetworkExercise|null {
+    if(validate(s)||s.skew||isRound(s))return null;
+    const n=createExercise('cross',[0,1,2,3],twoLanes(s)?2:1);
+    for(const e of n.entries){e.sign=s.controls[e.dir].sign;e.light=s.controls[e.dir].light;if(twoLanes(s)&&s.extension?.type!=='turn')e.turns=['straight'];}
+    if(s.controls.some(c=>c.unpaved))n.unpavedArms=[0,1,2,3].filter(d=>s.controls[d].unpaved);
+    n.vehicles=s.cars.map(c=>({id:c.id,movementId:movementId(c.dir,twoLanes(s)?1-lane(c):0,c.turn),...(kind(c)==='car'?{}:{kind:kind(c)})}));
+    if(s.phasePlan||s.extension?.type==='timed'&&!s.extension.stage)n.sequence={type:'signals',...(s.extension?.type==='timed'?{seconds:s.extension.seconds}:{})};
+    if(s.extension?.type==='arrival'&&s.extension.variant==='clear'&&!s.extension.stage)n.sequence={type:'clearing',vehicle:s.cars[0].id};
+    if(validateExercise(n))return null;
+    const a=solve(s),b=solveExercise(n);
+    if(a.error!==undefined||b.error!==undefined||decisionSignature(a)!==decisionSignature(b))return null;
+    const oldNext=nextPhase(s),newNext=nextNetworkPhase(n,b.orders[0]??[]);
+    if(!!oldNext!==!!newNext||oldNext&&newNext&&decisionSignature(solve(oldNext))!==decisionSignature(solveExercise(newNext)))return null;
+    return n;
+}
+/** Staged routing: only substitute the general solver after an exact decision comparison. */
+export function solveForPlay(s:Scenario):ReturnType<typeof solve> {
+    const n=copyBasicScenario(s);
+    return n?solveExercise(n):solve(s);
+}
+
+/** Only local two-vehicle manoeuvres: the old multi-entry exercise spans two sectors. */
+function copyLocalRound(s:Scenario):NetworkExercise|null {
+    if(validate(s)||s.roundMode==='multi')return null;
+    const n=createExercise('round',[0,1,2,3],s.round===2?2:1),d=s.cars[0].dir;
+    n.entries.forEach(e=>e.sign=s.controls[e.dir].sign);
+    n.vehicles=[{id:s.cars[0].id,movementId:`round-${d}-${s.roundMode==='change'?'outward':'enter'}`},{id:s.cars[1].id,movementId:`round-${d}-continue`}];
+    const a=solve(s),b=solveExercise(n);
+    return a.error===undefined&&b.error===undefined&&decisionSignature(a)===decisionSignature(b)?n:null;
 }

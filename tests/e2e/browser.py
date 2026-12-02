@@ -172,6 +172,27 @@ with sync_playwright() as p:
             for id in r['orders'][0]:page.locator(f'[data-net-pick={id}]').click()
         page.locator('#network-check').click()
         expect(page.locator('#network-feedback')).to_contain_text('Respuesta correcta')
+    # New bounded sequences: advance only after an admitted answer, keep waiting traffic.
+    for i,ids in [(57,'AC'),(58,'A')]:
+        page.locator('#network-preset').select_option(str(i))
+        expect(page.locator('#network-next-phase')).to_be_disabled()
+        for id in ids: page.locator(f'[data-net-pick={id}]').click()
+        page.locator('#network-check').click()
+        expect(page.locator('#network-next-phase')).to_be_enabled()
+        page.locator('#network-next-phase').click()
+        expect(page.locator('#network-drawing [data-network-car]')).to_have_count(1)
+        page.locator('[data-net-pick=B]').click();page.locator('#network-check').click()
+        expect(page.locator('#network-feedback')).to_contain_text('Respuesta correcta')
+        expect(page.locator('#network-next-phase')).to_be_hidden()
+    page.locator('#network-preset').select_option('58')
+    page.locator('#network-sequence-config summary').click()
+    page.locator('#network-sequence-mode').select_option('static')
+    page.locator('#network-sequence-apply').click()
+    expect(page.locator('#network-next-phase')).to_be_hidden()
+    page.locator('#network-sequence-mode').select_option('clear:A')
+    page.locator('#network-sequence-apply').click()
+    expect(page.locator('#network-next-phase')).to_be_visible()
+    page.locator('#network-sequence-config summary').click()
     # Corridor geometry, independent vehicle types, orders and JSON roundtrip.
     page.locator('#network-preset').select_option('40')
     expect(page.locator('#network-layout')).to_have_value('corridor')
@@ -312,5 +333,5 @@ with sync_playwright() as p:
     expect(page.locator('#scene')).to_be_visible()
     assert page.locator('.tabs button.active').count()==1
     assert not errors,errors
-    print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop, new symbols, 57 network presets, corridors and regulation, direct selection, replay, asymmetric/multilane JSON roundtrip, unified editor, safe transfer and common importer: OK')
+    print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop, new symbols, 59 network presets and two-phase transitions, corridors and regulation, direct selection, replay, asymmetric/multilane JSON roundtrip, unified editor, safe transfer and common importer: OK')
     browser.close()

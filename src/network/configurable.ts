@@ -1,3 +1,4 @@
+import { validateSequence, type Sequence } from './sequence';
 import { buildCorridor, validateCorridor, solveCorridor, createCorridor, corridorKinds, corridorLabel, randomCorridor, type Corridor } from './corridor';
 import { destination, DIRNAME, TURNS, KINDS, kind, crossing, activeLight } from '../domain/constants';
 import type { Agent, Control, Kind, Light, Participant, Resolution, Result, Scenario, Sign, Turn } from '../domain/types';
@@ -26,6 +27,7 @@ export interface Vehicle {
 }
 export interface NetworkExercise {
     schemaVersion: 1;
+    sequence?: Sequence;
     layout: Layout;
     corridor?: Corridor;
     arms: number[];
@@ -66,7 +68,7 @@ export function validateExercise(x: unknown): string | null {
     if (!obj(x) || x.schemaVersion !== 1 || (x.layout !== 'cross' && x.layout !== 'round' && x.layout !== 'corridor') || !Array.isArray(x.arms) || !Array.isArray(x.entries) || !Array.isArray(x.vehicles) || typeof x.laneCount !== 'number' || ![1, 2].includes(x.laneCount))
         return 'Formato de ejercicio de red no admitido.';
     const s = x as unknown as NetworkExercise;
-    if(s.layout === 'corridor') return validateCorridor(s);
+    if(s.layout === 'corridor') return s.sequence===undefined?validateCorridor(s):'Secuencia no admitida en este tramo.';
     if(s.corridor !== undefined) return 'Configuración de tramo fuera de su geometría.';
     if (s.arms.length < 3 || s.arms.length > (s.layout === 'round' ? 6 : 4) || new Set(s.arms).size !== s.arms.length || s.arms.some(d => !Number.isInteger(d) || d < 0 || d >= (s.layout === 'round' ? s.arms.length : 4)) || s.arms.some((d, i) => i > 0 && d <= s.arms[i - 1]))
         return 'Accesos o número de carriles no admitidos.';
@@ -108,7 +110,7 @@ export function validateExercise(x: unknown): string | null {
             return 'Todavía no se admiten colas: un vehículo por carril de origen.';
         occupied.add(m.fromLane);
     }
-    return validateNetworkScene(net);
+    return validateSequence(s) ?? validateNetworkScene(net);
 }
 const p = (x: number, y: number, d: number): Point => { const a = rotate([x, y], d); return [a[0], a[1]]; };
 const polar = (r: number, a: number): Point => [r * Math.cos(a), r * Math.sin(a)];
@@ -216,6 +218,12 @@ export function solveExercise(s: NetworkExercise): Result {
         return {error:'El peatón sin paso señalizado necesita un vehículo que gire hacia la vía que está cruzando.'};
     if(s.entries.some(e=>e.light==='redRight') && s.vehicles.some(v=>!['car','truck','moto','ambulance'].includes(kind(v))))return {error:'Flecha complementaria con usuarios especiales: combinación aún no evaluable.'};
     const r: Resolution = { status: 'solved', allowed: [], blocked: [], edges: [], unknown: [], stops: [], orders: [] };
+    if(s.sequence?.type==='clearing') {
+        const id=s.sequence.vehicle;
+        r.allowed=[id];r.orders=[[id]];
+        r.blocked=s.vehicles.filter(v=>v.id!==id).map(v=>({id:v.id,why:'El otro vehículo ya está dentro del cruce. Espera a que lo despeje; llegar primero no concede prioridad (arts. 57 y 59).'}));
+        return r;
+    }
     const control = (m: Movement) => lanes.get(m.fromLane)!.control;
     for (const v of s.vehicles) {
         const c = control(moves.get(v.movementId)!);

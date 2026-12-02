@@ -25,8 +25,9 @@ export function vehiclePath(l: RoadLane, m: Movement, exit?: RoadLane): Point[] 
     }
     return path;
 }
-export function participantPath(l:RoadLane,m:Movement,exit:RoadLane|undefined,k:Kind):Point[] {
+export function participantPath(l:RoadLane,m:Movement,exit:RoadLane|undefined,k:Kind,clearing=false):Point[] {
     const path=vehiclePath(l,m,exit);
+    if(clearing) return [...m.points.slice(Math.floor(m.points.length/2)),...path.slice(-1)];
     // The first cyclist of a group has already entered; the follower is behind.
     if(k==='group') return [...m.points.slice(4),...path.slice(-1)];
     if(k==='pedTurn') return [[m.points[0][0]*.9+m.points[1][0]*.1,m.points[0][1]*.9+m.points[1][1]*.1],...m.points.slice(1)];
@@ -133,7 +134,7 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
     let cars = '', corridorOutlines='', corridorArrows='';
     for (const v of s.vehicles) {
         const m = moves.get(v.movementId)!, l = lanes.get(m.fromLane)!;
-        const path=participantPath(l,m,lanes.get(m.toLane),kind(v)), pose=poseAt(path,0), start:Point=[pose.x,pose.y];
+        const path=participantPath(l,m,lanes.get(m.toLane),kind(v),s.sequence?.type==='clearing'&&s.sequence.vehicle===v.id), pose=poseAt(path,0), start:Point=[pose.x,pose.y];
         const c = colors[v.id.charCodeAt(0) - 65];
         const marker = `network-route-${v.id}`;
         out += `<defs><marker id="${marker}" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="13" refX="13" refY="6.5" orient="auto"><path d="M1 1L13 6.5L1 12Z" fill="${c}" stroke="#faf8eb" stroke-width="1.1" stroke-linejoin="round"/></marker></defs>`;

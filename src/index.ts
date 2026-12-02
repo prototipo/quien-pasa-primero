@@ -20,3 +20,6 @@ export type * from './network/configurable';
 export { networkClassics } from './scenarios/network-classics';
 export { createCorridor, randomCorridor, randomAdditionalCorridor, corridorConditions, additionalCorridorConditions, corridorMovement } from './network/corridor';
 export type * from './network/corridor';
+
+export { nextNetworkPhase } from './network/sequence';
+export { copyBasicScenario, decisionSignature, solveForPlay } from './ui/editor-conversion';

@@ -43,3 +43,7 @@ Fuente: [Reglamento General de Circulación, BOE](https://www.boe.es/buscar/act.
 ## Pasos a nivel y señalización restante (v0.7.8)
 
 Consultado el [RGC consolidado](https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514) el 2 de diciembre de 2026: art. 95.1–3 (prudencia, detención con barrera cerrada o móvil y salida libre); art. 74.2 (respeto a la prioridad en el carril de destino); art. 59.1 (no entrar si se puede obstruir el tráfico transversal); anexo I, 4.2.g (flecha verde complementaria, cautela y cesión al tráfico del carril de incorporación), junto con art. 133. Los supuestos se limitan a los datos que la aplicación representa. Los conflictos fuera de la incorporación al mismo carril se mantienen sin resolver. No se ha realizado validación profesional.
+
+## Secuencias (v0.7.9)
+
+Consultado el texto consolidado del RGC (BOE-A-2003-23514), arts. 57 y 59, y anexo I, 4.2, el 2 de diciembre de 2026. Llegar antes no sustituye la prioridad a la derecha. Si un vehículo ya ha iniciado legalmente el cruce, en el supuesto modelado el otro espera para no interferir; no se trata de una regla general de llegada. Las dos fases se muestran como instantáneas con despeje e intervalo de seguridad presupuestos, no como una configuración semafórica real. No se cambian las reglas anteriores.

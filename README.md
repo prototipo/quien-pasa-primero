@@ -1,10 +1,16 @@
-# ¿Quién pasa primero? — v0.7.8
+# ¿Quién pasa primero? — v0.7.9
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.7.8
+## Versión 0.7.9
+
+El editor avanzado admite dos estados sucesivos: fases verde/rojo alternas y un vehículo que ya ha iniciado legalmente el cruce antes de que llegue otro. El avance es manual, tras una respuesta válida y la confirmación de despeje. La duración es nominal, sin cálculo de intervalos de seguridad. Las secuencias se limitan a cruces de cuatro accesos y un carril, sin otras restricciones, con turismos o motocicletas. El caso de ocupación inicial se limita a dos trayectorias rectas perpendiculares sin señales. Cambiar la geometría, los participantes o las señales restablece el modo estático; los escenarios anteriores se conservan.
+
+La conversión admite ahora también cruces de dos carriles, carriles exclusivos de giro y maniobras locales de entrada y cambio de carril en glorietas. En los modos de juego se utiliza el resultado de red solo cuando coincide con las decisiones originales; se conservan el dibujo, las transiciones y la alternativa original. No se ha eliminado la doble resolución ni los dos borradores del editor. De los 1.359 escenarios de referencia se convierten 1.314 (56 de los 59 clásicos); quedan 38 cruces oblicuos y 7 glorietas de recorrido multisector. La auditoría individual está en [migration-pending-v0.7.9.json](docs/migration-pending-v0.7.9.json). Véase [verificación](docs/verification-v0.7.9.md).
+
+## Versión 0.7.8 (histórico)
 
 Cuarta etapa de la unificación: los tramos especiales admiten pasos a nivel (abiertos, cerrados, barrera en movimiento y salida ocupada en cualquiera de los sentidos) y cambios locales al carril izquierdo o derecho. Los cruces avanzados admiten salidas ocupadas y semáforo rojo con flecha verde complementaria a la derecha. Hay diez ejemplos nuevos (57 de red), un generador independiente y controles de edición, dibujos y exportación JSON para las nuevas condiciones.
 
@@ -82,4 +88,4 @@ Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la ra
 - [Plan de desarrollo](docs/roadmap.md)
 - [Historial](CHANGELOG.md) y [documentación histórica de v0.4](docs/history-v0.4.md)
 - [Modelo de redes](docs/network-model.md)
-- [Resultados de verificación](docs/verification-v0.7.8.md)
+- [Resultados de verificación](docs/verification-v0.7.9.md)

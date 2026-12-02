@@ -1,0 +1,2527 @@
+{
+  "seed": 740,
+  "total": 1359,
+  "converted": 1314,
+  "failed": [
+    {
+      "scenario": {
+        "title": "Cruce oblicuo sin señales",
+        "description": "La inclinación de las vías no modifica la regla de prioridad por la derecha.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 0,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "classic",
+      "index": 26,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Dos entradas a una glorieta",
+        "description": "B ya circula por el exterior y se aproxima a ambas entradas. A y C quieren entrar desde accesos opuestos y tomar su primera salida. Considera el paso completo de B antes de la incorporación.",
+        "missing": null,
+        "agent": "none",
+        "skew": false,
+        "round": 1,
+        "roundMode": "multi",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 0,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 1,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 2,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "yield",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "yield",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "classic",
+      "index": 31,
+      "reason": "Recorrido de B por varios sectores de una glorieta"
+    },
+    {
+      "scenario": {
+        "title": "Dos entradas a una glorieta",
+        "description": "B ya circula por el exterior y se aproxima a ambas entradas. A y C quieren entrar desde accesos opuestos y tomar su primera salida. Considera el paso completo de B antes de la incorporación.",
+        "missing": null,
+        "agent": "none",
+        "skew": false,
+        "round": 2,
+        "roundMode": "multi",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 2,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 3,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "yield",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "yield",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "classic",
+      "index": 32,
+      "reason": "Recorrido de B por varios sectores de una glorieta"
+    },
+    {
+      "scenario": {
+        "title": "Dos entradas a una glorieta",
+        "description": "B ya circula por el exterior y se aproxima a ambas entradas. A y C quieren entrar desde accesos opuestos y tomar su primera salida. Considera el paso completo de B antes de la incorporación.",
+        "missing": null,
+        "agent": "none",
+        "skew": false,
+        "round": 2,
+        "roundMode": "multi",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 0,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 1,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 2,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "stop",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "stop",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "mixed",
+      "index": 12,
+      "reason": "Recorrido de B por varios sectores de una glorieta"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 3,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 1,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 2,
+            "turn": "left",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "mixed",
+      "index": 23,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 2,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 1,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "D",
+            "dir": 0,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "mixed",
+      "index": 25,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Dos entradas a una glorieta",
+        "description": "B ya circula por el exterior y se aproxima a ambas entradas. A y C quieren entrar desde accesos opuestos y tomar su primera salida. Considera el paso completo de B antes de la incorporación.",
+        "missing": null,
+        "agent": "none",
+        "skew": false,
+        "round": 1,
+        "roundMode": "multi",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 2,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 3,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "yield",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "stop",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "mixed",
+      "index": 36,
+      "reason": "Recorrido de B por varios sectores de una glorieta"
+    },
+    {
+      "scenario": {
+        "title": "Dos entradas a una glorieta",
+        "description": "B ya circula por el exterior y se aproxima a ambas entradas. A y C quieren entrar desde accesos opuestos y tomar su primera salida. Considera el paso completo de B antes de la incorporación.",
+        "missing": null,
+        "agent": "none",
+        "skew": false,
+        "round": 2,
+        "roundMode": "multi",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 2,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 0,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "stop",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "mixed",
+      "index": 62,
+      "reason": "Recorrido de B por varios sectores de una glorieta"
+    },
+    {
+      "scenario": {
+        "title": "Dos entradas a una glorieta",
+        "description": "B ya circula por el exterior y se aproxima a ambas entradas. A y C quieren entrar desde accesos opuestos y tomar su primera salida. Considera el paso completo de B antes de la incorporación.",
+        "missing": null,
+        "agent": "none",
+        "skew": false,
+        "round": 1,
+        "roundMode": "multi",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 2,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 3,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "yield",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "mixed",
+      "index": 85,
+      "reason": "Recorrido de B por varios sectores de una glorieta"
+    },
+    {
+      "scenario": {
+        "title": "Dos entradas a una glorieta",
+        "description": "B ya circula por el exterior y se aproxima a ambas entradas. A y C quieren entrar desde accesos opuestos y tomar su primera salida. Considera el paso completo de B antes de la incorporación.",
+        "missing": null,
+        "agent": "none",
+        "skew": false,
+        "round": 1,
+        "roundMode": "multi",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 2,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 3,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "mixed",
+      "index": 91,
+      "reason": "Recorrido de B por varios sectores de una glorieta"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 0,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "left",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 2,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 2,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "D",
+            "dir": 0,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 7,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 2,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 1,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 11,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 2,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 1,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "D",
+            "dir": 0,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 14,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 3,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 2,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 17,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 0,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "D",
+            "dir": 2,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 18,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 0,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "left",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 20,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 3,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 1,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 0,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 23,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 2,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 27,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 2,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 0,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 3,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 28,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 0,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 1,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "D",
+            "dir": 2,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 30,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 3,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 2,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 0,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "D",
+            "dir": 1,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 32,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "left",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 34,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 2,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 1,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 36,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 0,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 1,
+            "turn": "left",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 39,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "left",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 43,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 3,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 2,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 1,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "D",
+            "dir": 0,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 45,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 2,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 0,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 46,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 0,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 2,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 1,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "D",
+            "dir": 3,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 48,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 0,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 2,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "D",
+            "dir": 1,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 52,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 0,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 2,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "D",
+            "dir": 3,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 53,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 2,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 1,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 3,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 54,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 0,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 1,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 3,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 56,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 0,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 1,
+            "turn": "left",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 57,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 2,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "D",
+            "dir": 0,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 62,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 3,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 67,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 3,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 2,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 0,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 71,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 0,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 2,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 1,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 72,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 0,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 2,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 73,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 0,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 3,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 74,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 0,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 1,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 2,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 80,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 0,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 2,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "D",
+            "dir": 3,
+            "turn": "right",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 81,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "left",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 0,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 84,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 3,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 1,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 0,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 85,
+      "reason": "Geometría oblicua no disponible en red"
+    },
+    {
+      "scenario": {
+        "title": "Cruce aleatorio",
+        "description": "Determina qué participantes pueden pasar en la situación representada.",
+        "missing": null,
+        "agent": "none",
+        "skew": true,
+        "round": 0,
+        "roundMode": "entry",
+        "cars": [
+          {
+            "id": "A",
+            "dir": 1,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "B",
+            "dir": 2,
+            "turn": "right",
+            "kind": "car"
+          },
+          {
+            "id": "C",
+            "dir": 3,
+            "turn": "straight",
+            "kind": "car"
+          },
+          {
+            "id": "D",
+            "dir": 0,
+            "turn": "straight",
+            "kind": "car"
+          }
+        ],
+        "controls": [
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": false
+          },
+          {
+            "sign": "none",
+            "light": "none",
+            "unpaved": true
+          }
+        ]
+      },
+      "source": "surface",
+      "index": 94,
+      "reason": "Geometría oblicua no disponible en red"
+    }
+  ]
+}

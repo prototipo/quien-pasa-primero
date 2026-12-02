@@ -215,6 +215,50 @@
         "minimum": 0,
         "maximum": 3
       }
+    },
+    "sequence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "signals"
+            },
+            "seconds": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 120
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "vehicle"
+          ],
+          "properties": {
+            "type": {
+              "const": "clearing"
+            },
+            "vehicle": {
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
     }
   },
   "allOf": [
@@ -388,6 +432,34 @@
           "required": [
             "corridor"
           ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "sequence"
+        ]
+      },
+      "then": {
+        "properties": {
+          "layout": {
+            "const": "cross"
+          },
+          "arms": {
+            "const": [
+              0,
+              1,
+              2,
+              3
+            ]
+          },
+          "laneCount": {
+            "const": 1
+          },
+          "agent": {
+            "const": "none"
+          }
         }
       }
     }

@@ -1,3 +1,4 @@
+import { solveForPlay } from './editor-conversion';
 import * as E from "../index";
 import { esc, clone, options } from "./helpers";
 import { participant, description } from "./labels";
@@ -72,7 +73,7 @@ export function start() {
         order.push(id); renderAnswer(); }
     function renderAnswer() { const err = E.validate(scenario); $('cars').innerHTML = scenario.cars.map(c => { const desc = description(c, scenario); return `<button class="carbtn ${order.includes(c.id) ? 'selected' : ''}" data-pick="${c.id}" ${answered || choice || err ? 'disabled' : ''} aria-pressed="${order.includes(c.id)}"><span class="car-letter" style="background:${E.COLORS[c.id.charCodeAt(0) - 65]};color:${c.id === 'C' ? '#272f2e' : 'white'}">${c.id}</span><span class="car-info">${esc(participant(c))} ${c.id}<small>${esc(desc)}</small></span><span class="car-position">${order.includes(c.id) ? (order.indexOf(c.id) + 1) + 'º · ×' : '+'}</span></button>`; }).join(''); $('cars').querySelectorAll<HTMLButtonElement>('[data-pick]').forEach(b => b.onclick = () => selectCar(b.dataset.pick)); $('order').innerHTML = choice ? '<span class="placeholder">Sin orden completo</span>' : order.length ? order.map(c => `<span class="token">${c}</span>`).join('<span aria-hidden="true">→</span>') : '<span class="placeholder">Ningún participante seleccionado</span>'; $('uncertain').disabled = answered || !!err; $('check').disabled = answered || !!err; $('hint').disabled = answered || !!err; $('reset').disabled = mode === 'challenge' && answered; $('scene').querySelectorAll<SVGGElement>('[data-car]').forEach(g => g.classList.toggle('selected-car', order.includes(g.dataset.car ?? ""))); }
     function submit(showOnly = false) { if (answered && !showOnly)
-        return; const r = E.solve(scenario); if (r.error !== undefined) {
+        return; const r = solveForPlay(scenario); if (r.error !== undefined) {
         $('feedback').innerHTML = `<div class="feedback"><p class="bad">${esc(r.error)}</p></div>`;
         return;
     } const good = E.check(r, order, choice ? 'uncertain' : 'order'); answered = true; if (!showOnly && mode !== 'editor') {
@@ -90,7 +91,7 @@ export function start() {
         if (challenge.done)
             optional<HTMLButtonElement>('next-challenge')!.textContent = 'Otro desafío';
     } }
-    async function play() { const r = E.solve(scenario); if (r.error !== undefined || r.status !== 'solved' || !r.allowed.length)
+    async function play() { const r = solveForPlay(scenario); if (r.error !== undefined || r.status !== 'solved' || !r.allowed.length)
         return; draw(); renderAnswer(); let token = ++animation; $('replay').disabled = true; const seq = E.check(r, order, 'order') ? order : r.orders[0]; const groups = animationGroups(scenario, r, seq); const stops = r.stops; async function move(id: string) { if (token !== animation)
         return; const p = optional<SVGPathElement>('route-' + id), g = optional<SVGGElement>('svg-' + id), body = optional<SVGGElement>('body-' + id); if (!p || !g || !body)
         return; const len = p.getTotalLength(), stop = stops.includes(id), stopDist = E.isRound(scenario) ? 35 : 50; if (stop)
@@ -252,7 +253,7 @@ export function start() {
     $('check').onclick = () => submit();
     $('reset').onclick = () => { clearAnswer(); draw(); renderAnswer(); };
     $('replay').onclick = play;
-    $('hint').onclick = () => { const r = E.solve(scenario); if (r.error !== undefined)
+    $('hint').onclick = () => { const r = solveForPlay(scenario); if (r.error !== undefined)
         return; const hint = r.blocked.length ? `Fíjate en la señalización que afecta a ${r.blocked[0].id}.` : r.edges.length ? `Compara los participantes ${r.edges[0].from} y ${r.edges[0].to}: ¿qué norma regula su conflicto?` : r.unknown.length ? 'Comprueba si la señalización identifica una vía preferente.' : 'Observa si las trayectorias llegan a interferirse.'; $('feedback').innerHTML = `<div class="feedback"><h4>Pista</h4><p>${esc(hint)}</p></div>`; };
     $('clear-score').onclick = () => { if (confirm('¿Borrar todos los aciertos e intentos guardados en este navegador?')) {
         stats = { correct: 0, total: 0 };

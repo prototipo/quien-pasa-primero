@@ -1,0 +1,12 @@
+"""Check the documented JSON contract against actual engine exports."""
+from pathlib import Path
+import json, subprocess
+from jsonschema import Draft202012Validator
+root=Path(__file__).resolve().parents[2]
+code="""const E=require('./.build/index.js');let seed=12345678;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};const cases=[...E.classics];for(const level of ['basic','signs','lights','complex','mixed','round','users','surface','agent','arrow','lanes','roundMulti','phases','jam','special',...Object.keys(E.EXTENSIONS)])for(let i=0;i<10;i++)cases.push(E.random(level,rng));console.log(JSON.stringify(cases));"""
+cases=json.loads(subprocess.check_output(['node','-e',code],cwd=root))
+schema=json.loads((root/'content/schemas/scenario.schema.json').read_text(encoding='utf-8'))
+Draft202012Validator.check_schema(schema);validator=Draft202012Validator(schema)
+for i,s in enumerate(cases):
+    errors=list(validator.iter_errors(s));assert not errors,(i,s.get('title'),[e.message for e in errors])
+print(f'JSON Schema: {len(cases)} exported scenarios (59 classic + 220 random) conform')

@@ -1,0 +1,19 @@
+{
+  "name": "quien-pasa-primero",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Simulador educativo de prioridades de circulación en España",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.cjs",
+    "test": "npm run build && npm run test:engine",
+    "test:engine": "node tests/regression/engine.cjs && node tests/regression/baseline.cjs && node tests/unit/build.cjs",
+    "test:e2e": "python tests/e2e/browser.py && python tests/e2e/offline.py"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}

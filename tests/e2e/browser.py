@@ -2,15 +2,15 @@
 from pathlib import Path
 import os, shutil, subprocess
 from playwright.sync_api import sync_playwright, expect
-root=Path(__file__).resolve().parent
-subprocess.run(['python',str(root/'build-standalone.py')],check=True)
+root=Path(__file__).resolve().parents[2]
+
 with sync_playwright() as p:
     path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium')
     browser=p.chromium.launch(executable_path=path,headless=True,args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':1280,'height':1000})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
-    page.set_content((root.parent/'quien-pasa-primero.html').read_text(encoding='utf-8'))
+    page.set_content((root/'.build'/'standalone.html').read_text(encoding='utf-8'))
     page.wait_for_selector('#svg-A')
     page.locator('[data-pick=B]').click();page.locator('[data-pick=A]').click();page.locator('#check').click()
     assert 'Respuesta correcta' in page.locator('#feedback').inner_text()

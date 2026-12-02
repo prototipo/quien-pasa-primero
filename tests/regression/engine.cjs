@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict');const E=require('./engine.js');
+const assert=require('node:assert/strict');const E=require('../../.build/index.js');
 // Expected results specified separately from engine implementation.
 const expected=['BA','ABC BAC','BA','BA','AB BA','AB','AC CA','A','BA','cycle','CBA','','AB','AB BA','BA','BA','BA','BA','BA','BA','BA','AB','A','','BA','B','BA','BA','BA','AB BA','ABC BAC','BAC BCA','BAC BCA','AC CA','B','BA','BA','BA','BA','AB','BA','BA','BA','AB','BA','BA','A','B','AB','','','AB BA','B','BA','AB BA','A','BA','A','B'];
 const key=r=>r.status==='cycle'?'cycle':r.orders.map(o=>o.join('')).sort().join(' ');

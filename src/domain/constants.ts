@@ -1,0 +1,16 @@
+export const DIR = ['N', 'E', 'S', 'O'], DIRNAME = ['Norte', 'Este', 'Sur', 'Oeste'];
+export const TURNS = { straight: 'De frente', right: 'Derecha', left: 'Izquierda' };
+export const SIGNS = { none: 'Sin señal', stop: 'STOP', yield: 'Ceda el paso', priority: 'Calzada con prioridad' };
+export const LIGHTS = { none: 'Sin semáforo', off: 'Apagado', green: 'Verde', red: 'Rojo', amber: 'Amarillo fijo', flash: 'Amarillo intermitente', redRight: 'Rojo + flecha verde derecha' };
+export const COLORS = ['#246bd7', '#dc524b', '#e6a51a', '#8957c6', '#087f79'];
+export const KINDS = { car: 'Coche', bike: 'Bicicleta', ambulance: 'Ambulancia (sin servicio urgente)', urgent: 'Ambulancia (urgencia, luz y sirena)', ped: 'Peatón', cycle: 'Ciclista en paso ciclista', pedTurn: 'Peatón sin paso señalizado', moto: 'Motocicleta', tram: 'Tranvía', group: 'Grupo de ciclistas (primero ya en el cruce)', truck: 'Camión' };
+import type { Participant, Control, Scenario, Turn } from "./types";
+export const kind = (c: Pick<Participant, "kind">) => c.kind || 'car';
+export const crossing = (c: Pick<Participant, "kind">) => ['ped', 'cycle', 'pedTurn'].includes(kind(c));
+export const activeLight = (c: Control) => !['none', 'off'].includes(c.light);
+export const twoLanes = (s: Partial<Scenario>) => s.lanes === 2;
+export const lane = (c: Pick<Participant, "lane">) => c.lane || 0;
+export const isRound = (s: Partial<Scenario>) => [1, 2].includes(s.round ?? 0);
+export const agent = (s: Partial<Scenario>) => s.agent || 'none';
+export const mod = (n: number) => (n + 4) % 4;
+export const destination = (d: number, t: Turn) => mod(d + ({ straight: 2, right: 3, left: 1 }[t]));

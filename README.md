@@ -1,33 +1,58 @@
 # ¿Quién pasa primero?
 
-Prototipo educativo de prioridad de paso en intersecciones españolas. Versión 0.1. Sin servidor, bibliotecas externas ni recopilación de datos.
+Simulador educativo de prioridades de paso en España. Versión 0.2. Funciona íntegramente en el navegador, sin servidor, dependencias externas ni recopilación de datos.
 
-## Uso
+**Aviso:** proyecto educativo independiente, no avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni la normativa. No utilizar mientras se conduce ni como asistencia a la decisión en cruces reales. Las soluciones son aproximaciones a escenarios simplificados y pueden contener errores. Pendiente de revisión profesional.
 
-Abre `index.html` en un navegador moderno o ejecuta `python -m http.server 8000` desde este directorio y visita `http://localhost:8000`. Los modos son casos clásicos, aleatorio, desafío de cinco preguntas y editor. Pulsa los vehículos en un orden válido, dejando fuera los que no pueden pasar en la fase representada. Si el motor no determina un orden completo, selecciona la opción correspondiente. Se puede deshacer una selección pulsando otra vez el coche. El editor permite configurar señales y semáforos por acceso y resolver, compartir o exportar el cruce. Los enlaces compartidos requieren que el destinatario pueda acceder a la misma aplicación alojada.
+## Uso y publicación
 
-Para publicar en GitHub Pages, sube los archivos del directorio a un repositorio y activa Pages para la rama y carpeta que los contengan. No se necesita compilación. Se incluyen manifest y service worker para alojamiento HTTPS y caché sin conexión; la instalación PWA depende del navegador y no se ha verificado en dispositivos reales. Para generar una versión autónoma, ejecuta `python build-standalone.py`; se crea `../quien-pasa-primero.html`. Las estadísticas usan localStorage cuando está disponible (su comportamiento en file:// depende del navegador).
+Abre `index.html` en un navegador moderno o ejecuta `python -m http.server 8000` desde este directorio y visita `http://localhost:8000`. Los modos son casos clásicos, aleatorio, desafío de cinco preguntas y editor. Selecciona los participantes en un orden válido y deja sin seleccionar los que no pueden pasar en la fase representada. Si el motor no determina un orden completo, elige la opción correspondiente. La explicación distingue las dependencias circulares de las combinaciones no cubiertas por el modelo. La animación muestra una secuencia válida, no pretende simular velocidades reales.
+
+El editor admite señales, semáforos, superficies y tipos de vehículo por acceso, un paso transversal y órdenes de agentes. En ordenador, arrastra el botón «Mover» hasta el encabezado de un acceso vacío; en cualquier dispositivo puedes configurar los participantes con los controles. Las glorietas tienen un editor específico. Es posible compartir o exportar/importar el cruce como JSON; se mantienen los escenarios de la versión 0.1. Los enlaces compartidos requieren que el destinatario tenga acceso a la misma aplicación alojada.
+
+Para GitHub Pages no se necesita compilación: sube todos los archivos a la raíz del repositorio y activa Pages para `main` y `/(root)`. Se incluyen manifest y service worker para alojamiento HTTPS y caché sin conexión. La instalación PWA no ha sido verificada en dispositivos físicos. `python build-standalone.py` genera `../quien-pasa-primero.html`, una versión autónoma sin manifest ni service worker. Las estadísticas se conservan en localStorage cuando está disponible.
+
+## Cambios de la versión 0.2
+
+- 29 ejercicios clásicos, frente a los 14 de la versión 0.1.
+- Diez categorías aleatorias (incluido el modo mixto), con nuevas combinaciones de trayectorias, tipos de vehículos, superficies y señalización.
+- Glorietas de uno y dos carriles: prioridad en la entrada y cambio del interior al exterior en una glorieta de dos carriles.
+- Peatones y ciclistas en pasos señalizados; bicicletas en la calzada y giros con ciclistas próximos; ambulancias con y sin servicio urgente.
+- Agente con brazos extendidos o brazo levantado, señal semafórica verde complementaria de giro a la derecha y vías sin pavimentar.
+- Cruce oblicuo, arrastre entre accesos del editor, aviso educativo visible y referencias normativas actualizadas.
+- Actualización de la caché PWA a `cruces-v2`. Conserva la clave de estadísticas de la versión anterior.
+
+## Modelo y límites
+
+Se presupone llegada simultánea, baja velocidad, buena visibilidad, ausencia de obstáculos y posibilidad de detenerse con seguridad ante amarillo fijo. Los semáforos representan una fase estática. Los coches bloqueados por señal se excluyen del grafo. Las trayectorias esquemáticas se construyen con curvas de Bézier y se detectan conflictos por proximidad de muestras o coincidencia del carril de salida. Los pasos transversales y las glorietas usan relaciones de conflicto específicas. Se construye un grafo de precedencias y se enumeran todas las ordenaciones topológicas. Los resultados sin precedencia completa no se atribuyen automáticamente a una indeterminación jurídica: pueden deberse a límites del modelo.
+
+El cruce ordinario tiene un carril por sentido, un vehículo por acceso, y un participante adicional en un paso transversal. Las vías oblicuas son una deformación gráfica del cruce ortogonal y conservan su topología. Las superficies se asignan por eje. Las señales STOP y ceda se interpretan respecto de la vía transversal preferente; configuraciones no cubiertas pueden devolver incertidumbre. No se admiten todas las posibles combinaciones de semáforos o señales. La flecha verde complementaria permite el giro a la derecha con rojo circular; el conflicto de incorporación al mismo carril se resuelve en favor del vehículo que circula por él. Otros conflictos con flechas se declaran fuera del modelo.
+
+En las glorietas se consideran dos vehículos: uno que entra y otro que circula por el exterior, o uno que cambia al exterior respetando a quien ocupa ese carril. El editor permite orientar estos ejercicios y elegir la señal de entrada cuando corresponda. No se generan glorietas arbitrarias, salidas desde el interior o múltiples cambios de carril. Los pasos transversales se modelan sin semáforos ni agentes, con un peatón o ciclista en un paso señalizado. El giro con un ciclista próximo se evalúa sin señalización ni diferencias de superficie; las combinaciones especiales se declaran fuera del modelo. Los vehículos urgentes llevan luz y sirena, y se presupone que los demás han advertido su presencia y pueden facilitarles el paso con seguridad. No se evalúa su facultad excepcional de atravesar señales rojas o STOP. Las órdenes de los agentes prevalecen incluso sobre el vehículo prioritario.
+
+No se modelan intersecciones ordinarias con varios carriles por sentido, carriles segregados, señales circunstanciales, grupos de ciclistas, tranvías, congestión, distancias, visibilidad reducida, fases dinámicas de semáforos, ni todas las excepciones del Reglamento. El arrastre se realiza en las tarjetas del editor, no directamente sobre el dibujo. Las pruebas no certifican la exactitud normativa ni autorizan el uso en tráfico real.
+
+## Normativa
+
+[Reglamento General de Circulación, Real Decreto 1428/2003, texto consolidado del BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514), consultado el 2 de diciembre de 2026:
+
+| Materia | Referencia |
+| --- | --- |
+| Prioridad en intersecciones y ausencia de señalización | Arts. 56–59 |
+| Vía pavimentada y glorietas | Art. 57.1.a y c |
+| Peatones y bicicletas | Arts. 64.2 y 65.1 |
+| Vehículos de urgencia | Arts. 67–69 |
+| Giros y cambios de carril | Art. 74 |
+| Preeminencia de señales | Art. 133 |
+| Órdenes de agentes | Anexo I, apartado 1 |
+| Semáforos circulares y flecha complementaria | Anexo I, apartado 4.2 |
+
+## Pruebas reproducibles
+
+`node test-engine.cjs` comprueba 29 casos clásicos con respuestas esperadas fijadas explícitamente, 10.000 escenarios generados (1.000 por categoría, con semilla fija; pueden repetirse), un oráculo independiente de enumeración exhaustiva de permutaciones para contrastar órdenes aceptados y rechazados, rotaciones de casos clásicos, simetría de conflictos y casos no admitidos. Ejecutado correctamente con Node.js 22.
+
+`python test-ui.py` requiere Playwright y Chromium instalado (`CHROMIUM_PATH` opcional). Comprueba los 29 clásicos en la interfaz, el modo desafío, el editor de glorietas, arrastre entre tarjetas, exportación e importación JSON, animación y ausencia de desbordamiento horizontal en un viewport móvil. Ejecutado correctamente en Chromium en modo headless. No verifica el despliegue en GitHub Pages ni la instalación de PWA en un dispositivo real.
 
 ## Archivos
 
-- `engine.js`: geometría, validación, reglas, grafo de precedencias, enumeración de órdenes válidos, ejercicios y generador.
-- `app.js`, `index.html`, `style.css`: interfaz, editor, animaciones, estadísticas y gestión de escenarios.
-- `manifest.webmanifest`, `sw.js`, `icon.svg`: soporte básico PWA.
-- `test-engine.cjs`, `test-ui.py`: pruebas reproducibles.
-
-## Modelo y ámbito
-
-Cada acceso tiene una señal vertical y un estado semafórico. Se admite un turismo por acceso, tres o cuatro accesos ortogonales, circulación por la derecha y giro a izquierda/derecha o avance recto. Llegada simultánea a baja velocidad, visibilidad suficiente y ausencia de obstáculos. Amarillo fijo presupone que es posible detenerse sin peligro. Los semáforos están en una fase estática. Se trata de un modelo discreto, no de un simulador de conducción real.
-
-El motor construye trayectorias mediante curvas de Bézier y detecta conflictos por proximidad de muestras de las curvas o por coincidencia del carril de salida. Los coches bloqueados por rojo o amarillo fijo quedan fuera del grafo. En cada pareja con conflicto, se aplican reglas de prioridad de semáforo, señalización, derecha y giro a izquierda, dentro del ámbito descrito. El STOP exige detención y no se interpreta como una prioridad inferior a ceda entre dos vehículos de una misma vía secundaria. El modelo permite que los vehículos con trayectorias compatibles avancen en órdenes diferentes; la animación los representa de forma secuencial, no simultánea. Se enumeran todas las ordenaciones topológicas. Si hay un ciclo o una pareja no resoluble por las reglas implementadas, se informa en lugar de imponer un orden. La opción de respuesta «sin orden completo» incluye tanto ciclos como casos no cubiertos por el modelo; la explicación distingue ambos. No se atribuye al Reglamento una indeterminación jurídica por una limitación del programa.
-
-Para evitar interpretaciones no justificadas, se restringen las fases de semáforos circulares y se rechazan configuraciones incompletas o incompatibles. En particular, no se permiten semáforos verdes en accesos perpendiculares, aunque diseños reales con movimientos segregados pueden permitirlos. La señalización secundaria se interpreta respecto a la vía transversal preferente; configuraciones irregulares pueden devolver incertidumbre. No se contemplan agentes, glorietas, peatones, ciclistas, tranvías, vehículos prioritarios, vías no pavimentadas, flechas semafóricas, cambios de carril, distancias, visibilidad reducida ni otros casos especiales. No utilizar mientras se conduce ni como asistencia a la decisión en cruces reales. Se requiere revisión por un profesional de formación vial antes de su publicación como material docente.
-
-## Normativa consultada
-
-- [Reglamento General de Circulación, Real Decreto 1428/2003, texto consolidado](https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514): arts. 56–59 (prioridad), 74.1 (cambios de dirección), 133 (jerarquía) y anexo I, 4.2 (semáforos circulares), con las modificaciones de 2025.
-- [DGT, Intersecciones sin prioridad](https://revista.dgt.es/es/educacion-formacion-old/conducir-mejor/2018/0703Intersecciones-sin-prioridad.shtml).
-
-## Pruebas
-
-`node test-engine.cjs` comprueba las soluciones esperadas de los 14 escenarios clásicos, 2.500 instancias aleatorias con semilla fija y simetría rotacional de las trayectorias. `python test-ui.py` (requiere Playwright y Chromium instalado) prueba la interfaz, el desafío, el editor, la animación, y un viewport móvil. Ambas pruebas se ejecutaron correctamente. El test de interfaz carga el HTML autónomo en Chromium; no prueba el alojamiento, la persistencia en archivo local ni la instalación de PWA. Las pruebas verifican coherencia del modelo, no su certificación normativa ni su validez en situaciones reales.
+`engine.js`: geometría, validación, reglas, grafo, ejercicios y generador. `app.js`, `index.html`, `style.css`: interfaz, editor, animaciones, estadísticas y gestión de escenarios. `manifest.webmanifest`, `sw.js`, `icon.svg`: soporte básico PWA. `test-engine.cjs`, `test-ui.py`: pruebas. `build-standalone.py`: compilación de la versión autónoma.

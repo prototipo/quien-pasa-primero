@@ -1,7 +1,7 @@
 """Smoke test with Playwright and an installed Chromium (CHROMIUM_PATH optional)."""
 from pathlib import Path
 import os, shutil, subprocess
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 root=Path(__file__).resolve().parent
 subprocess.run(['python',str(root/'build-standalone.py')],check=True)
 with sync_playwright() as p:
@@ -18,6 +18,33 @@ with sync_playwright() as p:
     assert page.locator('#svg-A').evaluate('(el)=>el.style.opacity')=='0'
     page.locator('#case-select').select_option('9');page.locator('#uncertain').check();page.locator('#check').click()
     assert 'Respuesta correcta' in page.locator('#feedback').inner_text()
+    # Render and solve every canonical scene using the expected first valid answer.
+    for i in range(29):
+        page.locator('#case-select').select_option(str(i))
+        r=page.evaluate('(i)=>Cruces.solve(Cruces.classics[i])',i)
+        assert page.locator('#scene [data-car]').count()==page.evaluate('(i)=>Cruces.classics[i].cars.length',i)
+        if r['status']=='cycle': page.locator('#uncertain').check()
+        else:
+            for id in r['orders'][0]: page.locator(f'[data-pick={id}]').click()
+        page.locator('#check').click()
+        assert 'Respuesta correcta' in page.locator('#feedback').inner_text(),i
+    page.locator('[data-mode=editor]').click()
+    page.locator('#shape').select_option('round2');page.locator('#round-maneuver').select_option('change');page.locator('#round-dir').select_option('2');page.locator('#solve-editor').click()
+    assert '74.2' in page.locator('#feedback').inner_text()
+    page.locator('#shape').select_option('cross')
+    page.locator('[data-drag="0"]').drag_to(page.locator('[data-drop="1"] h4'))
+    assert page.locator('[data-drag="1"]').count()==1
+    page.locator('[data-drag="1"]').drag_to(page.locator('[data-drop="0"] h4'))
+    page.locator('#crossing-kind').select_option('ped');page.locator('#crossing-dir').select_option('2');page.locator('#solve-editor').click()
+    assert '65.1.a' in page.locator('#feedback').inner_text()
+    with page.expect_download() as download:
+        page.locator('#export').click()
+    file=download.value.path()
+    page.locator('#crossing-kind').select_option('none')
+    page.locator('#import').set_input_files(file)
+    expect(page.locator('#crossing-kind')).to_have_value('ped')
+    expect(page.locator('#crossing-dir')).to_have_value('2')
+    page.locator('#crossing-kind').select_option('none')
     page.locator('[data-mode=editor]').click();page.locator('#phase').select_option('allred');page.locator('#solve-editor').click()
     assert 'Ningún coche puede pasar' in page.locator('#feedback').inner_text()
     page.locator('#shape').select_option('1');page.locator('#phase').select_option('none');page.locator('#solve-editor').click()
@@ -28,5 +55,5 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':390,'height':844});page.locator('[data-mode=editor]').click()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
-    print('Browser desktop/mobile smoke test: OK')
+    print('Browser desktop/mobile smoke test, 29 cases, editor drag/drop and JSON roundtrip: OK')
     browser.close()

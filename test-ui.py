@@ -19,7 +19,7 @@ with sync_playwright() as p:
     page.locator('#case-select').select_option('9');page.locator('#uncertain').check();page.locator('#check').click()
     assert 'Respuesta correcta' in page.locator('#feedback').inner_text()
     # Render and solve every canonical scene using the expected first valid answer.
-    for i in range(40):
+    for i in range(59):
         page.locator('#case-select').select_option(str(i))
         r=page.evaluate('(i)=>Cruces.solve(Cruces.classics[i])',i)
         assert page.locator('#scene [data-car]').count()==page.evaluate('(i)=>Cruces.classics[i].cars.length',i)
@@ -45,6 +45,20 @@ with sync_playwright() as p:
     page.wait_for_timeout(750)
     assert all(page.locator('#svg-'+id).evaluate('(el)=>el.style.opacity')=='0' for id in 'AB')
     page.locator('[data-mode=editor]').click()
+    page.locator('#shape').select_option('ext:rail')
+    page.locator('#extension-variant').select_option('moving')
+    page.locator('#solve-editor').click()
+    assert '95.2' in page.locator('#feedback').inner_text()
+    with page.expect_download() as download:
+        page.locator('#export').click()
+    rail_file=download.value.path()
+    page.locator('#shape').select_option('cross');page.locator('#import').set_input_files(rail_file)
+    expect(page.locator('#shape')).to_have_value('ext:rail')
+    expect(page.locator('#extension-variant')).to_have_value('moving')
+    page.locator('#shape').select_option('ext:arrival');page.locator('#solve-editor').click();page.locator('#advance-phase').click()
+    assert page.locator('#scene [data-car]').count()==1
+    page.locator('#shape').select_option('ext:timed');page.locator('#extension-seconds').fill('45');page.locator('#extension-seconds').dispatch_event('change');page.locator('#clock-toggle').click();page.wait_for_timeout(1150);assert '44 s' in page.locator('#clock-value').inner_text();page.locator('#clock-toggle').click();page.locator('#clock-reset').click();assert '45 s' in page.locator('#clock-value').inner_text();page.locator('#solve-editor').click();page.locator('#advance-phase').click()
+    assert '45 s' in page.locator('#title').inner_text()
     # Multiple lanes and full roundabout configuration round trip.
     page.locator('#shape').select_option('lanes')
     assert page.locator('#scene [data-car]').count()==3
@@ -93,5 +107,5 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':390,'height':844});page.locator('[data-mode=editor]').click()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
-    print('Browser desktop/mobile smoke test, 40 cases, phases, parallel animation, lane editor, direct drag/drop and JSON roundtrip: OK')
+    print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop and JSON roundtrip: OK')
     browser.close()

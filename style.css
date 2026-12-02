@@ -3,3 +3,5 @@
 .notice{margin-top:18px;padding:15px 20px;font-size:13px;border-left:4px solid #6c8376}.notice p{margin:5px 0 0;color:var(--muted)}.drag-car{font-size:12px;padding:6px;cursor:grab}.approach:has(.drag-car:active){opacity:.7}
 
 @media(max-width:500px){#navigation:has(#case-select){display:grid;grid-template-columns:42px minmax(0,1fr) 42px;width:100%;gap:6px}#navigation #case-select{min-width:0;width:100%}}
+
+.phase-clock{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border-top:1px solid #d9e2dd;font-size:.85rem}.phase-clock[hidden]{display:none}.phase-clock small{flex-basis:100%;color:#52655e}

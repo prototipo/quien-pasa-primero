@@ -8,6 +8,7 @@
 - v0.7.1: número de carriles por acceso, glorietas convencionales de dos carriles (accesos de uno), selección y animación de movimientos locales.
 - v0.7.2: separación visual de los dos editores, corrección de flechas y curvas de giro, pruebas de regresión de las soluciones.
 - v0.7.3: distinción visual de bicicletas, motocicletas y ambulancias; sincronización y diagnóstico de la prueba PWA.
+- v0.7.4: entrada única del editor, configuración básica y avanzada, importación común y copia conservadora entre modelos.
 - v0.8.0: llegadas, ocupación, colas y transiciones temporales.
 - v0.9.0: fases por carril, combinación de señales y aprendizaje por errores.
 - v1.0.0: revisión técnica y normativa, accesibilidad y primera versión estable.

@@ -5,6 +5,7 @@ import { explain } from "./feedback";
 import { sceneMarkup } from "./scene";
 import { readStats, writeStats } from "../storage/progress";
 import { element as $, optional } from './dom';
+import { showEditorView } from './editor-shell';
 import { animationGroups } from './animation-plan';
 import type { Scenario, Turn, Kind, Sign, Light, Agent } from '../domain/types';
 type Mode = 'classic' | 'random' | 'challenge' | 'editor';
@@ -20,7 +21,7 @@ export function start() {
         clearInterval(timerId); timerId = null; timerRemaining = scenario.extension?.type === 'timed' ? scenario.extension.seconds : 0; $('phase-clock').hidden = !timerRemaining; $('clock-value').textContent = timerRemaining + ' s'; $('clock-toggle').textContent = 'Iniciar cuenta'; $('clock-toggle').disabled = false; }
     function clearAnswer() { animation++; order = []; answered = false; choice = false; $('uncertain').checked = false; $('feedback').innerHTML = ''; $('replay').disabled = true; }
     function load(s: Scenario) { scenario = clone(s); clearAnswer(); resetTimer(); render(); }
-    function setMode(m: Mode) { mode = m; document.getElementById('legacy-workspace')!.hidden = false; document.getElementById('network-editor')!.hidden = true; const networkTab = document.getElementById('network-open')!; networkTab.classList.remove('active'); networkTab.setAttribute('aria-pressed', 'false'); document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b => { b.classList.toggle('active', b.dataset.mode === m); b.setAttribute('aria-pressed', String(b.dataset.mode === m)); }); if (m === 'classic')
+    function setMode(m: Mode) { mode = m; showEditorView(m === 'editor' ? 'basic' : m); if (m === 'classic')
         load(E.classics[idx]); if (m === 'random')
         load(E.random(level)); if (m === 'challenge') {
         challenge = { n: 1, correct: 0, done: false };
@@ -238,17 +239,6 @@ export function start() {
         setMode('editor');
         return;
     } custom = { title: 'Cruce personalizado', description: 'Configura los accesos y comprueba la solución.', missing: s.missing, round: s.round || 0, roundMode: s.roundMode || 'entry', lanes: s.lanes || 1, phasePlan: !!s.phasePlan, blockedExits: [...(s.blockedExits || [])], skew: !!s.skew, agent: s.agent || 'none', cars: s.cars.map(({ id, dir, turn, kind, lane }) => ({ id, dir, turn, kind: kind || 'car', lane: lane || 0 })), controls: s.controls.map(({ sign, light, unpaved }) => ({ sign, light, unpaved: !!unpaved })) }; $('phase').value = 'custom'; setMode('editor'); }
-    $('import').onchange = async () => { const input = $('import'); try {
-        const file = input.files?.[0];
-        if (!file)
-            return;
-        if (file.size > 30000)
-            throw new Error('El archivo es demasiado grande.');
-        importScenario(JSON.parse(await file.text()));
-    }
-    catch (err) {
-        $('editor-error').textContent = 'No se pudo importar: ' + message(err);
-    } input.value = ''; };
     $('preset').onchange = e => { const v = (e.currentTarget as HTMLInputElement | HTMLSelectElement).value; if (v === 'none')
         return; custom = clone(E.classics[Number(v)]); $('phase').value = 'custom'; syncCustom(); (e.currentTarget as HTMLInputElement | HTMLSelectElement).value = 'none'; };
     $('preset').innerHTML = '<option value="none">Cargar un ejemplo editable…</option>' + E.classics.map((s, i) => `<option value="${i}">${esc(s.title)}</option>`).join('');
@@ -279,11 +269,12 @@ export function start() {
             setMode('editor');
             $('editor-error').textContent = 'Enlace no válido: ' + message(err);
         }
-    document.getElementById('network-open')!.addEventListener('click', () => { animation++; if (timerId !== null) { clearInterval(timerId); timerId = null; } });
+    function suspend() { animation++; if (timerId !== null) { clearInterval(timerId); timerId = null; } }
     if ('serviceWorker' in navigator && location.protocol.startsWith('http') && document.querySelector('link[rel=manifest]')) {
         // A registration failure must be observable, not silently swallowed.
         navigator.serviceWorker.register('./sw.js').catch((error: unknown) => {
             console.error('Service worker registration failed:', error);
         });
     }
+    return { openBasic: () => setMode('editor'), importScenario, getDraft: () => clone(custom), suspend };
 }

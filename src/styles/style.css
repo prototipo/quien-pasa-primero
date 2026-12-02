@@ -10,3 +10,5 @@
 #network-drawing [data-network-car]:focus [data-network-body]>rect{stroke:white;stroke-width:3}
 
 .editor-guide{margin:12px 0;color:var(--muted);font-size:13px;border:1px solid var(--line);border-radius:9px;padding:10px 13px;background:#fff}.editor-guide summary{cursor:pointer;color:var(--green);font-weight:700}.editor-guide p{margin:8px 0 0}.editor-guide strong{color:var(--ink)}#network-editor h2{margin:4px 0;font-size:25px}#network-editor .layout>div{min-width:0}#network-editor .approach select{font-size:13px}#network-editor .checkrow{cursor:pointer}
+
+.editor-switch{margin:18px 0;padding:18px 22px}.editor-switch h2{margin:4px 0;font-size:23px}.advanced-toggle{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14px;cursor:pointer;margin:12px 0}.advanced-toggle input{width:18px;height:18px;accent-color:var(--green)}.editor-switch .editor-actions{margin-top:12px}#editor-status{color:var(--muted);margin:8px 0 0}#editor-status:empty{display:none}#editor-status[data-error="true"]{color:#a03928}@media(max-width:500px){.editor-switch{padding:15px}}

@@ -4,6 +4,7 @@ import type { Light, Sign, Turn } from '../domain/types';
 import { drawing, vehiclePath, poseAt } from './network-scene';
 import { networkClassics } from '../scenarios/network-classics';
 import { clone } from './helpers';
+import { showEditorView } from './editor-shell';
 import { esc } from './helpers';
 const options = (items: [
     string,
@@ -14,7 +15,7 @@ const el = (id: string) => document.getElementById(id)!;
 export function startNetworkEditor() {
     let s = clone(networkClassics[0].scenario), order: string[] = [];
     let animation = 0, lastValid: string[] | null = null;
-    const panel = el('network-editor'), toggle = el('network-open');
+    const panel = el('network-editor');
     select('network-preset').innerHTML = options([['', 'Personalizado'], ...networkClassics.map((c, i): [
             string,
             string
@@ -52,15 +53,8 @@ export function startNetworkEditor() {
     function update() { const valid = new Set(buildExercise(s).network.movements.map(m => m.id)); const before = s.vehicles.length; s.vehicles = s.vehicles.filter(v => valid.has(v.movementId)); render(); if (before !== s.vehicles.length)
         el('network-feedback').textContent = 'Se han retirado los coches cuyo movimiento ya no está permitido.'; }
     function configure() { const layout = select('network-layout').value as Layout, a = select('network-arms').value; const arms = layout === 'round' ? Array.from({ length: Number(a) || 4 }, (_, i) => i) : [0, 1, 2, 3].filter(d => a !== 't' + d); s = createExercise(layout, arms, select('network-lanes').value === '2' ? 2 : 1); render(); }
-    toggle.onclick = () => {
-        if (!panel.hidden) return;
-        document.getElementById('legacy-workspace')!.hidden = true;
-        document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
-        panel.hidden = false;
-        toggle.classList.add('active'); toggle.setAttribute('aria-pressed', 'true');
-        redraw();
-    };
-    document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b => b.addEventListener('click', () => { animation++; }));
+    function openAdvanced() { showEditorView('advanced'); redraw(); }
+    function suspend() { animation++; }
     select('network-layout').onchange = () => { s = createExercise(select('network-layout').value as Layout); render(); };
     select('network-arms').onchange = configure;
     select('network-lanes').onchange = configure;
@@ -131,24 +125,13 @@ export function startNetworkEditor() {
         return;
     } const good = r.status === 'solved' ? !uncertain && r.orders.some(o => o.join() === order.join()) : uncertain; lastValid=good&&r.status==='solved'&&order.length?[...order]:null;(el('network-replay') as HTMLButtonElement).disabled=!lastValid; el('network-feedback').innerHTML = `<h4 class="${good ? 'good' : 'bad'}">${good ? 'Respuesta correcta' : 'Revisa tu respuesta'}</h4><p>${r.status === 'solved' ? `Orden válido de ejemplo: ${r.orders[0].join(' → ') || 'Ningún vehículo puede avanzar'}. (${r.orders.length} secuencias admitidas).` : r.status === 'cycle' ? 'Dependencia circular: no hay orden completo.' : 'El modelo no determina un orden completo para estos conflictos.'}</p>${r.edges.map(e => `<p>${esc(e.from)} antes de ${esc(e.to)}: ${esc(e.why)} (${esc(e.ref)})</p>`).join('')}${r.unknown.map(e => `<p>${esc(e.a)} / ${esc(e.b)}: ${esc(e.why)}</p>`).join('')}${r.blocked.map(e => `<p>${esc(e.id)}: ${esc(e.why)}</p>`).join('')}${r.stops.length ? `<p>STOP: ${r.stops.join(', ')} deben detenerse.</p>` : ''}`; };
     el('network-export').onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = 'red-circulacion.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
-    (el('network-import') as HTMLInputElement).onchange = async (e) => { const input = e.target as HTMLInputElement; try {
-        const file = input.files?.[0];
-        if (!file)
-            return;
-        if (file.size > 100000)
-            throw Error('Archivo demasiado grande.');
-        const data: unknown = JSON.parse(await file.text());
+    function importNetwork(data: unknown) {
         const error = validateExercise(data);
-        if (error)
-            throw Error(error);
-        s = data as NetworkExercise;
+        if (error) throw Error(error);
+        s = clone(data as NetworkExercise);
         render();
+        openAdvanced();
     }
-    catch (e) {
-        el('network-feedback').textContent = e instanceof Error ? e.message : 'JSON no válido.';
-    }
-    finally {
-        input.value = '';
-    } };
     render();
+    return { openAdvanced, importNetwork, suspend };
 }

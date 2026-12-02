@@ -47,7 +47,6 @@ interface Elements {
     "editor-error": HTMLElement;
     "solve-editor": HTMLButtonElement;
     "export": HTMLButtonElement;
-    "import": HTMLInputElement;
     "clear-score": HTMLButtonElement;
  }
 export function element<K extends keyof Elements>(id: K): Elements[K] {

@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.7.4
+
+- Una entrada Editor en el menú, configuración básica por defecto y casilla para opciones avanzadas de carriles. Solo se muestra un espacio de trabajo; se conservan ambos borradores durante la sesión.
+- Importador JSON común compatible con los dos formatos anteriores. Copia conservadora del cruce básico al avanzado, sin descartar datos ni alterar sus resultados iniciales; no se convierte automáticamente a la inversa.
+- Los tipos de cruces ordinarios aparecen primero en la configuración básica. Pruebas de copia, rechazo seguro, navegación, importación cruzada y conservación de borradores. Sin cambios en las reglas ni en la geometría.
+
 ## 0.7.3
 
 - Símbolos diferentes para bicicleta y motocicleta; ambulancias reconocibles con señal luminosa activa únicamente en los casos de servicio urgente. Identificadores separados de las figuras, pruebas de estructura y visibilidad.

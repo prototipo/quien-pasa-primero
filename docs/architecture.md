@@ -31,3 +31,7 @@ El service worker usa una clave de caché derivada de la compilación; se elimin
 ## Ampliación en v0.7.0
 
 `src/network/configurable.ts` contiene el modelo de ejercicio editable, la transformación a red dirigida, la resolución local y el generador con RNG inyectable. `src/scenarios/network-classics.ts` conserva ejercicios con resultados esperados explícitos. `src/ui/network-scene.ts` dibuja el grafo y `src/ui/network-editor.ts` controla edición, validación de respuestas y archivos JSON. Estos módulos no sustituyen el adaptador y controlador anteriores. El nuevo contrato de intercambio está en `content/schemas/network-exercise.schema.json`; se complementa con `validateExercise` para comprobar las referencias y la ocupación de carriles. Los dos tipos de escenario tienen sus propios puntos de importación. 
+
+## Navegación unificada en v0.7.4
+
+`ui/editor-shell.ts` controla la visibilidad y la selección del único Editor. `browser.ts` coordina ambos controladores y el importador común; los contratos JSON no cambian. `ui/editor-conversion.ts` permite copiar solo cruces ordinarios de un carril por sentido cuando conserva todos los datos relevantes y los dos motores coinciden en estados, precedencias, bloqueos, STOP y órdenes admitidos. Los dos borradores viven en memoria y no se sincronizan automáticamente; no se convierten configuraciones avanzadas a básicas. Los motores y sus reglas se mantienen separados.

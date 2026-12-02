@@ -1,10 +1,16 @@
-# ¿Quién pasa primero? — v0.7.12
+# ¿Quién pasa primero? — v0.7.13
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.7.12
+## Versión 0.7.13
+
+Vallas de obras con un único componente SVG de 26 × 10 unidades y franjas recortadas. Los tramos de obras muestran cuatro vallas en los bordes de la zona estrecha. Las flechas de carril tienen longitud uniforme; las trayectorias circulares se suavizan y continúan por el carril de destino. Las puntas de los recorridos con destino común se separan longitudinalmente y se alternan los trazos de colores en los segmentos compartidos. Las animaciones mantienen el recorrido completo.
+
+Los ejercicios clásicos de glorietas y tramos especiales que se convierten sin pérdida de decisiones utilizan el mismo dibujo de red, conservando la selección y animación clásicas. No se animan los encuentros que necesitan marcha atrás. Se conservan el motor de prioridad y los formatos JSON. Véase [verificación de v0.7.13](docs/verification-v0.7.13.md).
+
+## Versión 0.7.12 (histórico)
 
 El editor normal muestra el dibujo y un único apartado contextual (Vía, Señales, Participantes o Entorno). Se puede seleccionar un carril de entrada, su señal o un participante directamente en el dibujo; se conservan los selectores y el acceso por teclado. «Probar situación» separa la resolución de la creación. Las operaciones de importación, exportación, aleatorización y compatibilidad están en el menú de acciones del escenario. Las opciones avanzadas siguen siendo del mismo borrador.
 
@@ -118,4 +124,4 @@ Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la ra
 - [Plan de desarrollo](docs/roadmap.md)
 - [Historial](CHANGELOG.md) y [documentación histórica de v0.4](docs/history-v0.4.md)
 - [Modelo de redes](docs/network-model.md)
-- [Resultados de verificación](docs/verification-v0.7.12.md)
+- [Resultados de verificación](docs/verification-v0.7.13.md)

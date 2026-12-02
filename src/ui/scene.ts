@@ -1,3 +1,6 @@
+import { drawing } from './network-scene';
+import { copyBasicScenario } from './editor-conversion';
+import { roadworkBarrier } from './roadwork-symbol';
 import { roundRoads } from './round-roads';
 import * as E from "../index";
 import { esc } from "./helpers";
@@ -7,6 +10,10 @@ import { officerSymbol } from "./officer-symbol";
 import { specialVehicleSymbol } from "./vehicle-symbols";
 import type { Scenario } from "../domain/types";
 export function sceneMarkup(s: Scenario, mode: string) {
+    if(E.isRound(s)||s.extension&&['merge','change','narrow','rail'].includes(s.extension.type)){
+        const converted=copyBasicScenario(s);
+        if(converted)return drawing(converted,false,[],true);
+    }
     const dirs = [0, 1, 2, 3].filter(d => d !== s.missing);
     const grass = '#b8cdb2', road = '#485459', edge = '#e4e6d9';
     let svg = `<svg viewBox="-255 -230 510 460" role="group" aria-label="Vista aérea de la intersección" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grass" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".8" fill="#8ba38a" opacity=".4"/></pattern>${s.cars.map(c => `<marker id="arrow${c.id}" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="13" refX="13" refY="6.5" orient="auto"><path d="M1 1L13 6.5L1 12Z" fill="${E.COLORS[c.id.charCodeAt(0) - 65]}" stroke="#faf8eb" stroke-width="1.1" stroke-linejoin="round"/></marker>`).join('')}</defs><rect x="-255" y="-230" width="510" height="460" fill="${grass}"/><rect x="-255" y="-230" width="510" height="460" fill="url(#grass)"/>`;
@@ -25,7 +32,7 @@ export function sceneMarkup(s: Scenario, mode: string) {
         if (type === 'narrow') {
             svg += `<path d="M-48 -400 H48 V-100 L20 -65 V65 L48 100 V400 H-48 V100 L-20 65 V-65 L-48 -100Z" fill="${road}" stroke="${edge}" stroke-width="3"/><path d="M0 -400 V-105 M0 105 V400" stroke="white" stroke-dasharray="10 8" stroke-width="2"/><rect x="-55" y="-65" width="30" height="130" rx="4" fill="#b88c57"/><rect x="25" y="-65" width="30" height="130" rx="4" fill="#b88c57"/>`;
             if (variant.startsWith('work'))
-                svg += `<g fill="#f0a638" stroke="white"><circle cx="-40" cy="-48" r="8"/><circle cx="-40" cy="0" r="8"/><circle cx="-40" cy="48" r="8"/></g><text x="78" y="0" class="signal-label">OBRAS · PASO ${variant.at(-1)}</text>`;
+                svg += `${[-32,32].flatMap(x=>[-73,73].map(y=>roadworkBarrier(`legacy-${x}-${y}`,x,y,90))).join('')}<text x="78" y="0" class="signal-label">OBRAS · PASO ${variant.at(-1)}</text>`;
             if (variant === 'slope')
                 svg += '<text x="75" y="0" class="signal-label">8 %</text>';
         }

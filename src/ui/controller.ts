@@ -86,12 +86,12 @@ export function start() {
         if (mode === 'challenge' && good)
             challenge.correct++;
     } if (mode === 'challenge' && challenge.n === 5) challenge.done = true; let html = `<div class="feedback"><h4 class="${showOnly ? '' : good ? 'good' : 'bad'}">${showOnly ? 'Solución del cruce' : good ? '✓ Respuesta correcta' : '✕ Revisa tu respuesta'}</h4>${explain(r)}`; if (mode === 'challenge' && challenge.done)
-        html += `<p><b>Desafío terminado: ${challenge.correct} / 5 aciertos.</b></p>`; html += '</div>'; $('feedback').innerHTML = html; $('replay').disabled = r.status !== 'solved' || !r.allowed.length; $('advance-phase').disabled = mode === 'challenge' || !E.nextPhase(scenario); renderAnswer(); $('challenge-status').textContent = mode === 'challenge' ? `${challenge.correct} aciertos` : ''; if (optional<HTMLButtonElement>('next-challenge')) {
+        html += `<p><b>Desafío terminado: ${challenge.correct} / 5 aciertos.</b></p>`; html += '</div>'; $('feedback').innerHTML = html; $('replay').disabled = r.status !== 'solved' || !r.allowed.length || scenario.extension?.type==='narrow'&&scenario.extension.variant==='truck'; $('advance-phase').disabled = mode === 'challenge' || !E.nextPhase(scenario); renderAnswer(); $('challenge-status').textContent = mode === 'challenge' ? `${challenge.correct} aciertos` : ''; if (optional<HTMLButtonElement>('next-challenge')) {
         optional<HTMLButtonElement>('next-challenge')!.disabled = false;
         if (challenge.done)
             optional<HTMLButtonElement>('next-challenge')!.textContent = 'Otro desafío';
     } }
-    async function play() { const r = solveForPlay(scenario); if (r.error !== undefined || r.status !== 'solved' || !r.allowed.length)
+    async function play() { if(scenario.extension?.type==='narrow'&&scenario.extension.variant==='truck')return; const r = solveForPlay(scenario); if (r.error !== undefined || r.status !== 'solved' || !r.allowed.length)
         return; draw(); renderAnswer(); let token = ++animation; $('replay').disabled = true; const seq = E.check(r, order, 'order') ? order : r.orders[0]; const groups = animationGroups(scenario, r, seq); const stops = r.stops; async function move(id: string) { if (token !== animation)
         return; const p = optional<SVGPathElement>('route-' + id), g = optional<SVGGElement>('svg-' + id), body = optional<SVGGElement>('body-' + id); if (!p || !g || !body)
         return; const len = p.getTotalLength(), stop = stops.includes(id), stopDist = E.isRound(scenario) ? 35 : 50; if (stop)

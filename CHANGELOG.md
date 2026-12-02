@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.7.13
+
+- Vallas de obras compartidas entre cierres de carril y tramos especiales, con franjas recortadas y posición adaptada a cada geometría.
+- Trayectorias circulares con uniones tangentes, continuación en el carril de destino y marcas direccionales de longitud uniforme. Separación de puntas y alternancia de trazos para recorridos compartidos; las animaciones conservan la trayectoria completa.
+- Dibujo común para los ejercicios clásicos de glorietas y tramos especiales convertibles, con los identificadores de interacción y reproducción clásicos. No se reproduce un encuentro que necesita marcha atrás.
+- Sin cambios en los algoritmos de prioridad, geometría de conflictos ni esquema de escenarios. Pruebas geométricas y de navegador.
+
 ## 0.7.12
 
 - Editor contextual con selección directa sobre el dibujo, cuatro apartados, menú de acciones y separación entre edición y resolución. Se conservan las opciones avanzadas y los escenarios antiguos.

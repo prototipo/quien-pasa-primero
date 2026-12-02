@@ -1,0 +1,11 @@
+# Verificación de v0.7.12
+
+- Compilación (42 módulos) y comprobación estricta de tipos: correctas.
+- `npm run test:engine`: código 0 tras actualizar la comprobación de versión del HTML para que lea `package.json`. Se mantienen todas las pruebas existentes, incluidos 59 clásicos, 59 casos de red, 1.359 conversiones históricas y 2.200 conversiones con semilla independiente. No hay cambios en los algoritmos de prioridad.
+- `python tests/unit/schema.py`: código 0; 279 escenarios clásicos/aleatorios y 1.318 de red conformes.
+- `python tests/e2e/browser.py` y `editor-views.py`: código 0. Se conservan las comprobaciones anteriores de los modos de juego, animaciones, transiciones, barreras, tamaños de controles, importación/exportación real de ambos formatos y compatibilidad.
+- `python tests/e2e/contextual-editor.py`: código 0. Selección directa y por teclado, navegación por apartados, edición y resolución separadas, conservación del JSON, centrado de los símbolos sobre los ejes de entrada (ocho carriles, cruce oblicuo y glorieta; tolerancia de 0,001 unidades SVG para el cálculo del navegador), seis familias de tramo especial y sus 16 condiciones, vistas sencilla/avanzada y tamaños de escritorio/móvil. Se inspecciona el Blob de exportación en las comprobaciones repetidas para evitar los límites de descargas múltiples de Chromium; las otras suites prueban descargas reales.
+- `python tests/e2e/reveal-answer.py`: código 0. Los 59 clásicos y 59 casos de red muestran una solución, incluidos órdenes parciales, vacíos y situaciones no determinadas. No se contabilizan aciertos ni intentos; desafío completo sin aciertos concedidos y modo aleatorio comprobados.
+- La prueba simulada de la Cache API pasa. La prueba HTTP de la PWA no pudo navegar al servidor local por `ERR_BLOCKED_BY_ADMINISTRATOR`. Se mantiene en GitHub Actions; no hay nueva medición de cobertura ni confirmación de publicación.
+
+El motor antiguo y el editor de compatibilidad permanecen en producción; el temporizador histórico es orientativo. Los tipos de tramo especial representan únicamente las condiciones preexistentes y no son un simulador temporal. Se conserva el aviso educativo y la revisión profesional normativa sigue pendiente.

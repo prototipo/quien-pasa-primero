@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.7.12
+
+- Editor contextual con selección directa sobre el dibujo, cuatro apartados, menú de acciones y separación entre edición y resolución. Se conservan las opciones avanzadas y los escenarios antiguos.
+- Tramos especiales: selector de seis familias y 16 situaciones en Vía, orientación y ocultación de controles incompatibles. Sin modificaciones del formato JSON ni del motor de prioridad.
+- Señales centradas en el eje del carril de entrada; separación longitudinal de señal y semáforo. Se elimina el control de segundos nominales del editor normal, conservando el dato histórico por compatibilidad.
+- Botón «Mostrar respuesta» en todos los modos, con selección de un orden válido o indicación de indeterminación, sin sumar aciertos ni intentos. Pruebas de navegador específicas y regresión de las anteriores.
+
 ## 0.7.11
 
 - Editor organizado por elementos; opciones avanzadas transversales. Señales por acceso con valores mixtos explícitos y edición individual por carril en la vista avanzada. Resumen de opciones ocultas activas.

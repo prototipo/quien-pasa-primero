@@ -14,14 +14,14 @@ type Mode = 'classic' | 'random' | 'challenge' | 'editor';
 const turns = Object.keys(E.TURNS) as Turn[];
 function message(error: unknown): string { return error instanceof Error ? error.message : String(error); }
 export function start() {
-    let mode: Mode = 'classic', idx = 0, level = 'mixed', scenario = clone(E.classics[0]), custom = E.make({ cars: [[0], [3]] }), order: string[] = [], answered = false, choice = false, animation = 0, challenge = { n: 1, correct: 0, done: false };
+    let mode: Mode = 'classic', idx = 0, level = 'mixed', scenario = clone(E.classics[0]), custom = E.make({ cars: [[0], [3]] }), order: string[] = [], answered = false, choice = false, revealedEmpty = false, animation = 0, challenge = { n: 1, correct: 0, done: false };
     let stats = readStats();
     const levels = { mixed: 'Todos los niveles', basic: 'Básico · sin señales', signs: 'Señales verticales', lights: 'Semáforos', complex: 'Avanzado', round: 'Glorietas', users: 'Peatones, ciclistas y urgencias', surface: 'Superficie y geometría', agent: 'Agentes', arrow: 'Flechas semafóricas', lanes: 'Dos carriles', roundMulti: 'Glorietas con tres coches', phases: 'Fases sucesivas', jam: 'Retenciones', special: 'Tranvías, grupos y peatones', ...Object.fromEntries(Object.entries(E.EXTENSIONS).map(([k, v]) => [k, v.label])) };
     function save() { writeStats(stats); $('score').textContent = `${stats.correct} / ${stats.total}`; }
     let timerId: number | null = null, timerRemaining = 0;
     function resetTimer() { if (timerId !== null)
         clearInterval(timerId); timerId = null; timerRemaining = scenario.extension?.type === 'timed' ? scenario.extension.seconds : 0; $('phase-clock').hidden = !timerRemaining; $('clock-value').textContent = timerRemaining + ' s'; $('clock-toggle').textContent = 'Iniciar cuenta'; $('clock-toggle').disabled = false; }
-    function clearAnswer() { animation++; order = []; answered = false; choice = false; $('uncertain').checked = false; $('feedback').innerHTML = ''; $('replay').disabled = true; }
+    function clearAnswer() { animation++; order = []; answered = false; choice = false; revealedEmpty = false; $('uncertain').checked = false; $('feedback').innerHTML = ''; $('replay').disabled = true; }
     function load(s: Scenario) { scenario = clone(s); clearAnswer(); resetTimer(); render(); }
     function setMode(m: Mode) { mode = m; showEditorView(m === 'editor' ? 'basic' : m); if (m === 'classic')
         load(E.classics[idx]); if (m === 'random')
@@ -73,21 +73,19 @@ export function start() {
         order = order.filter(x => x !== id);
     else
         order.push(id); renderAnswer(); }
-    function renderAnswer() { const err = E.validate(scenario); $('cars').innerHTML = scenario.cars.map(c => { const desc = description(c, scenario); return `<button class="carbtn ${order.includes(c.id) ? 'selected' : ''}" data-pick="${c.id}" ${answered || choice || err ? 'disabled' : ''} aria-pressed="${order.includes(c.id)}"><span class="car-letter" style="background:${E.COLORS[c.id.charCodeAt(0) - 65]};color:${c.id === 'C' ? '#272f2e' : 'white'}">${c.id}</span><span class="car-info">${esc(participant(c))} ${c.id}<small>${esc(desc)}</small></span><span class="car-position">${order.includes(c.id) ? (order.indexOf(c.id) + 1) + 'º · ×' : '+'}</span></button>`; }).join(''); $('cars').querySelectorAll<HTMLButtonElement>('[data-pick]').forEach(b => b.onclick = () => selectCar(b.dataset.pick)); $('order').innerHTML = choice ? '<span class="placeholder">Sin orden completo</span>' : order.length ? order.map(c => `<span class="token">${c}</span>`).join('<span aria-hidden="true">→</span>') : '<span class="placeholder">Ningún participante seleccionado</span>'; $('uncertain').disabled = answered || !!err; $('check').disabled = answered || !!err; $('hint').disabled = answered || !!err; $('reset').disabled = mode === 'challenge' && answered; $('scene').querySelectorAll<SVGGElement>('[data-car]').forEach(g => g.classList.toggle('selected-car', order.includes(g.dataset.car ?? ""))); }
+    function renderAnswer() { const err = E.validate(scenario); $('cars').innerHTML = scenario.cars.map(c => { const desc = description(c, scenario); return `<button class="carbtn ${order.includes(c.id) ? 'selected' : ''}" data-pick="${c.id}" ${answered || choice || err ? 'disabled' : ''} aria-pressed="${order.includes(c.id)}"><span class="car-letter" style="background:${E.COLORS[c.id.charCodeAt(0) - 65]};color:${c.id === 'C' ? '#272f2e' : 'white'}">${c.id}</span><span class="car-info">${esc(participant(c))} ${c.id}<small>${esc(desc)}</small></span><span class="car-position">${order.includes(c.id) ? (order.indexOf(c.id) + 1) + 'º · ×' : '+'}</span></button>`; }).join(''); $('cars').querySelectorAll<HTMLButtonElement>('[data-pick]').forEach(b => b.onclick = () => selectCar(b.dataset.pick)); $('order').innerHTML = choice ? '<span class="placeholder">Sin orden completo</span>' : order.length ? order.map(c => `<span class="token">${c}</span>`).join('<span aria-hidden="true">→</span>') : `<span class="placeholder">${revealedEmpty?'Ningún participante puede pasar':'Ningún participante seleccionado'}</span>`; $('uncertain').disabled = answered || !!err; $('check').disabled = answered || !!err; $('reveal').disabled = !!err; $('hint').disabled = answered || !!err; $('reset').disabled = mode === 'challenge' && answered; $('scene').querySelectorAll<SVGGElement>('[data-car]').forEach(g => g.classList.toggle('selected-car', order.includes(g.dataset.car ?? ""))); }
     function submit(showOnly = false) { if (answered && !showOnly)
         return; const r = solveForPlay(scenario); if (r.error !== undefined) {
         $('feedback').innerHTML = `<div class="feedback"><p class="bad">${esc(r.error)}</p></div>`;
         return;
-    } const good = E.check(r, order, choice ? 'uncertain' : 'order'); answered = true; if (!showOnly && mode !== 'editor') {
+    } if (showOnly) { animation++; draw(); choice = r.status !== 'solved'; order = choice ? [] : [...(r.orders[0] ?? [])]; revealedEmpty = !choice && !order.length; $('uncertain').checked = choice; } const good = E.check(r, order, choice ? 'uncertain' : 'order'); answered = true; if (!showOnly && mode !== 'editor') {
         stats.total++;
         if (good)
             stats.correct++;
         save();
         if (mode === 'challenge' && good)
             challenge.correct++;
-        if (mode === 'challenge' && challenge.n === 5)
-            challenge.done = true;
-    } let html = `<div class="feedback"><h4 class="${showOnly ? '' : good ? 'good' : 'bad'}">${showOnly ? 'Solución del cruce' : good ? '✓ Respuesta correcta' : '✕ Revisa tu respuesta'}</h4>${explain(r)}`; if (mode === 'challenge' && challenge.done)
+    } if (mode === 'challenge' && challenge.n === 5) challenge.done = true; let html = `<div class="feedback"><h4 class="${showOnly ? '' : good ? 'good' : 'bad'}">${showOnly ? 'Solución del cruce' : good ? '✓ Respuesta correcta' : '✕ Revisa tu respuesta'}</h4>${explain(r)}`; if (mode === 'challenge' && challenge.done)
         html += `<p><b>Desafío terminado: ${challenge.correct} / 5 aciertos.</b></p>`; html += '</div>'; $('feedback').innerHTML = html; $('replay').disabled = r.status !== 'solved' || !r.allowed.length; $('advance-phase').disabled = mode === 'challenge' || !E.nextPhase(scenario); renderAnswer(); $('challenge-status').textContent = mode === 'challenge' ? `${challenge.correct} aciertos` : ''; if (optional<HTMLButtonElement>('next-challenge')) {
         optional<HTMLButtonElement>('next-challenge')!.disabled = false;
         if (challenge.done)
@@ -253,6 +251,7 @@ export function start() {
     $('uncertain').onchange = e => { choice = (e.currentTarget as HTMLInputElement).checked; if (choice)
         order = []; renderAnswer(); };
     $('check').onclick = () => submit();
+    $('reveal').onclick = () => submit(true);
     $('reset').onclick = () => { clearAnswer(); draw(); renderAnswer(); };
     $('replay').onclick = play;
     $('hint').onclick = () => { const r = solveForPlay(scenario); if (r.error !== undefined)

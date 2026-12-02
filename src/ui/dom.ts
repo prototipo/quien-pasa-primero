@@ -17,6 +17,7 @@ interface Elements {
     "order": HTMLElement;
     "uncertain": HTMLInputElement;
     "check": HTMLButtonElement;
+    "reveal": HTMLButtonElement;
     "reset": HTMLButtonElement;
     "hint": HTMLButtonElement;
     "feedback": HTMLElement;

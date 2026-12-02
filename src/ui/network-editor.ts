@@ -12,23 +12,66 @@ const options = (items: [
     string,
     string
 ][], selected: string) => items.map(([v, t]) => `<option value="${esc(v)}"${v === selected ? ' selected' : ''}>${esc(t)}</option>`).join('');
+// A short family selector avoids mixing road geometries with their individual states.
+const corridorFamilies: {id:string; label:string; conditions:[CorridorCondition,string][]}[] = [
+    {id:'narrow',label:'Estrechamiento',conditions:[['first0','Ya ha entrado el vehículo del sentido 1'],['first1','Ya ha entrado el vehículo del sentido 2'],['unknown','No se sabe quién entró primero']]},
+    {id:'works',label:'Obras',conditions:[['work0','Paso autorizado al sentido 1'],['work1','Paso autorizado al sentido 2'],['workStop','Ambos sentidos detenidos']]},
+    {id:'merge',label:'Incorporación',conditions:[['merge','Desde un carril de aceleración']]},
+    {id:'rail',label:'Paso a nivel',conditions:[['railOpen','Barrera abierta y salidas libres'],['railClosed','Barrera cerrada'],['railMoving','Barrera en movimiento'],['railJam0','Barrera abierta, salida del sentido 1 ocupada'],['railJam1','Barrera abierta, salida del sentido 2 ocupada']]},
+    {id:'change',label:'Cambio de carril',conditions:[['changeLeft','Al carril izquierdo'],['changeRight','Al carril derecho']]},
+    {id:'slope',label:'Estrechamiento en pendiente',conditions:[['slope0','Sentido 1 ascendente'],['slope1','Sentido 2 ascendente']]}
+];
 const select = (id: string) => document.getElementById(id) as HTMLSelectElement;
 const el = (id: string) => document.getElementById(id)!;
 export function startNetworkEditor() {
     let s = clone(networkClassics[0].scenario), order: string[] = [];
+    let revealedEmpty = false;
     let animation = 0, lastValid: string[] | null = null;
     const panel = el('network-editor');
+    let section='geometry', testing=false, selectedEntry=0, selectedVehicle='';
+    function context() {
+        const simple=panel.classList.contains('network-simple');
+        const corridor=s.layout==='corridor';
+        if(corridor&&(section==='signals'||section==='environment'))section='geometry';
+        panel.querySelectorAll<HTMLButtonElement>('[data-edit-section]').forEach(b=>b.hidden=corridor&&(b.dataset.editSection==='signals'||b.dataset.editSection==='environment'));
+        const multi=s.layout==='cross'&&s.arms.some(d=>entryCount(s,d)>1);
+        selectedEntry=Math.min(selectedEntry,Math.max(0,s.entries.length-1));
+        const target=s.entries[selectedEntry], dir=target?.dir;
+        const entries=s.entries.map((e,i)=>({e,i})).filter(({e})=>!simple||!multi||e.lane===0);
+        select('network-signal-target').innerHTML=options(entries.map(({e,i})=>[String(i),s.layout==='round'?`Acceso ${e.dir+1}`:DIRNAME[e.dir]+(!simple&&multi?` · carril ${e.lane+1}`:'')]),String(simple&&multi?entries.find(x=>x.e.dir===dir)?.i??0:selectedEntry));
+        el('network-signal-target-label').hidden=s.layout==='corridor';
+        el('network-controls').querySelectorAll<HTMLElement>('.approach').forEach((x,i)=>x.hidden=i!==selectedEntry&&!(simple&&multi));
+        el('network-access-controls').querySelectorAll<HTMLElement>('.approach').forEach((x,i)=>x.hidden=s.arms[i]!==dir);
+        if(!s.vehicles.some(v=>v.id===selectedVehicle))selectedVehicle=s.vehicles[0]?.id??'';
+        select('network-vehicle-target').innerHTML=options(s.vehicles.map(v=>[v.id,`${v.id} · ${KINDS[kind(v)]}`]),selectedVehicle);
+        el('network-vehicle-target-label').hidden=!s.vehicles.length;
+        el('network-vehicles').querySelectorAll<HTMLElement>('.approach').forEach((x,i)=>x.hidden=s.vehicles[i].id!==selectedVehicle);
+        for(const x of Array.from(panel.querySelectorAll<HTMLElement>('[data-edit-panel]')))x.hidden=x.dataset.editPanel!==section;
+        for(const x of Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-edit-section]')))x.setAttribute('aria-pressed',String(x.dataset.editSection===section));
+        el('network-config').hidden=testing;el('network-answer').hidden=!testing;el('network-back').hidden=!testing;
+        el('network-drawing-hint').textContent=testing?'Selecciona los participantes en el orden de paso.':corridor?'Pulsa un participante para editarlo.':'Pulsa un participante o un carril de entrada para editarlo.';
+        el('network-drawing').classList.toggle('editing-network',!testing);
+        el('network-drawing').querySelectorAll<SVGElement>('[data-network-entry]').forEach(x=>{x.setAttribute('tabindex',testing?'-1':'0');x.classList.toggle('selected-entry',!testing&&section==='signals'&&Number(x.dataset.networkEntry)===selectedEntry);});
+        el('network-drawing').querySelectorAll<SVGElement>('[data-network-car]').forEach(x=>x.classList.toggle('selected-participant',!testing&&section==='vehicles'&&x.dataset.networkCar===selectedVehicle));
+    }
+    function switchSection(value:string){section=value;context();}
+    function editMode(value:boolean){testing=value;reset();redraw();context();}
+    panel.querySelectorAll<HTMLButtonElement>('[data-edit-section]').forEach(b=>b.onclick=()=>switchSection(b.dataset.editSection!));
+    select('network-signal-target').onchange=()=>{selectedEntry=Number(select('network-signal-target').value);context();};
+    select('network-vehicle-target').onchange=()=>{selectedVehicle=select('network-vehicle-target').value;context();};
+    el('network-try').onclick=()=>editMode(true);
+    el('network-back').onclick=()=>editMode(false);
     select('network-preset').innerHTML = options([['', 'Personalizado'], ...networkClassics.map((c, i): [
             string,
             string
         ] => [String(i), c.title])], '0');
     select('network-preset').onchange = () => { const v = select('network-preset').value; if (v !== '') {
-        s = clone(networkClassics[Number(v)].scenario);
+        s = clone(networkClassics[Number(v)].scenario); testing=false;
         render();
     } };
-    const reset = () => { (el('network-next-phase') as HTMLButtonElement).disabled=true; animation++; lastValid=null; (el('network-replay') as HTMLButtonElement).disabled=true; order = []; (el('network-uncertain') as HTMLInputElement).checked = false; el('network-feedback').textContent = ''; };
-    function redraw() { animation++; el('network-drawing').innerHTML = drawing(s, !panel.classList.contains('network-simple') && (el('network-overlay') as HTMLInputElement).checked, order); el('network-order').textContent = order.join(' → ') || 'Sin seleccionar'; for (const b of Array.from(el('network-picks').querySelectorAll<HTMLButtonElement>('button')))
-        b.disabled = order.includes(b.dataset.netPick!); }
+    const reset = () => { (el('network-next-phase') as HTMLButtonElement).disabled=true; animation++; revealedEmpty=false; lastValid=null; (el('network-replay') as HTMLButtonElement).disabled=true; order = []; (el('network-uncertain') as HTMLInputElement).checked = false; el('network-feedback').textContent = ''; };
+    function redraw() { animation++; el('network-drawing').innerHTML = drawing(s, !panel.classList.contains('network-simple') && (el('network-overlay') as HTMLInputElement).checked, order); el('network-order').textContent = (el('network-uncertain') as HTMLInputElement).checked ? 'Sin orden completo' : order.join(' → ') || (revealedEmpty?'Ningún participante puede pasar':'Sin seleccionar'); for (const b of Array.from(el('network-picks').querySelectorAll<HTMLButtonElement>('button')))
+        { b.disabled = order.includes(b.dataset.netPick!) || (el('network-uncertain') as HTMLInputElement).checked; b.setAttribute('aria-pressed',String(order.includes(b.dataset.netPick!))); const v=s.vehicles.find(v=>v.id===b.dataset.netPick)!; b.textContent=`${KINDS[kind(v)]} ${v.id}${order.includes(v.id)?' · '+(order.indexOf(v.id)+1)+'º':''}`; } context(); }
     function render() {
         const match = networkClassics.findIndex(c => JSON.stringify(c.scenario) === JSON.stringify(s));
         select('network-preset').value = match < 0 ? '' : String(match);
@@ -39,9 +82,15 @@ export function startNetworkEditor() {
         el('network-sequence-config').hidden=round||corridor;
         const seqOptions:[string,string][]=[['static','Situación estática'],['ns','Dos fases: norte-sur primero'],['ew','Dos fases: este-oeste primero'],...s.vehicles.map(v=>['clear:'+v.id,`${v.id} ya está dentro del cruce`] as [string,string])];
         select('network-sequence-mode').innerHTML=options(seqOptions,s.sequence?.type==='clearing'?'clear:'+s.sequence.vehicle:s.sequence?.type==='signals'?(s.entries[0].light==='green'?'ns':'ew'):'static');
-        (el('network-sequence-seconds') as HTMLInputElement).value=String(s.sequence?.type==='signals'?s.sequence.seconds??20:20);
         el('network-context').hidden=!corridor&&!s.sequence;
-        el('network-context').textContent=corridor?corridorConditions[s.corridor!.condition]+'.':s.sequence?.type==='clearing'?`${s.sequence.vehicle} ya está atravesando legalmente el cruce; los demás esperan a que lo despeje.`:s.sequence?.type==='signals'?`Dos fases por ejes. ${s.sequence.seconds? s.sequence.seconds+' s nominales. ':''}Avance manual después de despejar el cruce y respetar el intervalo de seguridad.`:'';
+        el('network-context').textContent=corridor?corridorConditions[s.corridor!.condition]+'.':s.sequence?.type==='clearing'?`${s.sequence.vehicle} ya está atravesando legalmente el cruce; los demás esperan a que lo despeje.`:s.sequence?.type==='signals'?`Dos fases por ejes. Avance manual después de despejar el cruce y respetar el intervalo de seguridad.`:'';
+        el('network-arms-field').hidden=corridor;
+        el('network-lanes-field').hidden=corridor;
+        el('network-corridor-geometry').hidden=!corridor;
+        if(corridor){
+            const family=corridorFamilies.find(f=>f.conditions.some(([v])=>v===s.corridor!.condition))!;
+            el('network-corridor-geometry').innerHTML=`<label>Tipo de tramo<select id="corridor-family">${options(corridorFamilies.map(f=>[f.id,f.label]),family.id)}</select></label><label ${family.conditions.length===1?'hidden':''}>Situación<select id="corridor-condition">${options(family.conditions,s.corridor!.condition)}</select></label><label>Orientación<select id="corridor-orientation">${options(DIRNAME.map((name,i)=>[String(i),name]),String(s.corridor!.orientation))}</select></label>`;
+        }else el('network-corridor-geometry').innerHTML='';
         select('network-arms').disabled = corridor;
         select('network-arms').innerHTML = corridor ? options([['2','Dos trayectorias']], '2') : options(round ? [3, 4, 5, 6].map(n => [String(n), `${n} accesos`]) : [['4', 'Cuatro accesos'], ...DIRNAME.map((n, d): [
                 string,
@@ -58,7 +107,7 @@ export function startNetworkEditor() {
         el('network-regulation').hidden=round||corridor;
         el('network-regulation').innerHTML=round||corridor?'':`<label class="network-agent-label">Agente de circulación<select id="network-agent">${options([['none','Sin agente'],['ns','Permite norte-sur'],['ew','Permite este-oeste'],['all','Brazo levantado: todos detenidos']],s.agent??'none')}</select></label>`;
         el('network-road-state').hidden=round;
-        el('network-road-state').innerHTML=corridor?`<label>Situación del tramo<select id="corridor-condition">${options(Object.entries(corridorConditions),s.corridor!.condition)}</select></label><label>Orientación<select id="corridor-orientation">${options(DIRNAME.map((name,i)=>[String(i),name]),String(s.corridor!.orientation))}</select></label><p class="muted small">${esc(corridorConditions[s.corridor!.condition])}. Modelo local: un vehículo por trayectoria; no se calculan velocidades ni maniobras de marcha atrás.</p>`:round?'':`<div><strong>Salidas ocupadas (retención)</strong>${s.arms.map(d=>`<label class="checkrow"><input type="checkbox" data-net-jam="${d}" ${s.blockedExits?.includes(d)?'checked':''}>${DIRNAME[d]}</label>`).join('')}</div><div class="advanced-only"><strong>Accesos sin pavimentar</strong>${s.arms.map(d=>`<label class="checkrow"><input type="checkbox" data-net-surface="${d}" ${s.unpavedArms?.includes(d)?'checked':''}>${DIRNAME[d]}</label>`).join('')}</div>`;
+        el('network-road-state').innerHTML=corridor?'':round?'':`<div><strong>Salidas ocupadas (retención)</strong>${s.arms.map(d=>`<label class="checkrow"><input type="checkbox" data-net-jam="${d}" ${s.blockedExits?.includes(d)?'checked':''}>${DIRNAME[d]}</label>`).join('')}</div><div class="advanced-only"><strong>Accesos sin pavimentar</strong>${s.arms.map(d=>`<label class="checkrow"><input type="checkbox" data-net-surface="${d}" ${s.unpavedArms?.includes(d)?'checked':''}>${DIRNAME[d]}</label>`).join('')}</div>`;
         el('network-road-heading').hidden=false;
         el('network-road-heading').classList.toggle('advanced-only',round);
         el('network-controls-heading').hidden=corridor;
@@ -90,14 +139,15 @@ export function startNetworkEditor() {
         (el('network-add') as HTMLButtonElement).disabled = s.vehicles.length === 6 || [...movementsForKind(s,'car'),...movementsForKind(s,'ped')].every(m => occupied.has(m.fromLane));
         // These bounded sequence presets are solved as snapshots. Editing starts a fresh static case.
         reset();
+        el('network-edit-status').textContent='';
         redraw();
     }
     function update() { const valid = new Set(buildExercise(s).network.movements.map(m => m.id)); const before = s.vehicles.length; s.vehicles = s.vehicles.filter(v => valid.has(v.movementId)); render(); if (before !== s.vehicles.length)
-        el('network-feedback').textContent = 'Se han retirado los coches cuyo movimiento ya no está permitido.'; }
+        el('network-edit-status').textContent = 'Se han retirado los coches cuyo movimiento ya no está permitido.'; }
     function configure() { const layout = select('network-layout').value as Layout, a = select('network-arms').value; const arms = layout === 'round' ? Array.from({ length: Number(a) || 4 }, (_, i) => i) : [0, 1, 2, 3].filter(d => a !== 't' + d); s = createExercise(layout, arms, select('network-lanes').value === '2' ? 2 : 1); render(); }
     function openAdvanced() { showEditorView('advanced'); redraw(); }
     function openSimple() { showEditorView('network-simple'); redraw(); }
-    function suspend() { animation++; }
+    function suspend() { animation++; testing=false; }
     select('network-layout').onchange = () => { s = createExercise(select('network-layout').value as Layout); render(); };
     select('network-arms').onchange = configure;
     select('network-lanes').onchange = configure;
@@ -107,6 +157,7 @@ export function startNetworkEditor() {
     if(t.closest('#network-regulation, #network-controls, #network-vehicles, #network-arm-lanes, #network-geometry-extra, #network-road-state, #network-road-closures, #network-access-controls')) delete s.sequence;
     if(t.id==='network-skew'&&t instanceof HTMLInputElement){if(t.checked)s.skew=true;else delete s.skew;update();}
     else if(t.id==='network-extended-round'&&t instanceof HTMLInputElement){if(t.checked)s.extendedRound=true;else delete s.extendedRound;update();}
+    else if(t.id==='corridor-family') { const family=corridorFamilies.find(f=>f.id===t.value)!; s.corridor!.condition=family.conditions[0][0];update(); }
     else if(t.id==='corridor-condition') { s.corridor!.condition=t.value as CorridorCondition;update(); }
     else if(t.id==='corridor-orientation') { s.corridor!.orientation=Number(t.value);update(); }
     else if(t.id==='network-agent') { const a=t.value as Agent;if(a==='none')delete s.agent;else s.agent=a;update(); }
@@ -158,12 +209,20 @@ export function startNetworkEditor() {
         pick(d.netPick);
     } });
     function pick(id: string) {
-        if(order.includes(id)) return;
+        if(order.includes(id)||(el('network-uncertain') as HTMLInputElement).checked) return;
+        revealedEmpty=false;
         (el('network-next-phase') as HTMLButtonElement).disabled=true; lastValid=null;(el('network-replay') as HTMLButtonElement).disabled=true;
         el('network-feedback').textContent='';order.push(id);redraw();
     }
-    el('network-drawing').addEventListener('click',ev=>{const target=ev.target as Element;const car=target.closest('[data-network-car]');if(car)pick(car.getAttribute('data-network-car')!);});
-    el('network-drawing').addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!==' ')return;const car=(ev.target as Element).closest('[data-network-car]');if(car){ev.preventDefault();const id=car.getAttribute('data-network-car')!;pick(id);el('network-drawing').querySelector<SVGElement>(`[data-network-car="${id}"]`)?.focus();}});
+    function drawingSelection(target:Element){
+        const car=target.closest('[data-network-car]');
+        if(car){const id=car.getAttribute('data-network-car')!;if(testing)pick(id);else {selectedVehicle=id;switchSection('vehicles');}return true;}
+        const entry=target.closest('[data-network-entry],[data-network-signal]');
+        if(entry&&!testing){selectedEntry=Number(entry.getAttribute('data-network-entry')??entry.getAttribute('data-network-signal'));switchSection('signals');return true;}
+        return false;
+    }
+    el('network-drawing').addEventListener('click',ev=>{drawingSelection(ev.target as Element);});
+    el('network-drawing').addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!==' ')return;const target=ev.target as Element, id=target.closest('[data-network-car]')?.getAttribute('data-network-car');if(drawingSelection(target)){ev.preventDefault();if(id)el('network-drawing').querySelector<SVGElement>(`[data-network-car="${id}"]`)?.focus();}});
     async function replay() {
         if(!lastValid?.length)return;
         const sequence=[...lastValid];redraw();const token=animation;
@@ -178,29 +237,33 @@ export function startNetworkEditor() {
     }
     el('network-replay').onclick=()=>{void replay();};
     el('network-add').onclick = () => { const moves = buildExercise(s).network.movements, occupied = new Set(s.vehicles.map(v => moves.find(m => m.id === v.movementId)!.fromLane)), road = movementsForKind(s,'car').find(m => !occupied.has(m.fromLane)), m = road ?? movementsForKind(s,'ped').find(m=>!occupied.has(m.fromLane)), id = 'ABCDEF'.split('').find(id => !s.vehicles.some(v => v.id === id)); if (m && id) {
-        delete s.sequence; s.vehicles.push({ id, movementId: m.id, ...(road?{}:{kind:'ped' as const}) });
+        delete s.sequence; selectedVehicle=id; s.vehicles.push({ id, movementId: m.id, ...(road?{}:{kind:'ped' as const}) });
         render();
     } };
-    el('network-random').onclick = () => { s = s.layout==='corridor'&&(s.corridor!.condition.startsWith('rail')||s.corridor!.condition.startsWith('change'))?randomAdditionalCorridor():randomExercise(Math.random, s.layout); render(); };
-    el('network-random-regulated').onclick=()=>{s=randomRegulatedExercise();render();};
-    el('network-random-remaining').onclick=()=>{s=Math.random()<.5?randomAdditionalCorridor():randomExitExercise();render();};
-    el('network-random-users').onclick=()=>{s=randomUsersExercise();render();};
+    el('network-random').onclick = () => { testing=false;s = s.layout==='corridor'&&(s.corridor!.condition.startsWith('rail')||s.corridor!.condition.startsWith('change'))?randomAdditionalCorridor():randomExercise(Math.random, s.layout); render(); };
+    el('network-random-regulated').onclick=()=>{testing=false;s=randomRegulatedExercise();render();};
+    el('network-random-remaining').onclick=()=>{testing=false;s=Math.random()<.5?randomAdditionalCorridor():randomExitExercise();render();};
+    el('network-random-users').onclick=()=>{testing=false;s=randomUsersExercise();render();};
     el('network-reset').onclick = () => { reset(); redraw(); };
-    el('network-check').onclick = () => { const r = solveExercise(s), uncertain = (el('network-uncertain') as HTMLInputElement).checked; if (r.status === undefined) {
+    function checkAnswer(reveal=false) { const r = solveExercise(s); if (r.status === undefined) {
         el('network-feedback').textContent = r.error;
         return;
     } if (!s.vehicles.length) {
         el('network-feedback').textContent = 'Añade al menos un vehículo.';
         return;
-    } const good = r.status === 'solved' ? !uncertain && r.orders.some(o => o.join() === order.join()) : uncertain; (el('network-next-phase') as HTMLButtonElement).disabled=!(good&&nextNetworkPhase(s,order)); lastValid=good&&r.status==='solved'&&order.length&&s.corridor?.condition!=='unknown'?[...order]:null;(el('network-replay') as HTMLButtonElement).disabled=!lastValid; el('network-feedback').innerHTML = `<h4 class="${good ? 'good' : 'bad'}">${good ? 'Respuesta correcta' : 'Revisa tu respuesta'}</h4><p>${r.status === 'solved' ? `Orden válido de ejemplo: ${r.orders[0].join(' → ') || 'Ningún vehículo puede avanzar'}. (${r.orders.length} secuencias admitidas).` : r.status === 'cycle' ? 'Dependencia circular: no hay orden completo.' : 'El modelo no determina un orden completo para estos conflictos.'}</p>${r.edges.map(e => `<p>${esc(e.from)} antes de ${esc(e.to)}: ${esc(e.why)} (${esc(e.ref)})</p>`).join('')}${r.unknown.map(e => `<p>${esc(e.a)} / ${esc(e.b)}: ${esc(e.why)}</p>`).join('')}${r.blocked.map(e => `<p>${esc(e.id)}: ${esc(e.why)}</p>`).join('')}${r.stops.length ? `<p>STOP: ${r.stops.join(', ')} deben detenerse.</p>` : ''}${s.corridor?.condition==='unknown'?'<p>No se anima este encuentro: es necesario representar antes la marcha atrás de uno de los vehículos.</p>':''}`; };
+    } if(reveal){reset(); const uncertain=r.status!=='solved'; (el('network-uncertain') as HTMLInputElement).checked=uncertain; order=uncertain?[]:[...(r.orders[0]??[])]; revealedEmpty=!uncertain&&!order.length; redraw();}
+    const uncertain=(el('network-uncertain') as HTMLInputElement).checked; const good = r.status === 'solved' ? !uncertain && r.orders.some(o => o.join() === order.join()) : uncertain; (el('network-next-phase') as HTMLButtonElement).disabled=!(good&&nextNetworkPhase(s,order)); lastValid=good&&r.status==='solved'&&order.length&&s.corridor?.condition!=='unknown'?[...order]:null;(el('network-replay') as HTMLButtonElement).disabled=!lastValid; el('network-feedback').innerHTML = `<h4 class="${reveal ? '' : good ? 'good' : 'bad'}">${reveal ? 'Solución de la situación' : good ? 'Respuesta correcta' : 'Revisa tu respuesta'}</h4><p>${r.status === 'solved' ? `Orden válido de ejemplo: ${r.orders[0].join(' → ') || 'Ningún vehículo puede avanzar'}. (${r.orders.length} secuencias admitidas).` : r.status === 'cycle' ? 'Dependencia circular: no hay orden completo.' : 'El modelo no determina un orden completo para estos conflictos.'}</p>${r.edges.map(e => `<p>${esc(e.from)} antes de ${esc(e.to)}: ${esc(e.why)} (${esc(e.ref)})</p>`).join('')}${r.unknown.map(e => `<p>${esc(e.a)} / ${esc(e.b)}: ${esc(e.why)}</p>`).join('')}${r.blocked.map(e => `<p>${esc(e.id)}: ${esc(e.why)}</p>`).join('')}${r.stops.length ? `<p>STOP: ${r.stops.join(', ')} deben detenerse.</p>` : ''}${s.corridor?.condition==='unknown'?'<p>No se anima este encuentro: es necesario representar antes la marcha atrás de uno de los vehículos.</p>':''}`; };
+    el('network-check').onclick=()=>checkAnswer();
+    el('network-reveal').onclick=()=>checkAnswer(true);
+    (el('network-uncertain') as HTMLInputElement).onchange=()=>{const checked=(el('network-uncertain') as HTMLInputElement).checked; reset();(el('network-uncertain') as HTMLInputElement).checked=checked;redraw();};
     el('network-sequence-apply').onclick=()=>{
         const candidate=clone(s), value=select('network-sequence-mode').value;
         if(value==='static')delete candidate.sequence;
         else if(value==='ns'||value==='ew'){
-            candidate.sequence={type:'signals',seconds:Number((el('network-sequence-seconds') as HTMLInputElement).value)};
+            candidate.sequence={type:'signals',seconds:s.sequence?.type==='signals'?s.sequence.seconds??20:20};
             candidate.entries.forEach(e=>e.light=e.dir%2===(value==='ns'?0:1)?'green':'red');
         }else candidate.sequence={type:'clearing',vehicle:value.slice(6)};
-        const err=validateExercise(candidate);if(err){el('network-feedback').textContent=err+' Se conserva la configuración anterior.';return;}
+        const err=validateExercise(candidate);if(err){el('network-edit-status').textContent=err+' Se conserva la configuración anterior.';return;}
         s=candidate;render();
     };
     el('network-next-phase').onclick=()=>{const next=nextNetworkPhase(s,order);if(next){s=next;render();}};
@@ -208,7 +271,7 @@ export function startNetworkEditor() {
     function importNetwork(data: unknown) {
         const error = validateExercise(data);
         if (error) throw Error(error);
-        s = clone(data as NetworkExercise);
+        s = clone(data as NetworkExercise); testing=false;
         render();
         openAdvanced();
     }

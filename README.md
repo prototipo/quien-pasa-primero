@@ -1,10 +1,22 @@
-# ¿Quién pasa primero? — v0.7.11
+# ¿Quién pasa primero? — v0.7.12
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.7.11
+## Versión 0.7.12
+
+El editor normal muestra el dibujo y un único apartado contextual (Vía, Señales, Participantes o Entorno). Se puede seleccionar un carril de entrada, su señal o un participante directamente en el dibujo; se conservan los selectores y el acceso por teclado. «Probar situación» separa la resolución de la creación. Las operaciones de importación, exportación, aleatorización y compatibilidad están en el menú de acciones del escenario. Las opciones avanzadas siguen siendo del mismo borrador.
+
+En los tramos especiales, Vía muestra el tipo de tramo (estrechamiento, obras, incorporación, paso a nivel, cambio de carril o estrechamiento en pendiente), sus situaciones disponibles y la orientación. Se ocultan los accesos y el número de carriles, así como los apartados que no ofrecen controles para esa geometría. Las 16 condiciones existentes mantienen sus identificadores y formato JSON.
+
+Las señales de red se alinean con los ejes de entrada; cuando hay semáforo y señal se separan longitudinalmente. El editor normal ya no pide la duración nominal del verde: las fases avanzan manualmente y los segundos de los JSON anteriores se conservan por compatibilidad. La cuenta atrás orientativa de las plantillas antiguas no modifica las prioridades.
+
+«Mostrar respuesta» completa la selección con uno de los órdenes válidos, deja sin seleccionar los participantes detenidos y marca la falta de orden completo cuando corresponde. No suma aciertos ni intentos a las estadísticas; en Desafío permite continuar sin conceder un acierto. Se mantiene la explicación y la animación cuando el modelo la admite.
+
+No se han modificado los algoritmos de prioridad ni retirado el motor antiguo. Véase [verificación de v0.7.12](docs/verification-v0.7.12.md).
+
+## Versión 0.7.11 (histórico)
 
 El editor normal distingue geometría, señalización, participantes, estado de la vía y visualización. «Mostrar opciones avanzadas» amplía los controles sin crear otro borrador. En cruces multicarril, la vista sencilla muestra los valores comunes por acceso o «Distintos por carril»; seleccionar expresamente una señal o luz en esa vista la aplica a todos los carriles de entrada del acceso. Las opciones específicas por carril se conservan al ocultarlas y se resumen las opciones avanzadas activas. La geometría oblicua, los recorridos circulares multisector, las fases y la ocupación inicial, las superficies sin pavimentar, los cierres por carril y el grafo técnico están en la vista avanzada.
 
@@ -106,4 +118,4 @@ Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la ra
 - [Plan de desarrollo](docs/roadmap.md)
 - [Historial](CHANGELOG.md) y [documentación histórica de v0.4](docs/history-v0.4.md)
 - [Modelo de redes](docs/network-model.md)
-- [Resultados de verificación](docs/verification-v0.7.11.md)
+- [Resultados de verificación](docs/verification-v0.7.12.md)

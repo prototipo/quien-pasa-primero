@@ -29,3 +29,13 @@
 #network-editor:not(.network-simple) #network-advanced-summary{display:none}
 #network-advanced-summary{background:#eef1ed;border-radius:8px;padding:8px 10px}
 #network-road-closures{margin-top:10px}
+
+/* Contextual editor. Both views keep the same draft. */
+#network-editor [hidden],#editor-options [hidden]{display:none!important}
+.network-workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:12px}
+.network-board,.network-sidebar{min-width:0}.network-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:12px}.network-tabs button{font-size:13px;padding:8px 5px;background:#eef2ed;color:var(--ink)}.network-tabs button[aria-pressed=true]{background:var(--green);color:white}
+#network-editor [data-edit-panel] .approaches{display:block;margin:10px 0}#network-editor [data-edit-panel] .approach{margin:8px 0}#network-editor [data-edit-panel] h3{font-size:16px;margin:12px 0 6px}#network-editor [data-edit-panel] .editor-top{grid-template-columns:1fr}#network-editor [data-edit-panel] .network-settings{margin:8px 0}#network-editor [data-edit-panel] .approach label{margin:4px 0}#network-try,#network-back{width:100%;margin-top:14px}#network-answer{margin-top:12px}.network-entry-target{pointer-events:none}.editing-network .network-entry-target{pointer-events:stroke;cursor:pointer}.editing-network .network-entry-target:hover,.editing-network .network-entry-target:focus,.editing-network .network-entry-target.selected-entry{stroke:#c8ed76;stroke-opacity:.22;outline:none}.editing-network [data-network-signal]{cursor:pointer}.editing-network .selected-participant [data-network-body]{filter:drop-shadow(0 0 3px #c8ed76)}.editor-menu summary{cursor:pointer;font-size:14px;font-weight:650;color:var(--green)}.editor-menu .editor-actions{margin:8px 0}.editor-menu button,.editor-menu .file{font-size:13px;padding:7px 10px}.editor-switch #editor-mode-note{display:none}.editor-switch h2{margin-bottom:2px}#network-edit-status:empty{display:none}#network-edit-status{color:#a03928}.network-board .scene{position:relative}#network-drawing-hint{margin:6px 0}.network-sidebar select{max-width:100%}.network-sidebar label{min-width:0}
+@media(max-width:760px){.network-workspace{grid-template-columns:minmax(0,1fr)}.network-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.network-tabs button{font-size:12px}.network-sidebar{width:100%}}
+/* Special road types have no configurable access or lane count. */
+#network-editor #network-corridor-geometry{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:8px}
+.network-tabs:has([data-edit-section=signals][hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}

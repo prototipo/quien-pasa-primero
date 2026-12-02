@@ -10,7 +10,7 @@ export function showEditorView(view: View): void {
     el('network-editor').classList.toggle('network-simple',view === 'network-simple');
     (el('network-open') as HTMLInputElement).checked = advanced;
     (el('network-open') as HTMLInputElement).disabled = legacy;
-    el('editor-mode-description').textContent = legacy ? 'Editor de plantillas anteriores. Se conserva para importar y editar situaciones antiguas.' : advanced ? 'Configura cada acceso y carril, sus señales y los movimientos permitidos.' : 'Elige una geometría, añade participantes y configura sus señales. Puedes ampliar las opciones sin cambiar de situación.';
+    el('editor-mode-description').textContent = legacy ? 'Editor de plantillas anteriores. Se conserva para importar y editar situaciones antiguas.' : advanced ? 'Configura los detalles de la geometría, señalización, participantes, estado de la vía y visualización.' : 'Elige una geometría, añade participantes y configura sus señales. Puedes ampliar las opciones sin cambiar de situación.';
     el('editor-mode-note').hidden = !editing;
     el('editor-mode-note').textContent = legacy ? 'El borrador de compatibilidad es independiente. Puedes trasladarlo a la red si se conservan las decisiones.' : 'Las opciones avanzadas muestran controles adicionales del mismo escenario. No se crea otro borrador.';
     el('copy-basic').hidden = !legacy;

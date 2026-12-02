@@ -27,7 +27,7 @@ export function startNetworkEditor() {
         render();
     } };
     const reset = () => { (el('network-next-phase') as HTMLButtonElement).disabled=true; animation++; lastValid=null; (el('network-replay') as HTMLButtonElement).disabled=true; order = []; (el('network-uncertain') as HTMLInputElement).checked = false; el('network-feedback').textContent = ''; };
-    function redraw() { animation++; el('network-drawing').innerHTML = drawing(s, (el('network-overlay') as HTMLInputElement).checked, order); el('network-order').textContent = order.join(' → ') || 'Sin seleccionar'; for (const b of Array.from(el('network-picks').querySelectorAll<HTMLButtonElement>('button')))
+    function redraw() { animation++; el('network-drawing').innerHTML = drawing(s, !panel.classList.contains('network-simple') && (el('network-overlay') as HTMLInputElement).checked, order); el('network-order').textContent = order.join(' → ') || 'Sin seleccionar'; for (const b of Array.from(el('network-picks').querySelectorAll<HTMLButtonElement>('button')))
         b.disabled = order.includes(b.dataset.netPick!); }
     function render() {
         const match = networkClassics.findIndex(c => JSON.stringify(c.scenario) === JSON.stringify(s));
@@ -52,11 +52,36 @@ export function startNetworkEditor() {
         el('network-lane-label').textContent=round?'Carriles circulares':'Carriles por sentido (todos)';
         el('network-arm-lanes').hidden=round||corridor;
         el('network-arm-lanes').innerHTML=round||corridor?'':s.arms.map((d,i)=>`<label>${DIRNAME[d]}<select data-net-arm="${i}">${options([['1','Un carril'],['2','Dos carriles']],String(entryCount(s,d)))}</select></label>`).join('');
-        el('network-regulation').hidden=false;
-        el('network-regulation').innerHTML=corridor?`<label>Situación del tramo<select id="corridor-condition">${options(Object.entries(corridorConditions),s.corridor!.condition)}</select></label><label>Orientación<select id="corridor-orientation">${options(DIRNAME.map((name,i)=>[String(i),name]),String(s.corridor!.orientation))}</select></label><p class="muted small">${esc(corridorConditions[s.corridor!.condition])}. Modelo local: un vehículo por trayectoria; no se calculan velocidades ni maniobras de marcha atrás.</p>`:round?`<label class="checkrow"><input type="checkbox" id="network-extended-round" ${s.extendedRound?'checked':''}>Recorridos por varios sectores (carril exterior)</label>`:`<label class="checkrow"><input type="checkbox" id="network-skew" ${s.skew?'checked':''}>Cruce oblicuo</label><label>Agente de circulación<select id="network-agent">${options([['none','Sin agente'],['ns','Permite norte-sur'],['ew','Permite este-oeste'],['all','Brazo levantado: todos detenidos']],s.agent??'none')}</select></label><div><strong>Accesos sin pavimentar</strong>${s.arms.map(d=>`<label class="checkrow"><input type="checkbox" data-net-surface="${d}" ${s.unpavedArms?.includes(d)?'checked':''}>${DIRNAME[d]}</label>`).join('')}</div><div><strong>Salidas ocupadas (retención)</strong>${s.arms.map(d=>`<label class="checkrow"><input type="checkbox" data-net-jam="${d}" ${s.blockedExits?.includes(d)?'checked':''}>${DIRNAME[d]}</label>`).join('')}</div>`;
+        el('network-geometry-extra').hidden=corridor;
+        el('network-geometry-extra').innerHTML=corridor?'':round?`<label class="checkrow"><input type="checkbox" id="network-extended-round" ${s.extendedRound?'checked':''}>Recorridos por varios sectores (carril exterior)</label>`:`<label class="checkrow"><input type="checkbox" id="network-skew" ${s.skew?'checked':''}>Cruce oblicuo</label>`;
+        el('network-regulation-heading').hidden=round||corridor;
+        el('network-regulation').hidden=round||corridor;
+        el('network-regulation').innerHTML=round||corridor?'':`<label class="network-agent-label">Agente de circulación<select id="network-agent">${options([['none','Sin agente'],['ns','Permite norte-sur'],['ew','Permite este-oeste'],['all','Brazo levantado: todos detenidos']],s.agent??'none')}</select></label>`;
+        el('network-road-state').hidden=round;
+        el('network-road-state').innerHTML=corridor?`<label>Situación del tramo<select id="corridor-condition">${options(Object.entries(corridorConditions),s.corridor!.condition)}</select></label><label>Orientación<select id="corridor-orientation">${options(DIRNAME.map((name,i)=>[String(i),name]),String(s.corridor!.orientation))}</select></label><p class="muted small">${esc(corridorConditions[s.corridor!.condition])}. Modelo local: un vehículo por trayectoria; no se calculan velocidades ni maniobras de marcha atrás.</p>`:round?'':`<div><strong>Salidas ocupadas (retención)</strong>${s.arms.map(d=>`<label class="checkrow"><input type="checkbox" data-net-jam="${d}" ${s.blockedExits?.includes(d)?'checked':''}>${DIRNAME[d]}</label>`).join('')}</div><div class="advanced-only"><strong>Accesos sin pavimentar</strong>${s.arms.map(d=>`<label class="checkrow"><input type="checkbox" data-net-surface="${d}" ${s.unpavedArms?.includes(d)?'checked':''}>${DIRNAME[d]}</label>`).join('')}</div>`;
+        el('network-road-heading').hidden=false;
+        el('network-road-heading').classList.toggle('advanced-only',round);
         el('network-controls-heading').hidden=corridor;
         el('network-controls').hidden=corridor;
-        el('network-controls').innerHTML = s.entries.map((e, i) => `<div class="approach"><h4>${round ? `Acceso ${e.dir + 1}` : DIRNAME[e.dir] + ' · carril ' + (e.lane + 1)}</h4><label>Señal<select data-net-sign="${i}">${options(Object.entries(SIGNS).filter(([v]) => !round || v !== 'priority'), e.sign)}</select></label>${round ? '' : `<label>Semáforo<select data-net-light="${i}">${options(Object.entries(LIGHTS).filter(([v]) => ['none', 'off', 'red', 'green', 'amber','flash'].includes(v)||v==='redRight'&&e.turns.includes('right')), e.light)}</select></label><div class="network-turn-list">${possibleTurns(s.arms, entryCount(s,e.dir), e.dir, e.lane).map(t => `<label class="checkrow"><input type="checkbox" data-net-turn="${i}:${t}" ${e.turns.includes(t) ? 'checked' : ''}>${TURNS[t]}</label>`).join('')}</div>`}<label class="checkrow"><input type="checkbox" data-net-closed="${i}" ${e.temporaryClosed?'checked':''}>Carril cerrado por barrera de obras</label></div>`).join('');
+        const multi=!round&&!corridor&&s.arms.some(d=>entryCount(s,d)>1);
+        el('network-controls').classList.toggle('advanced-only',multi);
+        el('network-access-controls').hidden=!multi;
+        const lightsFor=(e:NetworkExercise['entries'][number])=>Object.entries(LIGHTS).filter(([v])=>['none','off','red','green','amber','flash'].includes(v)||v==='redRight'&&e.turns.includes('right'));
+        el('network-access-controls').innerHTML=multi?s.arms.map(d=>{
+            const entries=s.entries.filter(e=>e.dir===d), sign=entries.every(e=>e.sign===entries[0].sign)?entries[0].sign:'mixed', light=entries.every(e=>e.light===entries[0].light)?entries[0].light:'mixed';
+            const mixed=(v:string)=>v==='mixed'?'<option value="mixed" selected disabled>Distintos por carril</option>':'';
+            const commonLights=lightsFor(entries[0]).filter(([v])=>entries.every(e=>lightsFor(e).some(([x])=>x===v)));
+            return `<div class="approach"><h4>${DIRNAME[d]}</h4><label>Señal (todos los carriles)<select data-net-access-sign="${d}">${mixed(sign)}${options(Object.entries(SIGNS),sign)}</select></label><label>Semáforo (todos los carriles)<select data-net-access-light="${d}">${mixed(light)}${options(commonLights,light)}</select></label></div>`;
+        }).join(''):'';
+        el('network-controls').innerHTML = s.entries.map((e, i) => `<div class="approach"><h4>${round ? `Acceso ${e.dir + 1}` : DIRNAME[e.dir] + (multi?' · carril ' + (e.lane + 1):'')}</h4><label>Señal<select data-net-sign="${i}">${options(Object.entries(SIGNS).filter(([v]) => !round || v !== 'priority'), e.sign)}</select></label>${round ? '' : `<label>Semáforo<select data-net-light="${i}">${options(lightsFor(e), e.light)}</select></label><div class="network-turn-list advanced-only"><strong>Movimientos permitidos</strong>${possibleTurns(s.arms, entryCount(s,e.dir), e.dir, e.lane).map(t => `<label class="checkrow"><input type="checkbox" data-net-turn="${i}:${t}" ${e.turns.includes(t) ? 'checked' : ''}>${TURNS[t]}</label>`).join('')}</div>`}</div>`).join('');
+        el('network-road-closures').hidden=corridor;
+        el('network-road-closures').innerHTML=corridor?'':s.entries.map((e,i)=>`<div class="approach"><h4>${round?`Acceso ${e.dir+1}`:DIRNAME[e.dir]+(multi?' · carril '+(e.lane+1):'')}</h4><label class="checkrow"><input type="checkbox" data-net-closed="${i}" ${e.temporaryClosed?'checked':''}>Carril cerrado por barrera de obras</label></div>`).join('');
+        const active:string[]=[];
+        if(s.skew)active.push('cruce oblicuo');if(s.extendedRound)active.push('recorridos por varios sectores');if(s.sequence)active.push('fases u ocupación inicial');if(s.unpavedArms?.length)active.push('accesos sin pavimentar');if(s.entries.some(e=>e.temporaryClosed))active.push('cierres de carril');
+        if(multi)active.push('configuración por carril');
+        if(!round&&!corridor&&s.entries.some(e=>e.turns.length!==possibleTurns(s.arms,entryCount(s,e.dir),e.dir,e.lane).length))active.push('movimientos restringidos');
+        el('network-advanced-summary').hidden=!active.length;
+        el('network-advanced-summary').textContent=active.length?'Opciones avanzadas activas: '+active.join(', ')+'. Se conservan al ocultar los controles.':'';
         const moves = buildExercise(s).network.movements;
         const occupied = new Set(s.vehicles.map(v => moves.find(m => m.id === v.movementId)!.fromLane));
         const freeFor = (v: NetworkExercise['vehicles'][number], k: Kind) => movementsForKind(s,k).filter(m => !occupied.has(m.fromLane) || m.fromLane === moves.find(x=>x.id===v.movementId)!.fromLane);
@@ -79,7 +104,7 @@ export function startNetworkEditor() {
     (el('network-overlay') as HTMLInputElement).onchange = redraw;
     panel.addEventListener('change', ev => { const t = ev.target; if (!(t instanceof HTMLInputElement || t instanceof HTMLSelectElement))
         return; const d = t.dataset;
-    if(t.closest('#network-regulation, #network-controls, #network-vehicles, #network-arm-lanes')) delete s.sequence;
+    if(t.closest('#network-regulation, #network-controls, #network-vehicles, #network-arm-lanes, #network-geometry-extra, #network-road-state, #network-road-closures, #network-access-controls')) delete s.sequence;
     if(t.id==='network-skew'&&t instanceof HTMLInputElement){if(t.checked)s.skew=true;else delete s.skew;update();}
     else if(t.id==='network-extended-round'&&t instanceof HTMLInputElement){if(t.checked)s.extendedRound=true;else delete s.extendedRound;update();}
     else if(t.id==='corridor-condition') { s.corridor!.condition=t.value as CorridorCondition;update(); }
@@ -91,6 +116,10 @@ export function startNetworkEditor() {
     else if (d.netArm !== undefined) {
         const counts=s.arms.map(dir=>entryCount(s,dir));counts[+d.netArm]=t.value==='2'?2:1;
         s=createExercise('cross',s.arms,Math.max(...counts) as 1|2,counts);render();
+    } else if(d.netAccessSign!==undefined) {
+        if(t.value!=='mixed') { for(const e of s.entries.filter(e=>e.dir===+d.netAccessSign!)) e.sign=t.value as Sign; update(); }
+    } else if(d.netAccessLight!==undefined) {
+        if(t.value!=='mixed') { for(const e of s.entries.filter(e=>e.dir===+d.netAccessLight!)) e.light=t.value as Light; update(); }
     } else if (d.netSign !== undefined) {
         s.entries[+d.netSign].sign = t.value as Sign;
         update();

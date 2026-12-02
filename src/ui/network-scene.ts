@@ -60,7 +60,7 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
             out+='<path d="M-91 -235H55V235H-46V100L-91 0Z" fill="#485459"/><path d="M55 -235V235 M-46 100V235 M-91 -235V0L-46 100" fill="none" stroke="#e7e8d9" stroke-width="2"/><path d="M0 -235V235 M-46 -235V100" stroke="#e7e8d9" stroke-dasharray="11 8" fill="none"/>';
         } else {
             out+='<path d="M-47 -235H47V-115L18 -70V70L47 115V235H-47V115L-18 70V-70L-47 -115Z" fill="#485459" stroke="#e7e8d9" stroke-width="2"/><path d="M0 -235V-115 M0 115V235" stroke="#e7e8d9" stroke-dasharray="10 7"/>';
-            if(condition.startsWith('work'))for(const y of [-73,73])out+=`<g transform="translate(32 ${y})"><rect x="-9" y="-6" width="18" height="12" fill="white" stroke="#533"/><path d="M-8 5L0 -5 M1 5L9 -5" stroke="#d34d37" stroke-width="5"/></g>`;
+            if(condition.startsWith('work'))for(const y of [-73,73])out+=`<g transform="translate(32 ${y})"><rect x="-9" y="-6" width="18" height="12" fill="white"/><defs><clipPath id="work-clip-${y}"><rect x="-9" y="-6" width="18" height="12"/></clipPath></defs><path class="barrier-stripes" clip-path="url(#work-clip-${y})" d="M-8 5L0 -5 M1 5L9 -5" stroke="#d34d37" stroke-width="5"/><rect x="-9" y="-6" width="18" height="12" fill="none" stroke="#533"/></g>`;
         }
         out+='</g>';
         const label=condition.startsWith('rail')?'PASO A NIVEL':condition.startsWith('change')?'CAMBIO DE CARRIL':condition==='merge'?'INCORPORACIÓN':condition.startsWith('work')?'OBRAS':condition.startsWith('slope')?'PENDIENTE 8 %':'ESTRECHAMIENTO';
@@ -112,7 +112,7 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
             const entry=s.entries.find(e=>l.id===`in-${e.dir}-${e.lane}`);
             if(entry?.temporaryClosed) {
                 const angle=Math.atan2(dy,dx)*180/Math.PI-90;
-                out+=`<g class="network-closure" transform="translate(${end[0]} ${end[1]}) rotate(${angle})"><rect x="-13" y="-5" width="26" height="10" rx="1" fill="white" stroke="#4a3030"/><path d="M-12 4L-5 -4 M-3 4L4 -4 M6 4L13 -4" stroke="#c33b32" stroke-width="5"/></g>`;
+                out+=`<g class="network-closure" transform="translate(${end[0]} ${end[1]}) rotate(${angle})"><rect x="-13" y="-5" width="26" height="10" fill="white"/><defs><clipPath id="closure-clip-${entry.dir}-${entry.lane}"><rect x="-13" y="-5" width="26" height="10"/></clipPath></defs><path class="barrier-stripes" clip-path="url(#closure-clip-${entry.dir}-${entry.lane})" d="M-12 4L-5 -4 M-3 4L4 -4 M6 4L13 -4" stroke="#c33b32" stroke-width="5"/><rect x="-13" y="-5" width="26" height="10" fill="none" stroke="#4a3030"/></g>`;
             }
             out += signal(end[0] - dx / norm * 9 - dy / norm * 13, end[1] - dy / norm * 9 + dx / norm * 13, l.control.sign, l.control.light);
         }

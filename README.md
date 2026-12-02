@@ -1,10 +1,18 @@
-# ¿Quién pasa primero? — v0.7.10
+# ¿Quién pasa primero? — v0.7.11
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.7.10
+## Versión 0.7.11
+
+El editor normal distingue geometría, señalización, participantes, estado de la vía y visualización. «Mostrar opciones avanzadas» amplía los controles sin crear otro borrador. En cruces multicarril, la vista sencilla muestra los valores comunes por acceso o «Distintos por carril»; seleccionar expresamente una señal o luz en esa vista la aplica a todos los carriles de entrada del acceso. Las opciones específicas por carril se conservan al ocultarlas y se resumen las opciones avanzadas activas. La geometría oblicua, los recorridos circulares multisector, las fases y la ocupación inicial, las superficies sin pavimentar, los cierres por carril y el grafo técnico están en la vista avanzada.
+
+Casillas de tamaño fijo y selectores sin estiramiento vertical; franjas diagonales de barreras de obras recortadas mediante clipPath SVG, tanto en tramos como en cierres de carril. Se mantienen los logotipos y las glorietas de v0.7.10. No hay cambios en las reglas de prioridad.
+
+Se mantiene el motor anterior: el generador histórico, las transiciones, el dibujo y editor de compatibilidad y las comparaciones de conversión siguen dependiendo de él. Retirarlo de producción requiere migrar esas dependencias y verificar el comportamiento de los modos de juego. Véase [auditoría de retirada](docs/legacy-retirement.md) y [verificación de v0.7.11](docs/verification-v0.7.11.md).
+
+## Versión 0.7.10 (histórico)
 
 Identidad visual: logotipo SVG con fondo verde lima, flecha y tres marcas por brazo horizontal; favicon independiente de colores invertidos, sin marcas laterales. El icono de instalación mantiene el logotipo principal. La edición autónoma incluye el favicon y la web lo precarga mediante el service worker.
 
@@ -98,4 +106,4 @@ Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la ra
 - [Plan de desarrollo](docs/roadmap.md)
 - [Historial](CHANGELOG.md) y [documentación histórica de v0.4](docs/history-v0.4.md)
 - [Modelo de redes](docs/network-model.md)
-- [Resultados de verificación](docs/verification-v0.7.10.md)
+- [Resultados de verificación](docs/verification-v0.7.11.md)

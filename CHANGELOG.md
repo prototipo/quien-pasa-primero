@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.7.11
+
+- Editor organizado por elementos; opciones avanzadas transversales. Señales por acceso con valores mixtos explícitos y edición individual por carril en la vista avanzada. Resumen de opciones ocultas activas.
+- Casillas y selectores de tamaño normal; recorte SVG de las franjas de las barreras de obras. Prueba específica de interfaz y de conservación del JSON en ambas vistas.
+- Se mantiene la compatibilidad con el motor y las plantillas anteriores; auditoría de las dependencias necesarias para su retirada. Sin cambios en las reglas.
+
 ## 0.7.10
 
 - Logotipo SVG de cruce y favicon independiente con colores invertidos; icono instalable, versión autónoma y precaché actualizados.

@@ -15,3 +15,17 @@
 
 /* The same draft is rendered in both modes; only technical controls are hidden. */
 #network-editor.network-simple #network-arm-lanes,#network-editor.network-simple .network-turn-list,#network-editor.network-simple label:has(#network-overlay),#network-editor.network-simple #network-sequence-config{display:none!important}
+
+/* Keep form controls at their natural size, even alongside taller groups. */
+#network-editor .network-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));align-items:start;gap:12px;margin:10px 0 16px}
+#network-editor .editor-top{align-items:flex-start}
+#network-editor label:not(.file){align-content:start;min-width:0}
+#network-editor label.checkrow{display:flex;align-items:center;gap:7px;justify-content:flex-start;align-self:start;min-height:24px}
+#network-editor input[type=checkbox]{width:16px;height:16px;flex:0 0 16px;margin:0;accent-color:var(--green)}
+#network-editor .network-agent-label{max-width:330px}
+#network-editor select{height:auto;min-height:36px;align-self:start}
+#network-editor .network-settings strong,#network-editor .network-turn-list strong{font-size:12px;display:block;margin-bottom:4px}
+#network-editor.network-simple .advanced-only,#network-editor:not(.network-simple) .basic-only{display:none!important}
+#network-editor:not(.network-simple) #network-advanced-summary{display:none}
+#network-advanced-summary{background:#eef1ed;border-radius:8px;padding:8px 10px}
+#network-road-closures{margin-top:10px}

@@ -39,3 +39,7 @@ Consultado el [texto consolidado del RGC](https://www.boe.es/buscar/act.php?id=B
 - Art. 63: tramo estrecho con pendiente del 8 %; se presupone que el ascendente no dispone de un apartadero al que pueda llegar antes.
 
 Fuente: [Reglamento General de Circulación, BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514), consultado el 2 de diciembre de 2026.
+
+## Pasos a nivel y señalización restante (v0.7.8)
+
+Consultado el [RGC consolidado](https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514) el 2 de diciembre de 2026: art. 95.1–3 (prudencia, detención con barrera cerrada o móvil y salida libre); art. 74.2 (respeto a la prioridad en el carril de destino); art. 59.1 (no entrar si se puede obstruir el tráfico transversal); anexo I, 4.2.g (flecha verde complementaria, cautela y cesión al tráfico del carril de incorporación), junto con art. 133. Los supuestos se limitan a los datos que la aplicación representa. Los conflictos fuera de la incorporación al mismo carril se mantienen sin resolver. No se ha realizado validación profesional.

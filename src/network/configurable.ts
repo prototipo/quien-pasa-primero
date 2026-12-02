@@ -36,6 +36,8 @@ export interface NetworkExercise {
     agent?: Agent;
     /** Surface of the road, not of individual lanes. */
     unpavedArms?: number[];
+    /** Exits occupied so entering would obstruct transverse traffic. */
+    blockedExits?: number[];
     entries: Entry[];
     vehicles: Vehicle[];
 }
@@ -76,12 +78,14 @@ export function validateExercise(x: unknown): string | null {
         return 'Orden de agente no admitida en esta geometría.';
     if (s.unpavedArms !== undefined && (s.layout !== 'cross' || !Array.isArray(s.unpavedArms) || new Set(s.unpavedArms).size !== s.unpavedArms.length || s.unpavedArms.some(d=>!s.arms.includes(d))))
         return 'Superficie de los accesos no válida.';
+    if(s.blockedExits!==undefined && (s.layout!=='cross' || !Array.isArray(s.blockedExits) || new Set(s.blockedExits).size!==s.blockedExits.length || s.blockedExits.some(d=>!s.arms.includes(d)))) return 'Salidas bloqueadas no válidas.';
     const keys = new Set<string>();
     for (const e of s.entries) {
-        if (!obj(e) || !s.arms.includes(e.dir) || !Number.isInteger(e.lane) || e.lane < 0 || e.lane >= entryCount(s, e.dir) || !Array.isArray(e.turns) || !['none', 'stop', 'yield', 'priority'].includes(e.sign) || !['none', 'red', 'green', 'amber', 'off', 'flash'].includes(e.light) || (e.temporaryClosed !== undefined && typeof e.temporaryClosed !== 'boolean'))
+        if (!obj(e) || !s.arms.includes(e.dir) || !Number.isInteger(e.lane) || e.lane < 0 || e.lane >= entryCount(s, e.dir) || !Array.isArray(e.turns) || !['none', 'stop', 'yield', 'priority'].includes(e.sign) || !['none', 'red', 'green', 'amber', 'off', 'flash', 'redRight'].includes(e.light) || (e.temporaryClosed !== undefined && typeof e.temporaryClosed !== 'boolean'))
             return 'Control de carril no admitido.';
         if (s.layout === 'round' && (!['none', 'yield', 'stop'].includes(e.sign) || e.light !== 'none'))
             return 'En esta glorieta no se admiten semáforos ni señales de vía preferente en la entrada.';
+        if(e.light==='redRight' && !e.turns.includes('right'))return 'La flecha complementaria necesita un giro derecho permitido.';
         const allowed = s.layout === 'round' ? ['right'] : possibleTurns(s.arms, entryCount(s, e.dir), e.dir, e.lane);
         if (!e.turns.length || new Set(e.turns).size !== e.turns.length || e.turns.some(t => !allowed.includes(t)) || s.layout === 'round' && e.turns.length !== 1)
             return 'Movimiento no admitido en este carril.';
@@ -210,24 +214,27 @@ export function solveExercise(s: NetworkExercise): Result {
         return {error:'Los pasos transversales con semáforos requieren una fase propia que aún no se representa.'};
     if (s.vehicles.some(v=>kind(v)==='pedTurn' && !s.vehicles.some(w=>!crossing(w) && moves.get(w.movementId)!.turn!=='straight' && moves.get(w.movementId)!.toLane.split('-')[1]===v.movementId.split('-')[1])))
         return {error:'El peatón sin paso señalizado necesita un vehículo que gire hacia la vía que está cruzando.'};
+    if(s.entries.some(e=>e.light==='redRight') && s.vehicles.some(v=>!['car','truck','moto','ambulance'].includes(kind(v))))return {error:'Flecha complementaria con usuarios especiales: combinación aún no evaluable.'};
     const r: Resolution = { status: 'solved', allowed: [], blocked: [], edges: [], unknown: [], stops: [], orders: [] };
     const control = (m: Movement) => lanes.get(m.fromLane)!.control;
     for (const v of s.vehicles) {
         const c = control(moves.get(v.movementId)!);
         const m = moves.get(v.movementId)!;
         const entry = s.entries.find(e=>laneId(e.dir,e.lane)===m.fromLane);
-        if (entry?.temporaryClosed)
+        if (!crossing(v) && s.blockedExits?.includes(Number(m.toLane.split('-')[1])))
+            r.blocked.push({id:v.id,why:'Salida ocupada: no entrar si se puede obstruir la circulación transversal (art. 59.1).'});
+        else if (entry?.temporaryClosed)
             r.blocked.push({id:v.id,why:'Carril cerrado físicamente por balizamiento de obras; no se puede atravesar la barrera (arts. 60.2 y 133).'});
         else if (officer) {
             if (s.agent === 'all' || Number(m.fromLane.split('-')[1]) % 2 !== (s.agent === 'ns' ? 0 : 1))
                 r.blocked.push({id:v.id,why:'El agente ordena detenerse, también a los vehículos prioritarios (arts. 68.1 y 133).'});
             else r.allowed.push(v.id);
         }
-        else if (c.light === 'red' || c.light === 'amber')
-            r.blocked.push({ id: v.id, why: c.light === 'red' ? 'Semáforo rojo (art. 56.3).' : 'Amarillo fijo: se presupone que puede detenerse sin peligro.' });
+        else if (c.light === 'red' || c.light === 'amber' || c.light==='redRight' && m.turn!=='right')
+            r.blocked.push({ id: v.id, why: c.light === 'red' || c.light==='redRight' ? 'Semáforo rojo (art. 56.3).' : 'Amarillo fijo: se presupone que puede detenerse sin peligro.' });
         else {
             r.allowed.push(v.id);
-            if (c.sign === 'stop' && c.light !== 'green')
+            if (c.sign === 'stop' && c.light !== 'green' && c.light!=='redRight')
                 r.stops.push(v.id);
         }
     }
@@ -254,6 +261,15 @@ export function solveExercise(s: NetworkExercise): Result {
                     const [x,y]=ma.turn==='left'?[b,a]:[a,b];
                     r.edges.push({from:x.id,to:y.id,why:'El agente permite ambos sentidos; el giro a la izquierda debe respetar al sentido contrario.',ref:'Arts. 74.1 y 133'});
                 } else r.unknown.push({a:a.id,b:b.id,why:'El agente permite ambos movimientos, pero faltan indicaciones para resolver este conflicto.'});
+                continue;
+            }
+            const arrowA=control(ma).light==='redRight',arrowB=control(mb).light==='redRight';
+            if(arrowA||arrowB){
+                const other=arrowA?mb:ma;
+                if(arrowA!==arrowB && control(other).light==='green' && ma.toLane===mb.toLane){
+                    const [x,y]=arrowA?[b,a]:[a,b];
+                    r.edges.push({from:x.id,to:y.id,why:'El giro con flecha verde complementaria debe ceder a los vehículos autorizados que circulan por el carril al que se incorpora.',ref:'Anexo I, 4.2.g'});
+                }else r.unknown.push({a:a.id,b:b.id,why:'Flechas complementarias con fase conflictiva o incompleta: no se atribuye prioridad.'});
                 continue;
             }
             const userEdge=userPriority(a,b,ma,mb,control(ma),control(mb),s.layout);
@@ -363,6 +379,20 @@ export function randomRegulatedExercise(rng:()=>number=Math.random):NetworkExerc
         case 1: for(const e of s.entries)if(rng()<.35)e.temporaryClosed=true;break;
         case 2: for(const e of s.entries){e.sign='none';e.light='none';}s.unpavedArms=s.arms.filter(()=>rng()<.5);break;
         case 3: for(const e of s.entries)if(rng()<.5)e.light='flash';break;
+    }
+    return s;
+}
+
+/** Opt-in reproducible generator for the new crossing features; previous streams stay fixed. */
+export function randomExitExercise(rng:()=>number=Math.random):NetworkExercise {
+    const s=randomExercise(rng,'cross');
+    if(rng()<.5){
+        s.blockedExits=s.arms.filter(()=>rng()<.5);
+        if(!s.blockedExits.length)s.blockedExits=[s.arms[Math.floor(rng()*s.arms.length)]];
+    }else{
+        const candidates=s.entries.filter(e=>e.turns.includes('right'));
+        if(candidates.length)candidates[Math.floor(rng()*candidates.length)].light='redRight';
+        else s.blockedExits=[s.arms[Math.floor(rng()*s.arms.length)]];
     }
     return s;
 }

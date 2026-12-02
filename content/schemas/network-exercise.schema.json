@@ -78,7 +78,8 @@
               "green",
               "red",
               "amber",
-              "flash"
+              "flash",
+              "redRight"
             ]
           },
           "turns": {
@@ -188,7 +189,14 @@
             "work1",
             "workStop",
             "slope0",
-            "slope1"
+            "slope1",
+            "railOpen",
+            "railClosed",
+            "railMoving",
+            "railJam0",
+            "railJam1",
+            "changeLeft",
+            "changeRight"
           ]
         },
         "orientation": {
@@ -196,6 +204,16 @@
           "minimum": 0,
           "maximum": 3
         }
+      }
+    },
+    "blockedExits": {
+      "type": "array",
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3
       }
     }
   },
@@ -248,6 +266,11 @@
             {
               "required": [
                 "unpavedArms"
+              ]
+            },
+            {
+              "required": [
+                "blockedExits"
               ]
             }
           ]
@@ -331,6 +354,11 @@
             {
               "required": [
                 "lanesByArm"
+              ]
+            },
+            {
+              "required": [
+                "blockedExits"
               ]
             }
           ]

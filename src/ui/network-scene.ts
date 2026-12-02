@@ -8,8 +8,8 @@ const colors = ['#246bd7', '#dc524b', '#e6a51a', '#8957c6', '#087f79', '#b45586'
 const line = (pts: Point[]) => pts.map(p => p.map(x => x.toFixed(2)).join(',')).join(' ');
 function signal(x: number, y: number, sign: Sign, light: Light) {
     const signBody = sign === 'stop' ? '<path d="M-7 -12 H7 L12 -7 V7 L7 12 H-7 L-12 7 V-7Z" fill="#b82c32" stroke="white"/><text y="3" font-size="6" text-anchor="middle" fill="white" font-weight="bold">STOP</text>' : sign === 'yield' ? '<path d="M-12 -9 H12 L0 11Z" fill="white" stroke="#c12d32" stroke-width="3"/>' : sign === 'priority' ? '<path d="M0 -12 L12 0 L0 12 L-12 0Z" fill="#efc42c" stroke="white" stroke-width="2"/>' : '';
-    const lights = light === 'none' ? '' : `<g transform="translate(${sign === 'none' ? 0 : 17} 0)"><rect x="-6" y="-14" width="12" height="28" rx="3" fill="#24343a" stroke="white"/>${['red', 'amber', 'green'].map((l, i) => `<circle cy="${(i - 1) * 8}" r="3.5" fill="${(light === l || light === 'flash' && l === 'amber') ? ['#ff4949', '#ffd458', '#5ae475'][i] : '#68746d'}"/>`).join('')}</g>`;
-    return `<g transform="translate(${x} ${y})">${signBody}${lights}${light==='flash'?'<text y="23" font-size="8" fill="white" text-anchor="middle" stroke="#485459" paint-order="stroke">INT.</text>':''}</g>`;
+    const lights = light === 'none' ? '' : `<g transform="translate(${sign === 'none' ? 0 : 17} 0)"><rect x="-6" y="-14" width="12" height="28" rx="3" fill="#24343a" stroke="white"/>${['red', 'amber', 'green'].map((l, i) => `<circle cy="${(i - 1) * 8}" r="3.5" fill="${(light === l || light==='redRight'&&l==='red' || light === 'flash' && l === 'amber') ? ['#ff4949', '#ffd458', '#5ae475'][i] : '#68746d'}"/>`).join('')}</g>`;
+    return `<g transform="translate(${x} ${y})">${signBody}${lights}${light==='redRight'?`<g transform="translate(${sign==='none'?13:30} 10)"><circle r="7" fill="#24343a" stroke="white"/><path d="M-4 0H4M0 -3L4 0L0 3" fill="none" stroke="#5ae475" stroke-width="2"/></g>`:''}${light==='flash'?'<text y="23" font-size="8" fill="white" text-anchor="middle" stroke="#485459" paint-order="stroke">INT.</text>':''}</g>`;
 }
 /** The drawn starting pose and animation share exactly the same polyline. */
 export function vehiclePath(l: RoadLane, m: Movement, exit?: RoadLane): Point[] {
@@ -46,16 +46,24 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
     if (s.layout === 'corridor') {
         const {condition,orientation}=s.corridor!;
         out+=`<g transform="rotate(${90*orientation})" class="corridor-road">`;
-        if(condition==='merge') {
+        if(condition.startsWith('rail')) {
+            out+='<rect x="-47" y="-235" width="94" height="470" fill="#485459"/><path d="M0 -235V-65 M0 65V235" stroke="#e7e8d9" stroke-dasharray="10 7"/><rect x="-255" y="-30" width="510" height="60" fill="#857d70"/>';
+            for(let x=-250;x<255;x+=15)out+=`<path d="M${x} -25V25" stroke="#504b43" stroke-width="5"/>`;
+            out+='<path d="M-255 -17H255 M-255 17H255" stroke="#d5d9db" stroke-width="4"/><path d="M-45 -65H-1 M1 65H45" stroke="white" stroke-width="3"/>';
+            for(const z of [-1,1]){const angle=condition==='railClosed'?0:condition==='railMoving'?35:75;out+=`<g class="rail-barrier" transform="translate(${z*48} ${z*55}) rotate(${z===1?180:0})"><circle r="5" fill="#42464a"/><g transform="rotate(${-angle})"><path d="M0 0H46" stroke="white" stroke-width="7"/><path d="M5 0H42" stroke="#d44438" stroke-width="7" stroke-dasharray="7 6"/></g></g>`;}
+            if(condition.startsWith('railJam')){const z=condition==='railJam0'?1:-1;out+=`<rect class="network-jam" x="${z===1?-43:1}" y="${z===1?67:-160}" width="42" height="93" fill="#b45b49" opacity=".8" stroke="white" stroke-dasharray="5 3"/>`;}
+        } else if(condition.startsWith('change')) {
+            out+='<rect x="-47" y="-235" width="94" height="470" fill="#485459" stroke="#e7e8d9" stroke-width="2"/><path d="M0 -235V235" stroke="#e7e8d9" stroke-dasharray="10 7"/>';
+        } else if(condition==='merge') {
             out+='<path d="M-91 -235H55V235H-46V100L-91 0Z" fill="#485459"/><path d="M55 -235V235 M-46 100V235 M-91 -235V0L-46 100" fill="none" stroke="#e7e8d9" stroke-width="2"/><path d="M0 -235V235 M-46 -235V100" stroke="#e7e8d9" stroke-dasharray="11 8" fill="none"/>';
         } else {
             out+='<path d="M-47 -235H47V-115L18 -70V70L47 115V235H-47V115L-18 70V-70L-47 -115Z" fill="#485459" stroke="#e7e8d9" stroke-width="2"/><path d="M0 -235V-115 M0 115V235" stroke="#e7e8d9" stroke-dasharray="10 7"/>';
             if(condition.startsWith('work'))for(const y of [-73,73])out+=`<g transform="translate(32 ${y})"><rect x="-9" y="-6" width="18" height="12" fill="white" stroke="#533"/><path d="M-8 5L0 -5 M1 5L9 -5" stroke="#d34d37" stroke-width="5"/></g>`;
         }
         out+='</g>';
-        const label=condition==='merge'?'INCORPORACIÓN':condition.startsWith('work')?'OBRAS':condition.startsWith('slope')?'PENDIENTE 8 %':'ESTRECHAMIENTO';
+        const label=condition.startsWith('rail')?'PASO A NIVEL':condition.startsWith('change')?'CAMBIO DE CARRIL':condition==='merge'?'INCORPORACIÓN':condition.startsWith('work')?'OBRAS':condition.startsWith('slope')?'PENDIENTE 8 %':'ESTRECHAMIENTO';
         out+=`<text x="-240" y="-215" font-size="11" fill="#243b35" font-weight="bold">${label}</text>`;
-        for(const m of network.movements){const l=lanes.get(m.fromLane)!,role=Number(m.id.at(-1)),label=condition==='merge'?(role===0?'Aceleración':'Vía principal'):`Sentido ${role+1}`;const p=l.points[0],a=orientation*Math.PI/2,offset=condition==='merge'?(role===0?-37:37):(role===0?-60:60);const x=p[0]+offset*Math.cos(a),y=p[1]+offset*Math.sin(a);out+=`<text x="${x}" y="${y-8}" text-anchor="middle" font-size="10" fill="white" stroke="#485459" stroke-width="3" paint-order="stroke">${label}</text>`;}
+        for(const m of network.movements){const l=lanes.get(m.fromLane)!,role=Number(m.id.at(-1)),label=condition.startsWith('change')?(role===0?'Cambia de carril':'Carril de destino'):condition==='merge'?(role===0?'Aceleración':'Vía principal'):`Sentido ${role+1}`;const p=l.points[0],a=orientation*Math.PI/2,offset=condition.startsWith('change')?(p[0] * Math.cos(a)+p[1]*Math.sin(a)<0?-65:65):condition==='merge'?(role===0?-37:37):(role===0?-60:60);const x=p[0]+offset*Math.cos(a),y=p[1]+offset*Math.sin(a);out+=`<text x="${x}" y="${y-8}" text-anchor="middle" font-size="10" fill="white" stroke="#485459" stroke-width="3" paint-order="stroke">${label}</text>`;}
     } else if (s.layout === 'cross') {
         const w = crossWidth(s.laneCount);
         out += `<rect x="${-w}" y="${-w}" width="${2 * w}" height="${2 * w}" fill="#485459"/>`;
@@ -63,6 +71,7 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
             const aw = crossWidth(entryCount(s,d));
             out += `<g transform="rotate(${90 * d})"><rect x="${-aw}" y="-235" width="${2 * aw}" height="${235 - w + 1}" fill="${s.unpavedArms?.includes(d)?'#947955':'#485459'}"/><path d="M0 -235V${-w} M${-aw} -235V${-w} M${aw} -235V${-w}" stroke="#e7e8d9" stroke-width="1.5" fill="none"/>${entryCount(s,d) === 2 ? `<path d="M-33 -235V${-w} M33 -235V${-w}" stroke="#e7e8d9" stroke-dasharray="9 7" fill="none"/>` : ''}</g>`;
         }
+        for(const d of s.blockedExits??[]){const aw=crossWidth(entryCount(s,d));out+=`<g class="network-jam" transform="rotate(${90*d})"><rect x="3" y="${-w-85}" width="${aw-6}" height="75" fill="#b45b49" opacity=".8" stroke="white" stroke-dasharray="5 3"/><text x="${aw/2}" y="${-w-45}" fill="white" font-size="9" text-anchor="middle">RETENCIÓN</text></g>`;}
         for (const d of s.arms) {
             const a = d * Math.PI / 2 - Math.PI / 2;
             out += `<text x="${Math.cos(a) * 212}" y="${Math.sin(a) * 212 + 4}" font-size="11" fill="white" text-anchor="middle" paint-order="stroke" stroke="#485459" stroke-width="3">${DIRNAME[d]}</text>`;

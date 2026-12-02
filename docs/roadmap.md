@@ -12,8 +12,8 @@
 - v0.7.5: primera integración de participantes y pasos transversales en el modelo generalizado, con límites explícitos.
 - v0.7.6: agentes, amarillo intermitente, superficies y cierres físicos de carriles por obras.
 - v0.7.7: estrechamientos, regulación por personal de obras e incorporaciones en el modelo de redes. Se usa una versión SemVer de tres componentes en lugar de la propuesta 0.7.6.1.
-- v0.7.8: pasos a nivel, casos restantes y validación común.
-- v0.7.9: sustitución del motor original en la aplicación, condicionada a la paridad de funcionalidades y la comprobación normativa.
+- v0.7.8: pasos a nivel, retenciones, cambios locales de carril y flechas complementarias; validación ampliada.
+- v0.7.9: completar migración de fases, llegadas, plantillas restantes y comprobar la paridad de los modos de juego. Retirar el motor original solo cuando se haya demostrado la compatibilidad; si no, dividir esta etapa.
 - v0.8.0: llegadas, ocupación, colas y transiciones temporales.
 - v0.9.0: fases por carril, combinación de señales y aprendizaje por errores.
 - v1.0.0: revisión técnica y normativa, accesibilidad y primera versión estable.

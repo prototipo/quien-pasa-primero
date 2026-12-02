@@ -84,5 +84,15 @@ networkClassics.push(
     corridorExample('Obras: personal autoriza sentido 2','work1',[['B']]),
     corridorExample('Obras: ambos sentidos detenidos','workStop',[[]]),
     corridorExample('Pendiente: A asciende sin apartadero previo','slope0',[['A','B']]),
-    corridorExample('Pendiente: B asciende sin apartadero previo','slope1',[['B','A']])
+    corridorExample('Pendiente: B asciende sin apartadero previo','slope1',[['B','A']]),
+    corridorExample('Paso a nivel: abierto y salidas libres','railOpen',[['A','B'],['B','A']]),
+    corridorExample('Paso a nivel: barrera cerrada','railClosed',[[]]),
+    corridorExample('Paso a nivel: barrera en movimiento','railMoving',[[]]),
+    corridorExample('Paso a nivel: retención en sentido 1','railJam0',[['B']]),
+    corridorExample('Paso a nivel: retención en sentido 2','railJam1',[['A']]),
+    corridorExample('Cambio al carril izquierdo','changeLeft',[['B','A']]),
+    corridorExample('Cambio al carril derecho','changeRight',[['B','A']]),
+    regulatedExample('Retención: salida ocupada aunque haya verde',s=>{s.blockedExits=[2];s.entries[0].light='green';s.entries[3].light='green';},[['B']]),
+    regulatedExample('Flecha complementaria: giro y vehículo con verde',s=>{s.entries[0].light='redRight';s.entries[1].light='green';},[['B','A']],['move-0-0-right','move-1-0-straight']),
+    regulatedExample('Flecha complementaria: no autoriza seguir recto',s=>{s.entries[0].light='redRight';s.entries[3].light='green';},[['B']])
 );

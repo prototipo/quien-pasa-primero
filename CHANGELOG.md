@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.7.8
+
+- Pasos a nivel y cambios locales de carril en tramos especiales; salidas ocupadas y flecha verde complementaria en cruces avanzados.
+- Diez ejemplos nuevos, generador específico, dibujos, controles, validación y exportación JSON. Conversión conservadora ampliada.
+- 284 comprobaciones fijas, 3.000 pruebas aleatorias específicas y 24 conversiones rotadas de pasos a nivel y cambios de carril. Se conserva la suite anterior, la comprobación PWA y Ubuntu 24.04.
+- Se mantiene el motor original: faltan fases, llegadas y otras configuraciones. No se amplía la flecha complementaria a conflictos sin información suficiente.
+
 ## 0.7.7
 
 - Geometría de tramos especiales en el modelo de redes: incorporación desde carril de aceleración, estrechamiento sin señalización, gran pendiente y órdenes de personal de obras.

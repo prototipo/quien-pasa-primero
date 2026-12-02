@@ -32,3 +32,7 @@ El formato `NetworkExercise` incorpora `agent` (opcional: `none`, `ns`, `ew`, `a
 ## Tramos especiales (v0.7.7)
 
 `layout: "corridor"` tiene una configuración explícita `corridor: {condition, orientation}`. Dos movimientos dirigidos `corridor-0` y `corridor-1` conectan sus carriles de entrada y salida. En la incorporación comparten el carril de salida; en el estrechamiento se intersectan en el tramo común. Los roles no dependen de la letra del vehículo ni del orden de almacenamiento. `arms: [0,2]`, `laneCount: 1` y `entries: []` son valores reservados para este subtipo; no se usan como accesos ortogonales ni como señales. Se mantiene `schemaVersion: 1` para que los archivos anteriores sigan siendo legibles; las versiones antiguas no pueden abrir el nuevo subtipo.
+
+## Ampliación v0.7.8
+
+El subtipo `corridor` admite `railOpen`, `railClosed`, `railMoving`, `railJam0`, `railJam1`, `changeLeft` y `changeRight`. En pasos a nivel hay dos trayectorias independientes y en cambios de carril una salida compartida. Los roles 0 y 1 son independientes de los identificadores. En cruces, `blockedExits` es una lista opcional de accesos de salida ocupados y `redRight` es un control de entrada con giro derecho permitido. Se evalúan los bloqueos físicos antes de las órdenes y luces; la flecha no autoriza otros movimientos. Se conserva la versión del esquema y las semillas históricas. Las nuevas opciones son legibles por esta versión, no necesariamente por versiones antiguas.

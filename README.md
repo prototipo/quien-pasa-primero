@@ -1,10 +1,18 @@
-# ¿Quién pasa primero? — v0.7.7
+# ¿Quién pasa primero? — v0.7.8
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.7.7
+## Versión 0.7.8
+
+Cuarta etapa de la unificación: los tramos especiales admiten pasos a nivel (abiertos, cerrados, barrera en movimiento y salida ocupada en cualquiera de los sentidos) y cambios locales al carril izquierdo o derecho. Los cruces avanzados admiten salidas ocupadas y semáforo rojo con flecha verde complementaria a la derecha. Hay diez ejemplos nuevos (57 de red), un generador independiente y controles de edición, dibujos y exportación JSON para las nuevas condiciones.
+
+La flecha complementaria se evalúa únicamente en cruces ordinarios con turismos, camiones, motocicletas o ambulancias ordinarias. Ante un conflicto, se contempla la incorporación al mismo carril de otro movimiento autorizado por verde; otras combinaciones se declaran no evaluables. La salida ocupada presupone que entrar obstruiría la circulación transversal. El paso a nivel abierto presupone ausencia de tren próximo y de otras señales de detención. Los cambios de carril presuponen marca discontinua y un encuentro local con un vehículo que ocupa el carril de destino. No se simulan huecos, velocidades, distancias, trenes ni fases temporales reales.
+
+Se conservan los dos motores, los 59 casos originales y los formatos JSON anteriores. Quedan pendientes la migración de fases, llegadas, geometrías y combinaciones restantes, además de la sustitución definitiva del motor original. Véase [verificación de v0.7.8](docs/verification-v0.7.8.md).
+
+## Versión 0.7.7 (histórico)
 
 Tercera etapa de la unificación: se añade la geometría «Estrechamiento o incorporación» a las opciones avanzadas del editor. La red contiene dos trayectorias dirigidas que comparten un tramo estrecho o una salida en una incorporación; se configuran el supuesto normativo, la orientación y los tipos de vehículos. Diez ejercicios nuevos (47 de red en total) y generador aleatorio reproducible. Se pueden copiar desde el editor básico las siete variantes antiguas de estrechamientos e incorporaciones en sus cuatro orientaciones si sus soluciones coinciden. Se mantiene la importación de los formatos anteriores.
 
@@ -74,4 +82,4 @@ Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la ra
 - [Plan de desarrollo](docs/roadmap.md)
 - [Historial](CHANGELOG.md) y [documentación histórica de v0.4](docs/history-v0.4.md)
 - [Modelo de redes](docs/network-model.md)
-- [Resultados de verificación](docs/verification-v0.7.7.md)
+- [Resultados de verificación](docs/verification-v0.7.8.md)

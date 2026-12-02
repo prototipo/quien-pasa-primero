@@ -1,0 +1,121 @@
+import { createExercise, buildExercise, validateExercise, solveExercise, randomExercise, movementLabel, possibleTurns, type NetworkExercise, type Layout } from '../network/configurable';
+import { DIRNAME, LIGHTS, SIGNS, TURNS } from '../domain/constants';
+import type { Light, Sign, Turn } from '../domain/types';
+import { drawing } from './network-scene';
+import { networkClassics } from '../scenarios/network-classics';
+import { clone } from './helpers';
+import { esc } from './helpers';
+const options = (items: [
+    string,
+    string
+][], selected: string) => items.map(([v, t]) => `<option value="${esc(v)}"${v === selected ? ' selected' : ''}>${esc(t)}</option>`).join('');
+const select = (id: string) => document.getElementById(id) as HTMLSelectElement;
+const el = (id: string) => document.getElementById(id)!;
+export function startNetworkEditor() {
+    let s = clone(networkClassics[0].scenario), order: string[] = [];
+    const panel = el('network-editor'), toggle = el('network-open');
+    select('network-preset').innerHTML = options([['', 'Personalizado'], ...networkClassics.map((c, i): [
+            string,
+            string
+        ] => [String(i), c.title])], '0');
+    select('network-preset').onchange = () => { const v = select('network-preset').value; if (v !== '') {
+        s = clone(networkClassics[Number(v)].scenario);
+        render();
+    } };
+    const reset = () => { order = []; (el('network-uncertain') as HTMLInputElement).checked = false; el('network-feedback').textContent = ''; };
+    function redraw() { el('network-drawing').innerHTML = drawing(s, (el('network-overlay') as HTMLInputElement).checked, order); el('network-order').textContent = order.join(' → ') || 'Sin seleccionar'; for (const b of Array.from(el('network-picks').querySelectorAll<HTMLButtonElement>('button')))
+        b.disabled = order.includes(b.dataset.netPick!); }
+    function render() {
+        const match = networkClassics.findIndex(c => JSON.stringify(c.scenario) === JSON.stringify(s));
+        select('network-preset').value = match < 0 ? '' : String(match);
+        select('network-layout').value = s.layout;
+        const round = s.layout === 'round';
+        select('network-arms').innerHTML = options(round ? [3, 4, 5, 6].map(n => [String(n), `${n} accesos`]) : [['4', 'Cuatro accesos'], ...DIRNAME.map((n, d): [
+                string,
+                string
+            ] => ['t' + d, `En T · sin ${n.toLowerCase()}`])], round ? String(s.arms.length) : s.arms.length === 4 ? '4' : 't' + [0, 1, 2, 3].find(d => !s.arms.includes(d)));
+        select('network-lanes').value = String(s.laneCount);
+        select('network-lanes').disabled = round;
+        el('network-controls').innerHTML = s.entries.map((e, i) => `<div class="approach"><h4>${round ? `Acceso ${e.dir + 1}` : DIRNAME[e.dir] + ' · carril ' + (e.lane + 1)}</h4><label>Señal<select data-net-sign="${i}">${options(Object.entries(SIGNS).filter(([v]) => !round || v !== 'priority'), e.sign)}</select></label>${round ? '' : `<label>Semáforo<select data-net-light="${i}">${options(Object.entries(LIGHTS).filter(([v]) => ['none', 'off', 'red', 'green', 'amber'].includes(v)), e.light)}</select></label><div>${possibleTurns(s.arms, s.laneCount, e.dir, e.lane).map(t => `<label class="checkrow"><input type="checkbox" data-net-turn="${i}:${t}" ${e.turns.includes(t) ? 'checked' : ''}>${TURNS[t]}</label>`).join('')}</div>`}</div>`).join('');
+        const moves = buildExercise(s).network.movements;
+        const occupied = new Set(s.vehicles.map(v => moves.find(m => m.id === v.movementId)!.fromLane));
+        el('network-vehicles').innerHTML = s.vehicles.map((v, i) => `<div class="approach"><h4>Coche ${v.id}</h4><label>Trayectoria<select data-net-vehicle="${i}">${options(moves.filter(m => m.id === v.movementId || !occupied.has(m.fromLane) || m.fromLane === moves.find(x => x.id === v.movementId)!.fromLane).map(m => [m.id, movementLabel(s, m)]), v.movementId)}</select></label><button class="quiet" data-net-remove="${i}">Quitar</button></div>`).join('');
+        el('network-picks').innerHTML = s.vehicles.map(v => `<button class="secondary" data-net-pick="${v.id}">Coche ${v.id}</button>`).join('');
+        (el('network-add') as HTMLButtonElement).disabled = s.vehicles.length === 6 || moves.every(m => occupied.has(m.fromLane));
+        reset();
+        redraw();
+    }
+    function update() { const valid = new Set(buildExercise(s).network.movements.map(m => m.id)); const before = s.vehicles.length; s.vehicles = s.vehicles.filter(v => valid.has(v.movementId)); render(); if (before !== s.vehicles.length)
+        el('network-feedback').textContent = 'Se han retirado los coches cuyo movimiento ya no está permitido.'; }
+    function configure() { const layout = select('network-layout').value as Layout, a = select('network-arms').value; const arms = layout === 'round' ? Array.from({ length: Number(a) || 4 }, (_, i) => i) : [0, 1, 2, 3].filter(d => a !== 't' + d); s = createExercise(layout, arms, select('network-lanes').value === '2' ? 2 : 1); render(); }
+    toggle.onclick = () => { panel.hidden = !panel.hidden; toggle.setAttribute('aria-expanded', String(!panel.hidden)); if (!panel.hidden)
+        panel.scrollIntoView({ block: 'start' }); };
+    select('network-layout').onchange = () => { s = createExercise(select('network-layout').value as Layout); render(); };
+    select('network-arms').onchange = configure;
+    select('network-lanes').onchange = configure;
+    (el('network-overlay') as HTMLInputElement).onchange = redraw;
+    panel.addEventListener('change', ev => { const t = ev.target; if (!(t instanceof HTMLInputElement || t instanceof HTMLSelectElement))
+        return; const d = t.dataset; if (d.netSign !== undefined) {
+        s.entries[+d.netSign].sign = t.value as Sign;
+        update();
+    }
+    else if (d.netLight !== undefined) {
+        s.entries[+d.netLight].light = t.value as Light;
+        update();
+    }
+    else if (d.netTurn) {
+        const [i, v] = d.netTurn.split(':'), e = s.entries[+i], turn = v as Turn;
+        if (t instanceof HTMLInputElement && t.checked)
+            e.turns.push(turn);
+        else if (e.turns.length > 1)
+            e.turns = e.turns.filter(x => x !== turn);
+        update();
+    }
+    else if (d.netVehicle !== undefined) {
+        s.vehicles[+d.netVehicle].movementId = t.value;
+        update();
+    } });
+    panel.addEventListener('click', ev => { const t = ev.target; if (!(t instanceof HTMLButtonElement))
+        return; const d = t.dataset; if (d.netRemove !== undefined) {
+        s.vehicles.splice(+d.netRemove, 1);
+        render();
+    }
+    else if (d.netPick) {
+        order.push(d.netPick);
+        redraw();
+    } });
+    el('network-add').onclick = () => { const moves = buildExercise(s).network.movements, occupied = new Set(s.vehicles.map(v => moves.find(m => m.id === v.movementId)!.fromLane)), m = moves.find(m => !occupied.has(m.fromLane)), id = 'ABCDEF'.split('').find(id => !s.vehicles.some(v => v.id === id)); if (m && id) {
+        s.vehicles.push({ id, movementId: m.id });
+        render();
+    } };
+    el('network-random').onclick = () => { s = randomExercise(Math.random, s.layout); render(); };
+    el('network-reset').onclick = () => { reset(); redraw(); };
+    el('network-check').onclick = () => { const r = solveExercise(s), uncertain = (el('network-uncertain') as HTMLInputElement).checked; if (r.status === undefined) {
+        el('network-feedback').textContent = r.error;
+        return;
+    } if (!s.vehicles.length) {
+        el('network-feedback').textContent = 'Añade al menos un vehículo.';
+        return;
+    } const good = r.status === 'solved' ? !uncertain && r.orders.some(o => o.join() === order.join()) : uncertain; el('network-feedback').innerHTML = `<h4 class="${good ? 'good' : 'bad'}">${good ? 'Respuesta correcta' : 'Revisa tu respuesta'}</h4><p>${r.status === 'solved' ? `Orden válido de ejemplo: ${r.orders[0].join(' → ') || 'Ningún vehículo puede avanzar'}. (${r.orders.length} secuencias admitidas).` : r.status === 'cycle' ? 'Dependencia circular: no hay orden completo.' : 'El modelo no determina un orden completo para estos conflictos.'}</p>${r.edges.map(e => `<p>${esc(e.from)} antes de ${esc(e.to)}: ${esc(e.why)} (${esc(e.ref)})</p>`).join('')}${r.unknown.map(e => `<p>${esc(e.a)} / ${esc(e.b)}: ${esc(e.why)}</p>`).join('')}${r.blocked.map(e => `<p>${esc(e.id)}: ${esc(e.why)}</p>`).join('')}${r.stops.length ? `<p>STOP: ${r.stops.join(', ')} deben detenerse.</p>` : ''}`; };
+    el('network-export').onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = 'red-circulacion.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+    (el('network-import') as HTMLInputElement).onchange = async (e) => { const input = e.target as HTMLInputElement; try {
+        const file = input.files?.[0];
+        if (!file)
+            return;
+        if (file.size > 100000)
+            throw Error('Archivo demasiado grande.');
+        const data: unknown = JSON.parse(await file.text());
+        const error = validateExercise(data);
+        if (error)
+            throw Error(error);
+        s = data as NetworkExercise;
+        render();
+    }
+    catch (e) {
+        el('network-feedback').textContent = e instanceof Error ? e.message : 'JSON no válido.';
+    }
+    finally {
+        input.value = '';
+    } };
+    render();
+}

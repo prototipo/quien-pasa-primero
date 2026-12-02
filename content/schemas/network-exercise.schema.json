@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Configurable network exercise (v1)",
+  "type": "object",
+  "required": ["schemaVersion", "layout", "arms", "laneCount", "entries", "vehicles"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "layout": {"enum": ["cross", "round"]},
+    "arms": {"type": "array", "minItems": 3, "maxItems": 6, "uniqueItems": true, "items": {"type": "integer", "minimum": 0, "maximum": 5}},
+    "laneCount": {"enum": [1, 2]},
+    "entries": {"type": "array", "minItems": 3, "maxItems": 8, "items": {"type": "object", "required": ["dir", "lane", "sign", "light", "turns"], "properties": {
+      "dir": {"type": "integer", "minimum": 0, "maximum": 5},
+      "lane": {"enum": [0, 1]},
+      "sign": {"enum": ["none", "stop", "yield", "priority"]},
+      "light": {"enum": ["none", "off", "green", "red", "amber"]},
+      "turns": {"type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": {"enum": ["straight", "right", "left"]}}
+    }}},
+    "vehicles": {"type": "array", "maxItems": 6, "items": {"type": "object", "required": ["id", "movementId"], "properties": {"id": {"enum": ["A", "B", "C", "D", "E", "F"]}, "movementId": {"type": "string", "pattern": "^(move-[0-3]-[01]-(straight|right|left)|round-[0-5]-(enter|continue|exit))$"}}}}
+  },
+  "allOf": [
+    {"if": {"properties": {"layout": {"const": "round"}}}, "then": {"properties": {"laneCount": {"const": 1}, "entries": {"items": {"properties": {"lane": {"const": 0}, "sign": {"enum": ["none", "stop", "yield"]}, "light": {"const": "none"}, "turns": {"const": ["right"]}}}}}}},
+    {"if": {"properties": {"layout": {"const": "cross"}}}, "then": {"properties": {"arms": {"maxItems": 4, "items": {"maximum": 3}}}}}
+  ]
+}

@@ -119,6 +119,40 @@ with sync_playwright() as p:
     assert '2 / 5' in page.locator('#kicker').inner_text()
     page.set_viewport_size({'width':390,'height':844});page.locator('[data-mode=editor]').click()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # New visual symbols: the letter badge is outside the body and the officer is above the route paths.
+    page.locator('[data-mode=classic]').click()
+    for i, symbol in [(17,'pedestrian-symbol'),(18,'bicycle-symbol'),(19,'bicycle-symbol'),(36,'bicycle-symbol'),(37,'pedestrian-symbol')]:
+        page.locator('#case-select').select_option(str(i))
+        shape=page.locator('#scene .'+symbol);expect(shape).to_be_visible()
+        parent=shape.locator('xpath=../..');badge=parent.locator('.participant-id')
+        assert badge.get_attribute('transform')=='translate(36 -35)'
+        a=shape.bounding_box();b=badge.bounding_box()
+        assert a['x']+a['width']<=b['x'] or b['x']+b['width']<=a['x'] or a['y']+a['height']<=b['y'] or b['y']+b['height']<=a['y'],i
+    for i in [22,23]:
+        page.locator('#case-select').select_option(str(i));expect(page.locator('.officer-symbol')).to_be_visible()
+    # Configurable exercises and the separately versioned JSON round trip.
+    page.locator('#network-open').click()
+    for i in range(11):
+        page.locator('#network-preset').select_option(str(i))
+        r=page.evaluate('(i)=>Cruces.solveExercise(Cruces.networkClassics[i].scenario)',i)
+        if r['status']!='solved':page.locator('#network-uncertain').check()
+        else:
+            for id in r['orders'][0]:page.locator(f'[data-net-pick={id}]').click()
+        page.locator('#network-check').click()
+        expect(page.locator('#network-feedback')).to_contain_text('Respuesta correcta')
+    page.locator('#network-layout').select_option('round');page.locator('#network-arms').select_option('6')
+    page.locator('#network-add').click();page.locator('#network-add').click();page.locator('#network-overlay').check()
+    expect(page.locator('#network-drawing svg')).to_be_visible()
+    assert page.locator('[data-net-sign]').count()==6
+    with page.expect_download() as downloaded:page.locator('#network-export').click()
+    saved=downloaded.value.path()
+    page.locator('#network-layout').select_option('cross');page.locator('#network-lanes').select_option('2')
+    assert page.locator('[data-net-sign]').count()==8
+    page.locator('#network-import').set_input_files(saved)
+    expect(page.locator('#network-layout')).to_have_value('round');expect(page.locator('#network-arms')).to_have_value('6')
+    assert page.locator('[data-net-vehicle]').count()==2
+    page.locator('#network-random').click();expect(page.locator('#network-drawing svg')).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
-    print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop and JSON roundtrip: OK')
+    print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop, new symbols, 11 network presets and JSON roundtrip: OK')
     browser.close()

@@ -1,0 +1,221 @@
+import { destination, DIRNAME, TURNS } from '../domain/constants';
+import type { Control, Light, Participant, Resolution, Result, Scenario, Sign, Turn } from '../domain/types';
+import { pair } from '../rules/priority';
+import { rotate } from '../geometry/paths';
+import { movementConflict } from './geometry';
+import { validateNetworkScene } from './validate';
+import type { Movement, NetworkScene, Point, RoadLane } from './types';
+// A deliberately bounded teaching model. No real distances or signal timings.
+export type Layout = 'cross' | 'round';
+export interface Entry {
+    dir: number;
+    lane: number;
+    sign: Sign;
+    light: Light;
+    turns: Turn[];
+}
+export interface Vehicle {
+    id: string;
+    movementId: string;
+}
+export interface NetworkExercise {
+    schemaVersion: 1;
+    layout: Layout;
+    arms: number[];
+    laneCount: 1 | 2;
+    entries: Entry[];
+    vehicles: Vehicle[];
+}
+const neutral: Control = { sign: 'none', light: 'none' };
+const turns: Turn[] = ['straight', 'right', 'left'];
+const ids = ['A', 'B', 'C', 'D', 'E', 'F'];
+export const laneId = (d: number, l: number) => `in-${d}-${l}`;
+export const movementId = (d: number, l: number, t: Turn) => `move-${d}-${l}-${t}`;
+export const roundMove = (d: number, t: 'enter' | 'continue' | 'exit') => `round-${d}-${t}`;
+export function possibleTurns(arms: number[], count: 1 | 2, d: number, l: number): Turn[] {
+    return turns.filter(t => arms.includes(destination(d, t)) && (count === 1 || t === 'straight' || (t === 'right' && l === 0) || (t === 'left' && l === 1)));
+}
+export function createExercise(layout: Layout = 'cross', arms: number[] = layout === 'cross' ? [0, 1, 2, 3] : [0, 1, 2, 3, 4], laneCount: 1 | 2 = 1): NetworkExercise {
+    if (layout === 'round')
+        laneCount = 1;
+    const entries = arms.flatMap(dir => Array.from({ length: laneCount }, (_, lane) => ({ dir, lane, sign: layout === 'round' ? 'yield' : 'none', light: 'none', turns: layout === 'round' ? ['right'] : possibleTurns(arms, laneCount, dir, lane) } as Entry)));
+    return { schemaVersion: 1, layout, arms: [...arms], laneCount, entries, vehicles: [] };
+}
+const obj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+export function validateExercise(x: unknown): string | null {
+    if (!obj(x) || x.schemaVersion !== 1 || (x.layout !== 'cross' && x.layout !== 'round') || !Array.isArray(x.arms) || !Array.isArray(x.entries) || !Array.isArray(x.vehicles) || typeof x.laneCount !== 'number' || ![1, 2].includes(x.laneCount))
+        return 'Formato de ejercicio de red no admitido.';
+    const s = x as unknown as NetworkExercise;
+    if (s.arms.length < 3 || s.arms.length > (s.layout === 'round' ? 6 : 4) || new Set(s.arms).size !== s.arms.length || s.arms.some(d => !Number.isInteger(d) || d < 0 || d >= (s.layout === 'round' ? s.arms.length : 4)) || s.arms.some((d, i) => i > 0 && d <= s.arms[i - 1]) || s.layout === 'round' && s.laneCount !== 1)
+        return 'Accesos o número de carriles no admitidos.';
+    if (s.entries.length !== s.arms.length * s.laneCount)
+        return 'Faltan controles de carril.';
+    const keys = new Set<string>();
+    for (const e of s.entries) {
+        if (!obj(e) || !s.arms.includes(e.dir) || !Number.isInteger(e.lane) || e.lane < 0 || e.lane >= s.laneCount || !Array.isArray(e.turns) || !['none', 'stop', 'yield', 'priority'].includes(e.sign) || !['none', 'red', 'green', 'amber', 'off'].includes(e.light))
+            return 'Control de carril no admitido.';
+        if (s.layout === 'round' && (!['none', 'yield', 'stop'].includes(e.sign) || e.light !== 'none'))
+            return 'En esta glorieta no se admiten semáforos ni señales de vía preferente en la entrada.';
+        const allowed = s.layout === 'round' ? ['right'] : possibleTurns(s.arms, s.laneCount, e.dir, e.lane);
+        if (!e.turns.length || new Set(e.turns).size !== e.turns.length || e.turns.some(t => !allowed.includes(t)) || s.layout === 'round' && e.turns.length !== 1)
+            return 'Movimiento no admitido en este carril.';
+        const key = laneId(e.dir, e.lane);
+        if (keys.has(key))
+            return 'Carril duplicado.';
+        keys.add(key);
+    }
+    if (s.vehicles.length > 6 || s.vehicles.some(v => !obj(v) || !ids.includes(v.id) || typeof v.movementId !== 'string') || new Set(s.vehicles.map(v => v.id)).size !== s.vehicles.length)
+        return 'Se admiten hasta seis coches con identificadores distintos.';
+    const net = buildExercise(s), moves = new Map(net.network.movements.map(m => [m.id, m]));
+    const occupied = new Set<string>();
+    for (const v of s.vehicles) {
+        const m = moves.get(v.movementId);
+        if (!m)
+            return 'Un vehículo tiene un movimiento no permitido.';
+        if (occupied.has(m.fromLane))
+            return 'Todavía no se admiten colas: un vehículo por carril de origen.';
+        occupied.add(m.fromLane);
+    }
+    return validateNetworkScene(net);
+}
+const p = (x: number, y: number, d: number): Point => { const a = rotate([x, y], d); return [a[0], a[1]]; };
+const polar = (r: number, a: number): Point => [r * Math.cos(a), r * Math.sin(a)];
+function curve(a: Point, b: Point, c: Point, d: Point): Point[] { return Array.from({ length: 33 }, (_, i) => { const t = i / 32, u = 1 - t; return [u ** 3 * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t ** 3 * d[0], u ** 3 * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t ** 3 * d[1]]; }); }
+const arc = (r: number, a: number, b: number): Point[] => Array.from({ length: 25 }, (_, i) => polar(r, a + (b - a) * i / 24));
+export function buildExercise(s: NetworkExercise): NetworkScene {
+    const network: NetworkScene['network'] = { schemaVersion: 1, nodes: [], lanes: [], movements: [] };
+    const add = (id: string, road: string, points: Point[], control: Control = neutral) => { const from = id + '-start', to = id + '-end'; network.nodes.push({ id: from, point: points[0] }, { id: to, point: points.at(-1)! }); network.lanes.push({ id, road, from, to, points, control: { ...control } }); };
+    const move = (id: string, fromLane: string, toLane: string, turn: Turn, points: Point[]) => network.movements.push({ id, fromLane, toLane, turn, points });
+    if (s.layout === 'cross') {
+        const width = s.laneCount === 1 ? 52 : 78, offset = (l: number) => s.laneCount === 1 ? 22 : l === 0 ? 49 : 17;
+        for (const e of s.entries) {
+            const { dir: d, lane: l } = e, x = offset(l);
+            add(laneId(d, l), `road-${d}`, [p(-x, -190, d), p(-x, -width, d)], { sign: e.sign, light: e.light });
+            add(`out-${d}-${l}`, `road-${d}`, [p(x, -width, d), p(x, -190, d)]);
+        }
+        for (const e of s.entries)
+            for (const t of e.turns) {
+                const { dir: d, lane: l } = e, dest = destination(d, t), x = offset(l), a = p(-x, -width, d), b = p(x, -width, dest), q = width * .25;
+                move(movementId(d, l, t), laneId(d, l), `out-${dest}-${l}`, t, curve(a, p(-x, -q, d), p(x, -q, dest), b));
+            }
+    }
+    else {
+        const n = s.arms.length, theta = (d: number) => -Math.PI / 2 + d * 2 * Math.PI / n, r = 92, gap = .20;
+        for (const e of s.entries) {
+            const d = e.dir, a = theta(d), start = polar(r, a - gap), end = polar(r, a - 2 * Math.PI / n + gap);
+            add(`ring-${d}`, 'ring', arc(r, a - gap, a - 2 * Math.PI / n + gap));
+            add(laneId(d, 0), `road-${d}`, [polar(195, a - gap * .55), polar(122, a - gap)], { sign: e.sign, light: e.light });
+            add(`out-${d}-0`, `road-${d}`, [polar(122, a + gap), polar(195, a + gap * .55)]);
+        }
+        for (const d of s.arms) {
+            const a = theta(d), prev = (d + 1) % n, incoming = `ring-${prev}`, outgoing = `ring-${d}`;
+            const end = polar(r, a + gap), start = polar(r, a - gap);
+            move(roundMove(d, 'continue'), incoming, outgoing, 'straight', arc(r, a + gap, a - gap));
+            move(roundMove(d, 'enter'), laneId(d, 0), outgoing, 'right', [polar(122, a - gap), start]);
+            move(roundMove(d, 'exit'), incoming, `out-${d}-0`, 'right', [end, polar(122, a + gap)]);
+        }
+    }
+    return { network, participants: s.vehicles.map(v => ({ ...v, kind: 'car' })) };
+}
+export function movementLabel(s: NetworkExercise, m: Movement): string {
+    const parts = m.id.split('-'), d = Number(parts[1]);
+    if (s.layout === 'round')
+        return `Acceso ${d + 1} · ${parts[2] === 'enter' ? 'entrar' : parts[2] === 'continue' ? 'seguir por la glorieta' : 'salir'}`;
+    return `${DIRNAME[d]} · carril ${Number(parts[2]) + 1} · ${TURNS[m.turn]}`;
+}
+/** Local maneuver resolution, not a whole journey. Unmodeled conflicts stay unresolved. */
+export function solveExercise(s: NetworkExercise): Result {
+    const error = validateExercise(s);
+    if (error)
+        return { error };
+    const { network } = buildExercise(s), moves = new Map(network.movements.map(m => [m.id, m])), lanes = new Map(network.lanes.map(l => [l.id, l]));
+    const r: Resolution = { status: 'solved', allowed: [], blocked: [], edges: [], unknown: [], stops: [], orders: [] };
+    const control = (m: Movement) => lanes.get(m.fromLane)!.control;
+    for (const v of s.vehicles) {
+        const c = control(moves.get(v.movementId)!);
+        if (c.light === 'red' || c.light === 'amber')
+            r.blocked.push({ id: v.id, why: c.light === 'red' ? 'Semáforo rojo (art. 56.3).' : 'Amarillo fijo: se presupone que puede detenerse sin peligro.' });
+        else {
+            r.allowed.push(v.id);
+            if (c.sign === 'stop' && c.light !== 'green')
+                r.stops.push(v.id);
+        }
+    }
+    const active = s.vehicles.filter(v => r.allowed.includes(v.id));
+    for (let i = 0; i < active.length; i++)
+        for (let j = i + 1; j < active.length; j++) {
+            const a = active[i], b = active[j], ma = moves.get(a.movementId)!, mb = moves.get(b.movementId)!;
+            if (movementConflict(ma, mb, 20) === 'none')
+                continue;
+            if (s.layout === 'round') {
+                const ea = ma.fromLane.startsWith('in-'), eb = mb.fromLane.startsWith('in-');
+                if (ea !== eb) {
+                    const [x, y] = ea ? [b, a] : [a, b];
+                    r.edges.push({ from: x.id, to: y.id, why: 'El vehículo que ya circula por la glorieta tiene preferencia en la maniobra de entrada.', ref: 'Art. 57.1.c / 56' });
+                }
+                else
+                    r.unknown.push({ a: a.id, b: b.id, why: 'Conflicto circular no resuelto por este modelo local.' });
+            }
+            else {
+                const da = Number(ma.fromLane.split('-')[1]), db = Number(mb.fromLane.split('-')[1]), ca = control(ma), cb = control(mb);
+                if (da === db) {
+                    r.unknown.push({ a: a.id, b: b.id, why: 'Movimientos de carriles del mismo acceso que interfieren: no se presupone una prioridad.' });
+                    continue;
+                }
+                // Avoid interpreting inconsistent phases or mixed controlled/uncontrolled approaches.
+                if ((ca.light === 'green') !== (cb.light === 'green') || ca.light === 'green' && cb.light === 'green' && (da - db + 4) % 2 === 1) {
+                    r.unknown.push({ a: a.id, b: b.id, why: 'Fase semafórica conflictiva o incompleta; no se atribuye prioridad.' });
+                    continue;
+                }
+                const pa: Participant = { id: a.id, dir: da, turn: ma.turn }, pb: Participant = { id: b.id, dir: db, turn: mb.turn };
+                const controls = Array.from({ length: 4 }, () => ({ ...neutral }));
+                controls[da] = ca;
+                controls[db] = cb;
+                const scene: Scenario = { title: '', description: '', missing: null, cars: [pa, pb], controls };
+                const edge = pair(pa, pb, scene);
+                if ('from' in edge)
+                    r.edges.push(edge);
+                else
+                    r.unknown.push(edge);
+            }
+        }
+    function visit(prefix: string[], remaining: string[]) { if (!remaining.length) {
+        r.orders.push(prefix);
+        return;
+    } for (const x of remaining)
+        if (r.edges.every(e => e.to !== x || prefix.includes(e.from)))
+            visit([...prefix, x], remaining.filter(v => v !== x)); }
+    visit([], r.allowed);
+    r.status = r.unknown.length ? 'uncertain' : r.orders.length ? 'solved' : 'cycle';
+    if (r.status !== 'solved')
+        r.orders = [];
+    return r;
+}
+export function randomExercise(rng: () => number = Math.random, layout: Layout = rng() < .5 ? 'cross' : 'round'): NetworkExercise {
+    const n = 3 + Math.floor(rng() * (layout === 'round' ? 4 : 2)), missing = Math.floor(rng() * 4), arms = layout === 'round' ? Array.from({ length: n }, (_, i) => i) : [0, 1, 2, 3].filter(d => n === 4 || d !== missing), s = createExercise(layout, arms, layout === 'cross' && rng() < .5 ? 2 : 1);
+    if (layout === 'cross') {
+        const phase = rng() < .5, axis = Math.floor(rng() * 2);
+        for (const e of s.entries) {
+            if (phase)
+                e.light = e.dir % 2 === axis ? 'green' : 'red';
+            else if (e.dir % 2 === axis)
+                e.sign = rng() < .5 ? 'stop' : 'yield';
+            const subset = e.turns.filter(() => rng() < .7);
+            if (subset.length)
+                e.turns = subset;
+        }
+    }
+    else
+        for (const e of s.entries)
+            e.sign = rng() < .25 ? 'stop' : 'yield';
+    const moves = buildExercise(s).network.movements.slice(), sources = new Set<string>();
+    const target = 2 + Math.floor(rng() * 4);
+    while (moves.length && s.vehicles.length < target) {
+        const m = moves.splice(Math.floor(rng() * moves.length), 1)[0];
+        if (sources.has(m.fromLane))
+            continue;
+        sources.add(m.fromLane);
+        s.vehicles.push({ id: ids[s.vehicles.length], movementId: m.id });
+    }
+    return s;
+}

@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## 0.7.0
+
+- Editor adicional de redes con cruces de tres o cuatro accesos, uno o dos carriles por sentido, y glorietas de un carril con tres a seis accesos.
+- Señalización por carril, movimientos permitidos, hasta seis coches, grafo superpuesto, generación aleatoria y JSON separado.
+- Once ejercicios de red seleccionables; se conservan los 59 escenarios clásicos y las pruebas anteriores.
+- Peatones y ciclistas con figuras más visibles y letras fuera del cuerpo; agente estilizado, con gestos visibles sobre las trayectorias.
+- Pruebas de resultados esperados, 4.000 escenarios aleatorios adicionales, esquema JSON de redes y pruebas de interfaz.
+- El modelo de redes es experimental: no representa trayectorias completas de glorietas, carriles de entrada de anchura arbitraria ni simulación temporal.
+
 ## 0.6.0
 
 - Modelo de nodos, carriles dirigidos, movimientos y controles independientes en `src/network`.

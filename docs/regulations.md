@@ -17,3 +17,7 @@ Se conservan las referencias de v0.4. Esta reorganización no es una revisión j
 | Semáforos circulares y flecha complementaria | Anexo I, apartado 4.2 |
 
 La redacción vigente de los artículos 64, 65 y 69 incorpora la modificación del [Real Decreto 518/2026, de 24 de junio](https://www.boe.es/buscar/doc.php?id=BOE-A-2026-13889), en vigor desde el 1 de octubre de 2026. Para las glorietas se ha contrastado también la [guía de la DGT](https://www.dgt.es/comunicacion/noticias/glorietas-como-circular-de-forma-segura).
+
+## Redes configurables (v0.7.0)
+
+Se revisaron los artículos 56, 57, 58, 74 y 75 del [texto consolidado del RGC](https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514), el 2 de diciembre de 2026. La señalización aplicable al carril se evalúa antes que la preferencia por la derecha; las maniobras de giro se resuelven en las condiciones simplificadas del modelo. La preferencia del vehículo que ya circula por la glorieta se aplica ante interferencia con una incorporación. La selección de un orden es un ejercicio de precedencia, no una autorización de paso; la seguridad real depende de velocidades, distancias, visibilidad y otras circunstancias que no se modelan. Las combinaciones no resueltas se distinguen de un ciclo de precedencias. Los pictogramas de peatones, bicicletas y agentes son ilustrativos y no sustituyen los gestos ni la señalización reglamentaria.

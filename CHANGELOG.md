@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## 0.5.1
+
+- TypeScript estricto en los 25 módulos, incluido el controlador DOM; sin `@ts-nocheck`.
+- Acceso tipado a elementos estáticos y dinámicos, separación de la agrupación de animaciones y manejo del campo de importación asíncrona.
+- Pruebas de animación sobre 3.625 órdenes válidos, importación repetida y JSON no válido; informe de cobertura mediante Node.js.
+- Ubuntu 24.04 fijado en los dos trabajos de GitHub Actions, conservando la corrección aplicada después de v0.5.0.
+- Sin cambios en las reglas, los escenarios o las soluciones de referencia.
+- La migración a React, Vite, Vitest y Ajv continúa pendiente por falta de acceso a npm. La prueba HTTP de la PWA sigue bloqueada localmente; se mantiene en CI.
+
 ## 0.5.0
 
 - Motor reorganizado en módulos TypeScript, API compatible con v0.4.

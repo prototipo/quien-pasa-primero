@@ -49,7 +49,7 @@ export function extensionCase(type: string, variant: string, d = 0, seconds = 20
 }
 export function validateExtension(s: Scenario) { try {
     const { type, variant, d, seconds, stage } = s.extension!, t = extensionCase(type, variant, d, seconds, stage);
-    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
     if (!same(s.cars, t.cars) || !same(s.controls, t.controls) || s.missing !== null || !!s.round || !!s.skew || agent(s) !== 'none' || !!s.phasePlan || s.blockedExits?.length || (s.lanes || 1) !== (t.lanes || 1))
         return 'Los escenarios avanzados se configuran mediante su editor específico.';
     return null;

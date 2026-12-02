@@ -29,8 +29,10 @@ jobs:
         run: npm install --ignore-scripts --no-package-lock
       - name: Type check
         run: npm run typecheck
-      - name: Build and verify engine
-        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Verify engine and report coverage
+        run: npm run test:coverage
       - name: Install browser test dependencies
         run: |
           python -m pip install -r tests/requirements.txt

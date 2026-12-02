@@ -1,1 +1,21 @@
-{"compilerOptions":{"target":"ES2022","module":"CommonJS","moduleResolution":"node","rootDir":"src","outDir":".build","strict":true,"noImplicitAny":false,"noEmitOnError":true,"esModuleInterop":true,"skipLibCheck":true,"lib":["ES2022","DOM"]},"include":["src/**/*.ts"]}
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "rootDir": "src",
+    "outDir": ".build",
+    "strict": true,
+    "noImplicitAny": true,
+    "noEmitOnError": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "lib": [
+      "ES2022",
+      "DOM"
+    ]
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}

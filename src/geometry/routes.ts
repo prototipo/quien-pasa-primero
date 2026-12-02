@@ -12,7 +12,7 @@ export function route(c: Participant, s: Scenario): Route {
     if (twoLanes(s))
         return straightLane(c);
     if (isRound(s) && s.roundMode === 'multi') {
-        const d = s.cars[0].dir, r = s.round === 2 ? 90 : 78, q = p => fmt(rotate(p, d));
+        const d = s.cars[0].dir, r = s.round === 2 ? 90 : 78, q = (p: number[]) => fmt(rotate(p, d));
         if (c.id === s.cars[1].id) {
             const start = rotate([r, 0], d), end = rotate([180, 22], d);
             return { start, end, angle: 180 + 90 * d, path: `M ${fmt(start)} A ${r} ${r} 0 0 0 ${q([0, -r])} A ${r} ${r} 0 0 0 ${q([-r, 0])} A ${r} ${r} 0 0 0 ${q([0, r])} A ${r} ${r} 0 0 0 ${q([Math.sqrt(r * r - 22 * 22), 22])} Q ${q([r, 22])} ${fmt(end)}` };

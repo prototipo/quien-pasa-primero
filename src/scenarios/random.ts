@@ -12,7 +12,7 @@ export function random(level = 'mixed', rng = Math.random): Scenario {
         const variants = Object.keys(EXTENSIONS[level].variants);
         return extensionCase(level, variants[Math.floor(rng() * variants.length)], Math.floor(rng() * 4), level === 'timed' ? 5 + Math.floor(rng() * 116) : 20);
     }
-    const pick = a => a[Math.floor(rng() * a.length)], shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) {
+    const pick = <T>(a: readonly T[]): T => a[Math.floor(rng() * a.length)], shuffle = <T>(a: T[]): T[] => { a = [...a]; for (let i = a.length - 1; i > 0; i--) {
         let j = Math.floor(rng() * (i + 1));
         [a[i], a[j]] = [a[j], a[i]];
     } return a; };
@@ -43,7 +43,7 @@ export function random(level = 'mixed', rng = Math.random): Scenario {
         }
         if (type === 'phases') {
             const s = phaseCase(pick([0, 1, 2, 3])), dirs = shuffle([0, 1, 2, 3]).slice(0, 2 + Math.floor(rng() * 3));
-            s.cars = dirs.map((dir, i) => ({ id: String.fromCharCode(65 + i), dir, turn: pick(Object.keys(TURNS)), kind: pick(['car', 'car', 'moto']) }));
+            s.cars = dirs.map((dir, i) => ({ id: String.fromCharCode(65 + i), dir, turn: pick(Object.keys(TURNS) as Turn[]), kind: pick(['car', 'car', 'moto']) }));
             const r = solve(s);
             if (r.error === undefined && r.status === 'solved' && r.allowed.length && r.blocked.length && solve(nextPhase(s)!).status === 'solved')
                 return s;
@@ -51,7 +51,7 @@ export function random(level = 'mixed', rng = Math.random): Scenario {
         }
         if (type === 'jam') {
             const s = jamCase(pick([0, 1, 2, 3])), dirs = shuffle([0, 1, 2, 3]).slice(0, 2 + Math.floor(rng() * 3));
-            s.cars = dirs.map((dir, i) => ({ id: String.fromCharCode(65 + i), dir, turn: pick(Object.keys(TURNS)), kind: pick(['car', 'car', 'moto']) }));
+            s.cars = dirs.map((dir, i) => ({ id: String.fromCharCode(65 + i), dir, turn: pick(Object.keys(TURNS) as Turn[]), kind: pick(['car', 'car', 'moto']) }));
             s.blockedExits = shuffle([0, 1, 2, 3]).slice(0, 1 + Math.floor(rng() * 2));
             if (rng() < .5)
                 s.controls.forEach(c => c.light = 'none');
@@ -62,7 +62,7 @@ export function random(level = 'mixed', rng = Math.random): Scenario {
             continue;
         }
         if (type === 'special') {
-            const k = pick(['tram', 'group', 'pedTurn']), d = pick([0, 1, 2, 3]), s = specialCase(k, d);
+            const k = pick<Kind>(['tram', 'group', 'pedTurn']), d = pick([0, 1, 2, 3]), s = specialCase(k, d);
             if (k === 'pedTurn') {
                 s.cars[0].turn = pick(['right', 'left']);
                 s.cars[1].dir = destination(d, s.cars[0].turn);
@@ -71,7 +71,7 @@ export function random(level = 'mixed', rng = Math.random): Scenario {
             else {
                 const dir = pick([mod(d + 1), mod(d + 2), mod(d + 3)]);
                 s.cars[1].dir = dir;
-                s.cars[0].turn = pick(Object.keys(TURNS));
+                s.cars[0].turn = pick(Object.keys(TURNS) as Turn[]);
                 s.cars[0].kind = pick(['car', 'moto']);
             }
             const r = solve(s);
@@ -87,7 +87,7 @@ export function random(level = 'mixed', rng = Math.random): Scenario {
             return s;
         }
         const missing = type !== 'basic' && rng() < .28 ? Math.floor(rng() * 4) : null, dirs = [0, 1, 2, 3].filter(d => d !== missing), count = type === 'basic' ? 2 : 2 + Math.floor(rng() * (dirs.length - 1));
-        const cars = shuffle(dirs).slice(0, count).map(d => [d, pick(Object.keys(TURNS).filter(t => destination(d, t as Turn) !== missing))]);
+        const cars: [number, Turn, Kind?][] = shuffle(dirs).slice(0, count).map(d => [d, pick((Object.keys(TURNS) as Turn[]).filter(t => destination(d, t) !== missing))]);
         const signs: Record<number, Sign> = {}, lights: Record<number, Light> = {};
         let axis = Math.floor(rng() * 2), extra: ScenarioOptions = {};
         if (type === 'surface') {
@@ -95,7 +95,7 @@ export function random(level = 'mixed', rng = Math.random): Scenario {
             extra.skew = rng() < .5 && missing === null;
         }
         if (type === 'users') {
-            const k = pick(['ped', 'cycle', 'bike', 'ambulance', 'urgent']);
+            const k = pick<Kind>(['ped', 'cycle', 'bike', 'ambulance', 'urgent']);
             if (['ped', 'cycle'].includes(k)) {
                 const car = pick(cars), d = rng() < .5 ? car[0] : destination(car[0], car[1]);
                 cars.push([d, 'straight', k]);
@@ -117,7 +117,7 @@ export function random(level = 'mixed', rng = Math.random): Scenario {
                 cars[0] = [d, 'right'];
             }
             else if (rng() < .7)
-                cars.find(c => c[0] === d)[1] = 'right';
+                cars.find(c => c[0] === d)![1] = 'right';
         }
         if (type === 'signs' || type === 'complex' && rng() < .72) {
             for (const d of dirs)

@@ -280,6 +280,10 @@ export function start() {
             $('editor-error').textContent = 'Enlace no válido: ' + message(err);
         }
     document.getElementById('network-open')!.addEventListener('click', () => { animation++; if (timerId !== null) { clearInterval(timerId); timerId = null; } });
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http') && document.querySelector('link[rel=manifest]'))
-        navigator.serviceWorker.register('./sw.js').catch(() => { });
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http') && document.querySelector('link[rel=manifest]')) {
+        // A registration failure must be observable, not silently swallowed.
+        navigator.serviceWorker.register('./sw.js').catch((error: unknown) => {
+            console.error('Service worker registration failed:', error);
+        });
+    }
 }

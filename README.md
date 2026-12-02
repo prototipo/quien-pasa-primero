@@ -1,10 +1,10 @@
-# ¿Quién pasa primero? — v0.7.2
+# ¿Quién pasa primero? — v0.7.3
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.7.2
+## Versión 0.7.3
 
 Los botones **Editor por plantillas** y **Editor por carriles** son modos independientes y excluyentes. El primero permite modificar situaciones predefinidas, incluidos participantes vulnerables, agentes y escenarios especiales; el segundo configura la estructura de carriles, señales y movimientos. La ayuda «¿Qué editor debo utilizar?» explica la diferencia. Los formatos JSON de ambos editores siguen siendo distintos. El editor por carriles permite cruces ortogonales de tres o cuatro accesos con uno o dos carriles por sentido, configurables independientemente por acceso, y glorietas convencionales de uno o dos carriles circulares con tres a seis accesos equidistantes de un carril. Se pueden elegir las señales, semáforos y movimientos admitidos por cada carril del cruce, hasta seis coches y sus movimientos locales. El grafo se muestra opcionalmente sobre la calzada. Los 18 ejercicios de red se seleccionan desde el propio editor; incluye generación aleatoria reproducible desde el motor, importación y exportación JSON. Cambiar la geometría reinicia los participantes y controles. Los JSON de v0.7.0 siguen siendo válidos; el campo opcional `lanesByArm` contiene los recuentos en el orden de `arms`.
 
@@ -12,7 +12,7 @@ Las flechas de los vehículos tienen contorno claro y punta de tamaño fijo. Los
 
 Los coches pueden seleccionarse directamente sobre el dibujo o con los botones, también mediante teclado. Tras validar una respuesta completa, **Animar respuesta** reproduce los movimientos locales en el orden elegido; el coche desaparece al concluir su maniobra. No es una simulación dinámica de ocupación ni calcula tiempos o distancias de seguridad.
 
-Se conservan los 59 ejercicios clásicos, las 22 categorías de generación aleatoria, los escenarios compartidos anteriores y las estadísticas de los modos originales (`cruces-v1`). Las redes nuevas no se incluyen en las estadísticas de esos modos. Se mantienen los dibujos de coches, peatones, ciclistas y agentes de la versión anterior.
+Se conservan los 59 ejercicios clásicos, las 22 categorías de generación aleatoria, los escenarios compartidos anteriores y las estadísticas de los modos originales (`cruces-v1`). Las redes nuevas no se incluyen en las estadísticas de esos modos. Se mantienen los dibujos de coches, peatones y agentes. Las bicicletas tienen ruedas estrechas y pedales; las motocicletas tienen neumáticos anchos, depósito, retrovisores y casco integral. Las ambulancias tienen carrocería blanca, bandas amarillas, símbolo sanitario y luces azules representadas como activas solo en los casos urgentes. Las letras quedan fuera de las figuras.
 
 La resolución de redes usa distancias entre segmentos, conexión compartida y las reglas de preferencia del cruce ordinario (arts. 56–58 y 74 del RGC). Las glorietas se limitan a entrada por el exterior, continuación por el carril correspondiente, salida desde el exterior y cambio local desde el interior al exterior; en este último se respeta la prioridad del vehículo que ocupa el carril. No se permite salir directamente desde el interior ni se simulan glorietas turbo, señalización especial, recorridos completos, colas o fases dinámicas. Si dos carriles convergen en uno y el modelo no puede determinar precedencia, lo indica expresamente. Se conserva el aviso educativo y la revisión profesional pendiente.
 
@@ -39,7 +39,7 @@ python -m playwright install chromium
 npm run test:e2e
 ```
 
-La prueba de navegador usa Chromium de Playwright o un Chromium del sistema; puede indicarse `CHROMIUM_PATH`. Se comprueba tanto la versión autónoma como la web compilada servida en una subruta, las estadísticas anteriores y la recarga sin conexión con el service worker. En GitHub Actions se instalan las dependencias del navegador.
+La prueba de navegador usa Chromium de Playwright o un Chromium del sistema; puede indicarse `CHROMIUM_PATH`. Se comprueba tanto la versión autónoma como la web compilada servida en una subruta, las estadísticas anteriores y la recarga sin conexión con el service worker. En GitHub Actions se instalan las dependencias del navegador. La prueba HTTP espera la activación del service worker antes de la primera recarga, comprueba el controlador de la subruta y conserva la prueba real sin red. Si falla, imprime estados de registro, cachés y mensajes del navegador. La causa exacta del timeout de v0.7.2 no se ha podido reproducir localmente.
 
 ## Migración y GitHub Pages
 
@@ -54,4 +54,4 @@ Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la ra
 - [Plan de desarrollo](docs/roadmap.md)
 - [Historial](CHANGELOG.md) y [documentación histórica de v0.4](docs/history-v0.4.md)
 - [Modelo de redes](docs/network-model.md)
-- [Resultados de verificación](docs/verification-v0.7.2.md)
+- [Resultados de verificación](docs/verification-v0.7.3.md)

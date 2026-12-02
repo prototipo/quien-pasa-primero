@@ -121,13 +121,26 @@ with sync_playwright() as p:
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     # New visual symbols: the letter badge is outside the body and the officer is above the route paths.
     page.locator('[data-mode=classic]').click()
-    for i, symbol in [(17,'pedestrian-symbol'),(18,'bicycle-symbol'),(19,'bicycle-symbol'),(36,'bicycle-symbol'),(37,'pedestrian-symbol')]:
+    for i, symbol in [(17,'pedestrian-symbol'),(18,'bicycle-symbol'),(19,'bicycle-symbol'),(36,'bicycle-symbol'),(37,'pedestrian-symbol'),(38,'motorcycle-symbol'),(20,'ambulance-symbol'),(21,'ambulance-symbol')]:
         page.locator('#case-select').select_option(str(i))
         shape=page.locator('#scene .'+symbol);expect(shape).to_be_visible()
         parent=shape.locator('xpath=../..');badge=parent.locator('.participant-id')
-        assert badge.get_attribute('transform')=='translate(36 -35)'
+        assert badge.get_attribute('transform')==('translate(46 -40)' if symbol=='ambulance-symbol' else 'translate(36 -35)')
         a=shape.bounding_box();b=badge.bounding_box()
         assert a['x']+a['width']<=b['x'] or b['x']+b['width']<=a['x'] or a['y']+a['height']<=b['y'] or b['y']+b['height']<=a['y'],i
+    # Bicycle and motorcycle have different structures, not merely different colours.
+    page.locator('#case-select').select_option('18')
+    assert page.locator('.bicycle-tire').count()==2
+    assert page.locator('.motorcycle-symbol').count()==0
+    page.locator('#case-select').select_option('38')
+    assert page.locator('.motorcycle-tank').count()==1
+    assert page.locator('.full-face-helmet').count()==1
+    assert page.locator('.bicycle-symbol').count()==0
+    for i,service in [(20,'urgent'),(21,'ordinary')]:
+        page.locator('#case-select').select_option(str(i))
+        expect(page.locator('.ambulance-symbol')).to_have_attribute('data-service',service)
+        assert page.locator('.medical-symbol').count()==1
+        assert page.locator('.emergency-rays').count()==int(service=='urgent')
     for i in [22,23]:
         page.locator('#case-select').select_option(str(i));expect(page.locator('.officer-symbol')).to_be_visible()
     # Configurable exercises and the separately versioned JSON round trip.

@@ -9,7 +9,8 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT=Path(__file__).resolve().parents[2]
 class QuietHandler(SimpleHTTPRequestHandler):
-    def log_message(self, *_): pass
+    def log_message(self, fmt, *args):
+        print("HTTP:", fmt % args, flush=True)
 
 with TemporaryDirectory() as temp:
     shutil.copytree(ROOT/'dist',Path(temp)/'quien-pasa-primero')
@@ -20,9 +21,30 @@ with TemporaryDirectory() as temp:
             browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),headless=True,args=['--no-sandbox'])
             context=browser.new_context()
             page=context.new_page();errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
+            page.on('console', lambda msg: print('Browser:', msg.type, msg.text, flush=True) if msg.type in ('error','warning') else None)
+            page.on('requestfailed', lambda req: print('Request failed:', req.url, req.failure, flush=True))
             url=f'http://127.0.0.1:{server.server_port}/quien-pasa-primero/'
             # Simulate statistics saved by an earlier release, without a new account or storage key.
-            page.goto(url);page.evaluate("localStorage.setItem('cruces-v1', JSON.stringify({correct:7,total:9}))")
+            page.goto(url)
+            # Do not navigate away while the first registration is still installing.
+            # The application itself must register the worker; the test never registers one.
+            try:
+                page.wait_for_function("""async () => {
+                    const reg = await navigator.serviceWorker.getRegistration();
+                    return reg?.active?.state === 'activated';
+                }""", timeout=45000)
+                page.wait_for_function("navigator.serviceWorker.controller !== null", timeout=15000)
+            except Exception:
+                print('Service worker diagnostic:', page.evaluate("""async () => {
+                    const reg = await navigator.serviceWorker.getRegistration();
+                    return { secure: isSecureContext, scope: reg?.scope,
+                        installing: reg?.installing?.state, waiting: reg?.waiting?.state,
+                        active: reg?.active?.state, controller: navigator.serviceWorker.controller?.scriptURL,
+                        caches: await caches.keys() };
+                }"""), flush=True)
+                raise
+            assert page.evaluate('navigator.serviceWorker.controller.scriptURL') == url + 'sw.js'
+            page.evaluate("localStorage.setItem('cruces-v1', JSON.stringify({correct:7,total:9}))")
             page.reload();expect(page.locator('#score')).to_have_text('7 / 9')
             page.wait_for_function("navigator.serviceWorker.controller !== null")
             page.locator('[data-pick=B]').click();page.locator('[data-pick=A]').click();page.locator('#check').click()

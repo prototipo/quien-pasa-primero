@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.7.3
+
+- Símbolos diferentes para bicicleta y motocicleta; ambulancias reconocibles con señal luminosa activa únicamente en los casos de servicio urgente. Identificadores separados de las figuras, pruebas de estructura y visibilidad.
+- Registro del service worker con errores visibles en consola; la prueba HTTP espera activación y control de la página antes de recargar, con diagnóstico de estados y peticiones si falla. Se conserva la prueba real de recarga sin conexión y el bloqueo de despliegue si falla.
+- Sin cambios en las reglas, geometría ni soluciones del motor.
+
 ## 0.7.2
 
 - Navegación con dos modos excluyentes: editor por plantillas y editor por carriles. Ayuda visible desde el menú principal y conservación de ambos formatos JSON.

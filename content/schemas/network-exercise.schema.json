@@ -17,12 +17,13 @@
     "layout": {
       "enum": [
         "cross",
-        "round"
+        "round",
+        "corridor"
       ]
     },
     "arms": {
       "type": "array",
-      "minItems": 3,
+      "minItems": 2,
       "maxItems": 6,
       "uniqueItems": true,
       "items": {
@@ -39,7 +40,7 @@
     },
     "entries": {
       "type": "array",
-      "minItems": 3,
+      "minItems": 0,
       "maxItems": 8,
       "items": {
         "type": "object",
@@ -121,7 +122,7 @@
           },
           "movementId": {
             "type": "string",
-            "pattern": "^(crossing-[0-3]|move-[0-3]-[01]-(straight|right|left)|round-[0-5]-(enter|continue|exit|outward|inner-continue))$"
+            "pattern": "^(crossing-[0-3]|move-[0-3]-[01]-(straight|right|left)|round-[0-5]-(enter|continue|exit|outward|inner-continue)|corridor-[01])$"
           },
           "kind": {
             "enum": [
@@ -168,6 +169,33 @@
         "type": "integer",
         "minimum": 0,
         "maximum": 3
+      }
+    },
+    "corridor": {
+      "type": "object",
+      "required": [
+        "condition",
+        "orientation"
+      ],
+      "properties": {
+        "condition": {
+          "enum": [
+            "merge",
+            "first0",
+            "first1",
+            "unknown",
+            "work0",
+            "work1",
+            "workStop",
+            "slope0",
+            "slope1"
+          ]
+        },
+        "orientation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        }
       }
     }
   },
@@ -242,6 +270,96 @@
               "maximum": 3
             }
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "layout": {
+            "const": "corridor"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "corridor"
+        ],
+        "properties": {
+          "arms": {
+            "const": [
+              0,
+              2
+            ]
+          },
+          "laneCount": {
+            "const": 1
+          },
+          "entries": {
+            "maxItems": 0
+          },
+          "vehicles": {
+            "maxItems": 2,
+            "items": {
+              "properties": {
+                "movementId": {
+                  "pattern": "^corridor-[01]$"
+                },
+                "kind": {
+                  "enum": [
+                    "car",
+                    "truck",
+                    "moto"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "agent"
+              ]
+            },
+            {
+              "required": [
+                "unpavedArms"
+              ]
+            },
+            {
+              "required": [
+                "lanesByArm"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "properties": {
+          "arms": {
+            "minItems": 3
+          },
+          "entries": {
+            "minItems": 3
+          },
+          "vehicles": {
+            "items": {
+              "properties": {
+                "movementId": {
+                  "not": {
+                    "pattern": "^corridor-"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "not": {
+          "required": [
+            "corridor"
+          ]
         }
       }
     }

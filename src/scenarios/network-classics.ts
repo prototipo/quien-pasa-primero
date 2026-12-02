@@ -1,3 +1,4 @@
+import { createCorridor, type CorridorCondition } from '../network/corridor';
 import { createExercise, type NetworkExercise } from '../network/configurable';
 import type { Kind, Resolution } from '../domain/types';
 export interface NetworkClassic {
@@ -67,4 +68,21 @@ networkClassics.push(
     regulatedExample('Vía pavimentada frente a acceso sin pavimentar',s=>{s.unpavedArms=[3];},[['A','B']]),
     regulatedExample('Amarillo intermitente con STOP',s=>{s.entries[3].light='flash';s.entries[3].sign='stop';},[['A','B']]),
     regulatedExample('Amarillo intermitente frente a verde',s=>{s.entries[0].light='green';s.entries[3].light='flash';},[['A','B']])
+);
+
+function corridorExample(title:string, condition:CorridorCondition, orders:string[][], kinds:Kind[]=['car','car'], status:Resolution['status']='solved'):NetworkClassic {
+    const c=example(title,createCorridor(condition),['corridor-0','corridor-1'],orders,status);
+    c.scenario.vehicles.forEach((v,i)=>{if(kinds[i]!=='car')v.kind=kinds[i];});return c;
+}
+networkClassics.push(
+    corridorExample('Incorporación: ceder al vehículo de la autovía','merge',[['B','A']]),
+    corridorExample('Estrechamiento: A ya ha entrado','first0',[['A','B']]),
+    corridorExample('Estrechamiento: B ya ha entrado','first1',[['B','A']]),
+    corridorExample('Estrechamiento: turismo y camión, uno debe retroceder','unknown',[['B','A']],['car','truck']),
+    corridorExample('Estrechamiento: dos turismos, datos insuficientes','unknown',[],['car','car'],'uncertain'),
+    corridorExample('Obras: personal autoriza sentido 1','work0',[['A']]),
+    corridorExample('Obras: personal autoriza sentido 2','work1',[['B']]),
+    corridorExample('Obras: ambos sentidos detenidos','workStop',[[]]),
+    corridorExample('Pendiente: A asciende sin apartadero previo','slope0',[['A','B']]),
+    corridorExample('Pendiente: B asciende sin apartadero previo','slope1',[['B','A']])
 );

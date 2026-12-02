@@ -1,3 +1,4 @@
+import { createCorridor, corridorMovement, type CorridorCondition } from '../network/corridor';
 import { agent, kind, crossing, isRound, twoLanes } from '../domain/constants';
 import type { Scenario } from '../domain/types';
 import { validate } from '../domain/validate';
@@ -23,4 +24,21 @@ export function copyBasicCrossing(s: Scenario): NetworkExercise | null {
     if (a.error !== undefined || b.error !== undefined) return null;
     const signature = (r: typeof a) => JSON.stringify([r.status, [...r.allowed].sort(), r.blocked.map(x => x.id).sort(), r.edges.map(x => `${x.from}>${x.to}`).sort(), r.unknown.map(x => [x.a,x.b].sort().join(':')).sort(), [...r.stops].sort(), r.orders.map(o => o.join(',')).sort()]);
     return signature(a) === signature(b) ? network : null;
+}
+
+/** Additional lossless migration of the bounded corridor exercises. */
+export function copyBasicScenario(s:Scenario):NetworkExercise|null {
+    if(!s.extension)return copyBasicCrossing(s);
+    if(validate(s))return null;
+    const {type,variant,d}=s.extension;
+    const map:Record<string,CorridorCondition>={firstA:'first0',firstB:'first1',truck:'unknown',workA:'work0',workB:'work1',slope:'slope0'};
+    const condition=type==='merge'&&variant==='right'?'merge':type==='narrow'&&Object.hasOwn(map,variant)?map[variant]:null;
+    if(!condition)return null;
+    const net=createCorridor(condition,d);
+    net.vehicles=s.cars.map(c=>({id:c.id,movementId:corridorMovement(c.id==='A'?0:1),...(kind(c)==='car'?{}:{kind:kind(c)})}));
+    if(validateExercise(net))return null;
+    const a=solve(s),b=solveExercise(net);
+    if(a.error!==undefined||b.error!==undefined)return null;
+    const signature=(r:typeof a)=>JSON.stringify([r.status,[...r.allowed].sort(),r.blocked.map(x=>x.id).sort(),r.edges.map(x=>`${x.from}>${x.to}`).sort(),r.unknown.map(x=>[x.a,x.b].sort().join(':')).sort(),[...r.stops].sort(),r.orders.map(o=>o.join(',')).sort()]);
+    return signature(a)===signature(b)?net:null;
 }

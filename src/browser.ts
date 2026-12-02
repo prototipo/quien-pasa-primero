@@ -1,7 +1,7 @@
 import * as engine from './index';
 import { startNetworkEditor } from './ui/network-editor';
 import { start } from './ui/controller';
-import { copyBasicCrossing } from './ui/editor-conversion';
+import { copyBasicScenario } from './ui/editor-conversion';
 import type { Scenario } from './domain/types';
 // Compatibility for browser tests and existing educational integrations.
 Object.assign(window, { Cruces: engine });
@@ -19,14 +19,14 @@ toggle.onchange = () => {
     basic.suspend();
     advanced.openAdvanced();
     if (!openedAdvanced) {
-        const copy = copyBasicCrossing(basic.getDraft());
+        const copy = copyBasicScenario(basic.getDraft());
         if (copy) { advanced.importNetwork(copy); report('Se ha copiado el cruce básico. Puedes cambiar los carriles sin perder el borrador original.'); }
         else report('Esta situación no se puede trasladar al modo avanzado. Se ha abierto un ejemplo sin modificar tu borrador básico.');
         openedAdvanced = true;
     }
 };
 document.getElementById('copy-basic')!.onclick = () => {
-    const copy = copyBasicCrossing(basic.getDraft());
+    const copy = copyBasicScenario(basic.getDraft());
     if (!copy) { report('Este cruce básico no se puede copiar sin perder información o cambiar su solución. Tu borrador avanzado no se ha modificado.', true); return; }
     if (!confirm('¿Sustituir el borrador avanzado por una copia del cruce básico?')) return;
     advanced.importNetwork(copy);

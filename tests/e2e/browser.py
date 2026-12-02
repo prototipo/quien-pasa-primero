@@ -172,6 +172,26 @@ with sync_playwright() as p:
             for id in r['orders'][0]:page.locator(f'[data-net-pick={id}]').click()
         page.locator('#network-check').click()
         expect(page.locator('#network-feedback')).to_contain_text('Respuesta correcta')
+    # Corridor geometry, independent vehicle types, orders and JSON roundtrip.
+    page.locator('#network-preset').select_option('40')
+    expect(page.locator('#network-layout')).to_have_value('corridor')
+    expect(page.locator('#network-context')).to_contain_text('retroceder')
+    expect(page.locator('#network-drawing .corridor-road')).to_be_visible()
+    page.locator('[data-net-pick=B]').click();page.locator('[data-net-pick=A]').click()
+    page.locator('#network-check').click();expect(page.locator('#network-feedback')).to_contain_text('Respuesta correcta')
+    expect(page.locator('#network-replay')).to_be_disabled()
+    page.locator('#corridor-condition').select_option('work1')
+    page.locator('#corridor-orientation').select_option('2')
+    page.locator('[data-net-pick=B]').click();page.locator('#network-check').click()
+    expect(page.locator('#network-feedback')).to_contain_text('Respuesta correcta')
+    with page.expect_download() as downloaded:page.locator('#network-export').click()
+    saved_corridor=downloaded.value.path()
+    page.locator('#network-layout').select_option('cross')
+    page.locator('#editor-import').set_input_files(saved_corridor)
+    expect(page.locator('#corridor-condition')).to_have_value('work1')
+    expect(page.locator('#corridor-orientation')).to_have_value('2')
+    page.locator('#network-random').click();expect(page.locator('#network-layout')).to_have_value('corridor')
+    page.locator('#network-layout').select_option('cross')
     # Officer, temporary barrier and road surface, including JSON roundtrip.
     page.locator('#network-preset').select_option('29')
     expect(page.locator('#network-agent')).to_have_value('ns')
@@ -265,5 +285,5 @@ with sync_playwright() as p:
     expect(page.locator('#scene')).to_be_visible()
     assert page.locator('.tabs button.active').count()==1
     assert not errors,errors
-    print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop, new symbols, 37 network presets and regulation, direct selection, replay, asymmetric/multilane JSON roundtrip, unified editor, safe transfer and common importer: OK')
+    print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop, new symbols, 47 network presets, corridors and regulation, direct selection, replay, asymmetric/multilane JSON roundtrip, unified editor, safe transfer and common importer: OK')
     browser.close()

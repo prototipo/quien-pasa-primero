@@ -18,3 +18,5 @@ export { createExercise, validateExercise, buildExercise, solveExercise, randomE
 export type * from './network/configurable';
 
 export { networkClassics } from './scenarios/network-classics';
+export { createCorridor, randomCorridor, corridorConditions, corridorMovement } from './network/corridor';
+export type * from './network/corridor';

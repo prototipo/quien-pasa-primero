@@ -1,3 +1,4 @@
+import { corridorConditions, createCorridor, type CorridorCondition } from '../network/corridor';
 import { createExercise, buildExercise, validateExercise, solveExercise, randomExercise, randomUsersExercise, randomRegulatedExercise, movementsForKind, movementLabel, possibleTurns, entryCount, type NetworkExercise, type Layout } from '../network/configurable';
 import { DIRNAME, LIGHTS, SIGNS, TURNS, KINDS, kind } from '../domain/constants';
 import type { Agent, Kind, Light, Sign, Turn } from '../domain/types';
@@ -31,18 +32,23 @@ export function startNetworkEditor() {
         const match = networkClassics.findIndex(c => JSON.stringify(c.scenario) === JSON.stringify(s));
         select('network-preset').value = match < 0 ? '' : String(match);
         select('network-layout').value = s.layout;
-        const round = s.layout === 'round';
-        select('network-arms').innerHTML = options(round ? [3, 4, 5, 6].map(n => [String(n), `${n} accesos`]) : [['4', 'Cuatro accesos'], ...DIRNAME.map((n, d): [
+        const round = s.layout === 'round', corridor = s.layout === 'corridor';
+        el('network-context').hidden=!corridor;
+        el('network-context').textContent=corridor?corridorConditions[s.corridor!.condition]+'.':'';
+        select('network-arms').disabled = corridor;
+        select('network-arms').innerHTML = corridor ? options([['2','Dos trayectorias']], '2') : options(round ? [3, 4, 5, 6].map(n => [String(n), `${n} accesos`]) : [['4', 'Cuatro accesos'], ...DIRNAME.map((n, d): [
                 string,
                 string
             ] => ['t' + d, `En T · sin ${n.toLowerCase()}`])], round ? String(s.arms.length) : s.arms.length === 4 ? '4' : 't' + [0, 1, 2, 3].find(d => !s.arms.includes(d)));
         select('network-lanes').value = String(s.laneCount);
-        select('network-lanes').disabled = false;
+        select('network-lanes').disabled = corridor;
         el('network-lane-label').textContent=round?'Carriles circulares':'Carriles por sentido (todos)';
-        el('network-arm-lanes').hidden=round;
-        el('network-arm-lanes').innerHTML=round?'':s.arms.map((d,i)=>`<label>${DIRNAME[d]}<select data-net-arm="${i}">${options([['1','Un carril'],['2','Dos carriles']],String(entryCount(s,d)))}</select></label>`).join('');
+        el('network-arm-lanes').hidden=round||corridor;
+        el('network-arm-lanes').innerHTML=round||corridor?'':s.arms.map((d,i)=>`<label>${DIRNAME[d]}<select data-net-arm="${i}">${options([['1','Un carril'],['2','Dos carriles']],String(entryCount(s,d)))}</select></label>`).join('');
         el('network-regulation').hidden=round;
-        el('network-regulation').innerHTML=round?'':`<label>Agente de circulación<select id="network-agent">${options([['none','Sin agente'],['ns','Permite norte-sur'],['ew','Permite este-oeste'],['all','Brazo levantado: todos detenidos']],s.agent??'none')}</select></label><div><strong>Accesos sin pavimentar</strong>${s.arms.map(d=>`<label class="checkrow"><input type="checkbox" data-net-surface="${d}" ${s.unpavedArms?.includes(d)?'checked':''}>${DIRNAME[d]}</label>`).join('')}</div>`;
+        el('network-regulation').innerHTML=corridor?`<label>Situación del tramo<select id="corridor-condition">${options(Object.entries(corridorConditions),s.corridor!.condition)}</select></label><label>Orientación<select id="corridor-orientation">${options(DIRNAME.map((name,i)=>[String(i),name]),String(s.corridor!.orientation))}</select></label><p class="muted small">${esc(corridorConditions[s.corridor!.condition])}. Modelo local: un vehículo por trayectoria; no se calculan velocidades ni maniobras de marcha atrás.</p>`:round?'':`<label>Agente de circulación<select id="network-agent">${options([['none','Sin agente'],['ns','Permite norte-sur'],['ew','Permite este-oeste'],['all','Brazo levantado: todos detenidos']],s.agent??'none')}</select></label><div><strong>Accesos sin pavimentar</strong>${s.arms.map(d=>`<label class="checkrow"><input type="checkbox" data-net-surface="${d}" ${s.unpavedArms?.includes(d)?'checked':''}>${DIRNAME[d]}</label>`).join('')}</div>`;
+        el('network-controls-heading').hidden=corridor;
+        el('network-controls').hidden=corridor;
         el('network-controls').innerHTML = s.entries.map((e, i) => `<div class="approach"><h4>${round ? `Acceso ${e.dir + 1}` : DIRNAME[e.dir] + ' · carril ' + (e.lane + 1)}</h4><label>Señal<select data-net-sign="${i}">${options(Object.entries(SIGNS).filter(([v]) => !round || v !== 'priority'), e.sign)}</select></label>${round ? '' : `<label>Semáforo<select data-net-light="${i}">${options(Object.entries(LIGHTS).filter(([v]) => ['none', 'off', 'red', 'green', 'amber','flash'].includes(v)), e.light)}</select></label><div>${possibleTurns(s.arms, entryCount(s,e.dir), e.dir, e.lane).map(t => `<label class="checkrow"><input type="checkbox" data-net-turn="${i}:${t}" ${e.turns.includes(t) ? 'checked' : ''}>${TURNS[t]}</label>`).join('')}</div>`}<label class="checkrow"><input type="checkbox" data-net-closed="${i}" ${e.temporaryClosed?'checked':''}>Carril cerrado por barrera de obras</label></div>`).join('');
         const moves = buildExercise(s).network.movements;
         const occupied = new Set(s.vehicles.map(v => moves.find(m => m.id === v.movementId)!.fromLane));
@@ -64,7 +70,9 @@ export function startNetworkEditor() {
     (el('network-overlay') as HTMLInputElement).onchange = redraw;
     panel.addEventListener('change', ev => { const t = ev.target; if (!(t instanceof HTMLInputElement || t instanceof HTMLSelectElement))
         return; const d = t.dataset;
-    if(t.id==='network-agent') { const a=t.value as Agent;if(a==='none')delete s.agent;else s.agent=a;update(); }
+    if(t.id==='corridor-condition') { s.corridor!.condition=t.value as CorridorCondition;update(); }
+    else if(t.id==='corridor-orientation') { s.corridor!.orientation=Number(t.value);update(); }
+    else if(t.id==='network-agent') { const a=t.value as Agent;if(a==='none')delete s.agent;else s.agent=a;update(); }
     else if(d.netSurface!==undefined && t instanceof HTMLInputElement){const v=+d.netSurface; const dirs=new Set(s.unpavedArms??[]);if(t.checked)dirs.add(v);else dirs.delete(v);if(dirs.size)s.unpavedArms=[...dirs].sort();else delete s.unpavedArms;update();}
     else if(d.netClosed!==undefined && t instanceof HTMLInputElement){const e=s.entries[+d.netClosed];if(t.checked)e.temporaryClosed=true;else delete e.temporaryClosed;update();}
     else if (d.netArm !== undefined) {
@@ -140,7 +148,7 @@ export function startNetworkEditor() {
     } if (!s.vehicles.length) {
         el('network-feedback').textContent = 'Añade al menos un vehículo.';
         return;
-    } const good = r.status === 'solved' ? !uncertain && r.orders.some(o => o.join() === order.join()) : uncertain; lastValid=good&&r.status==='solved'&&order.length?[...order]:null;(el('network-replay') as HTMLButtonElement).disabled=!lastValid; el('network-feedback').innerHTML = `<h4 class="${good ? 'good' : 'bad'}">${good ? 'Respuesta correcta' : 'Revisa tu respuesta'}</h4><p>${r.status === 'solved' ? `Orden válido de ejemplo: ${r.orders[0].join(' → ') || 'Ningún vehículo puede avanzar'}. (${r.orders.length} secuencias admitidas).` : r.status === 'cycle' ? 'Dependencia circular: no hay orden completo.' : 'El modelo no determina un orden completo para estos conflictos.'}</p>${r.edges.map(e => `<p>${esc(e.from)} antes de ${esc(e.to)}: ${esc(e.why)} (${esc(e.ref)})</p>`).join('')}${r.unknown.map(e => `<p>${esc(e.a)} / ${esc(e.b)}: ${esc(e.why)}</p>`).join('')}${r.blocked.map(e => `<p>${esc(e.id)}: ${esc(e.why)}</p>`).join('')}${r.stops.length ? `<p>STOP: ${r.stops.join(', ')} deben detenerse.</p>` : ''}`; };
+    } const good = r.status === 'solved' ? !uncertain && r.orders.some(o => o.join() === order.join()) : uncertain; lastValid=good&&r.status==='solved'&&order.length&&s.corridor?.condition!=='unknown'?[...order]:null;(el('network-replay') as HTMLButtonElement).disabled=!lastValid; el('network-feedback').innerHTML = `<h4 class="${good ? 'good' : 'bad'}">${good ? 'Respuesta correcta' : 'Revisa tu respuesta'}</h4><p>${r.status === 'solved' ? `Orden válido de ejemplo: ${r.orders[0].join(' → ') || 'Ningún vehículo puede avanzar'}. (${r.orders.length} secuencias admitidas).` : r.status === 'cycle' ? 'Dependencia circular: no hay orden completo.' : 'El modelo no determina un orden completo para estos conflictos.'}</p>${r.edges.map(e => `<p>${esc(e.from)} antes de ${esc(e.to)}: ${esc(e.why)} (${esc(e.ref)})</p>`).join('')}${r.unknown.map(e => `<p>${esc(e.a)} / ${esc(e.b)}: ${esc(e.why)}</p>`).join('')}${r.blocked.map(e => `<p>${esc(e.id)}: ${esc(e.why)}</p>`).join('')}${r.stops.length ? `<p>STOP: ${r.stops.join(', ')} deben detenerse.</p>` : ''}${s.corridor?.condition==='unknown'?'<p>No se anima este encuentro: es necesario representar antes la marcha atrás de uno de los vehículos.</p>':''}`; };
     el('network-export').onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = 'red-circulacion.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
     function importNetwork(data: unknown) {
         const error = validateExercise(data);

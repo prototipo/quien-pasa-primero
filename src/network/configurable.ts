@@ -1,3 +1,4 @@
+import { buildCorridor, validateCorridor, solveCorridor, createCorridor, corridorKinds, corridorLabel, randomCorridor, type Corridor } from './corridor';
 import { destination, DIRNAME, TURNS, KINDS, kind, crossing, activeLight } from '../domain/constants';
 import type { Agent, Control, Kind, Light, Participant, Resolution, Result, Scenario, Sign, Turn } from '../domain/types';
 import { userPriority } from '../rules/network-users';
@@ -7,7 +8,7 @@ import { movementConflict } from './geometry';
 import { validateNetworkScene } from './validate';
 import type { Movement, NetworkScene, Point, RoadLane } from './types';
 // A deliberately bounded teaching model. No real distances or signal timings.
-export type Layout = 'cross' | 'round';
+export type Layout = 'cross' | 'round' | 'corridor';
 export interface Entry {
     dir: number;
     lane: number;
@@ -26,6 +27,7 @@ export interface Vehicle {
 export interface NetworkExercise {
     schemaVersion: 1;
     layout: Layout;
+    corridor?: Corridor;
     arms: number[];
     laneCount: 1 | 2;
     /** Optional per-arm counts for crossings, in the order of arms. */
@@ -51,6 +53,7 @@ export function possibleTurns(arms: number[], count: 1 | 2, d: number, l: number
     return turns.filter(t => arms.includes(destination(d, t)) && (count === 1 || t === 'straight' || (t === 'right' && l === 0) || (t === 'left' && l === 1)));
 }
 export function createExercise(layout: Layout = 'cross', arms: number[] = layout === 'cross' ? [0, 1, 2, 3] : [0, 1, 2, 3, 4], laneCount: 1 | 2 = 1, lanesByArm?: (1 | 2)[]): NetworkExercise {
+    if (layout === 'corridor') return createCorridor();
     const s: NetworkExercise = { schemaVersion: 1, layout, arms: [...arms], laneCount, entries: [], vehicles: [] };
     if (layout === 'cross' && lanesByArm) s.lanesByArm = [...lanesByArm];
     s.entries = arms.flatMap(dir => Array.from({ length: entryCount(s, dir) }, (_, lane) => ({ dir, lane, sign: layout === 'round' ? 'yield' : 'none', light: 'none', turns: layout === 'round' ? ['right'] : possibleTurns(arms, entryCount(s, dir), dir, lane) } as Entry)));
@@ -58,9 +61,11 @@ export function createExercise(layout: Layout = 'cross', arms: number[] = layout
 }
 const obj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 export function validateExercise(x: unknown): string | null {
-    if (!obj(x) || x.schemaVersion !== 1 || (x.layout !== 'cross' && x.layout !== 'round') || !Array.isArray(x.arms) || !Array.isArray(x.entries) || !Array.isArray(x.vehicles) || typeof x.laneCount !== 'number' || ![1, 2].includes(x.laneCount))
+    if (!obj(x) || x.schemaVersion !== 1 || (x.layout !== 'cross' && x.layout !== 'round' && x.layout !== 'corridor') || !Array.isArray(x.arms) || !Array.isArray(x.entries) || !Array.isArray(x.vehicles) || typeof x.laneCount !== 'number' || ![1, 2].includes(x.laneCount))
         return 'Formato de ejercicio de red no admitido.';
     const s = x as unknown as NetworkExercise;
+    if(s.layout === 'corridor') return validateCorridor(s);
+    if(s.corridor !== undefined) return 'Configuración de tramo fuera de su geometría.';
     if (s.arms.length < 3 || s.arms.length > (s.layout === 'round' ? 6 : 4) || new Set(s.arms).size !== s.arms.length || s.arms.some(d => !Number.isInteger(d) || d < 0 || d >= (s.layout === 'round' ? s.arms.length : 4)) || s.arms.some((d, i) => i > 0 && d <= s.arms[i - 1]))
         return 'Accesos o número de carriles no admitidos.';
     if (s.lanesByArm !== undefined && (s.layout !== 'cross' || !Array.isArray(s.lanesByArm) || s.lanesByArm.length !== s.arms.length || s.lanesByArm.some(n => n !== 1 && n !== 2) || Math.max(...s.lanesByArm) !== s.laneCount))
@@ -106,6 +111,7 @@ const polar = (r: number, a: number): Point => [r * Math.cos(a), r * Math.sin(a)
 function curve(a: Point, b: Point, c: Point, d: Point): Point[] { return Array.from({ length: 33 }, (_, i) => { const t = i / 32, u = 1 - t; return [u ** 3 * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t ** 3 * d[0], u ** 3 * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t ** 3 * d[1]]; }); }
 const arc = (r: number, a: number, b: number): Point[] => Array.from({ length: 25 }, (_, i) => polar(r, a + (b - a) * i / 24));
 export function buildExercise(s: NetworkExercise): NetworkScene {
+    if(s.layout==='corridor') return buildCorridor(s);
     const network: NetworkScene['network'] = { schemaVersion: 1, nodes: [], lanes: [], movements: [] };
     const add = (id: string, road: string, points: Point[], control: Control = neutral) => { const from = id + '-start', to = id + '-end'; network.nodes.push({ id: from, point: points[0] }, { id: to, point: points.at(-1)! }); network.lanes.push({ id, road, from, to, points, control: { ...control } }); };
     const move = (id: string, fromLane: string, toLane: string, turn: Turn, points: Point[]) => network.movements.push({ id, fromLane, toLane, turn, points });
@@ -161,6 +167,7 @@ export function buildExercise(s: NetworkExercise): NetworkScene {
     return { network, participants: s.vehicles.map(v => ({ ...v, kind: kind(v) })) };
 }
 export function movementAdmitted(s: NetworkExercise, k: Kind, m: Movement): boolean {
+    if(s.layout==='corridor')return corridorKinds.includes(k);
     if (crossing({kind:k})) return s.layout === 'cross' && m.id.startsWith('crossing-');
     if (m.id.startsWith('crossing-')) return false;
     if (k === 'tram') return s.layout === 'cross' && s.laneCount === 1 && m.turn === 'straight';
@@ -173,6 +180,7 @@ export function movementsForKind(s: NetworkExercise, k: Kind): Movement[] {
     return buildExercise(scene).network.movements.filter(m=>movementAdmitted(s,k,m));
 }
 export function movementLabel(s: NetworkExercise, m: Movement): string {
+    if(s.layout==='corridor')return corridorLabel(s,Number(m.id.at(-1)));
     const parts = m.id.split('-'), d = Number(parts[1]);
     if (m.id.startsWith('crossing-')) return `${DIRNAME[d]} · cruzar transversalmente`;
     if (s.layout === 'round')
@@ -185,6 +193,7 @@ export function solveExercise(s: NetworkExercise): Result {
     const error = validateExercise(s);
     if (error)
         return { error };
+    if(s.layout==='corridor')return solveCorridor(s);
     const { network } = buildExercise(s), moves = new Map(network.movements.map(m => [m.id, m])), lanes = new Map(network.lanes.map(l => [l.id, l]));
     const officer = s.agent !== undefined && s.agent !== 'none';
     // Transverse users and groups already crossing need individual agent orders.
@@ -303,6 +312,7 @@ export function solveExercise(s: NetworkExercise): Result {
     return r;
 }
 export function randomExercise(rng: () => number = Math.random, layout: Layout = rng() < .5 ? 'cross' : 'round'): NetworkExercise {
+    if(layout==='corridor')return randomCorridor(rng);
     const n = 3 + Math.floor(rng() * (layout === 'round' ? 4 : 2)), missing = Math.floor(rng() * 4), arms = layout === 'round' ? Array.from({ length: n }, (_, i) => i) : [0, 1, 2, 3].filter(d => n === 4 || d !== missing), count = rng() < .5 ? 2 : 1, perArm = layout === 'cross' && rng() < .5 ? arms.map((): 1|2 => rng() < .5 ? 1 : 2) : undefined, s = createExercise(layout, arms, perArm ? Math.max(...perArm) as 1|2 : count, perArm);
     if (layout === 'cross') {
         const phase = rng() < .5, axis = Math.floor(rng() * 2);

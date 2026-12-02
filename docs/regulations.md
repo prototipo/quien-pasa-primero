@@ -30,3 +30,12 @@ Revisión del [RGC, texto consolidado](https://www.boe.es/buscar/act.php?id=BOE-
 ## Regulación en redes (v0.7.6)
 
 Consultado el [texto consolidado del RGC](https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514) el 2 de diciembre de 2026. Art. 133 y anexo I, apartado 1: preferencia de las órdenes de agentes; art. 68.1: obligatoriedad de las órdenes de agentes también para vehículos prioritarios; art. 57.1.a: prioridad de la vía pavimentada en ausencia de señal reguladora; anexo I, 4.2.d–e: cautela y obligación de respetar otras señales de detención con amarillo intermitente, paso con verde sujeto a excepciones; art. 60.2 y 133: circulación por el lugar señalado durante obras y preeminencia del balizamiento circunstancial. El cierre se representa como una barrera física, no como una orden que puede anularse por un semáforo. Se conserva el modelo estático y la revisión profesional pendiente.
+
+## Tramos especiales (v0.7.7)
+
+- Art. 57.1.d y arts. 72–73: incorporación en conflicto con tráfico que circula por la autovía; el vehículo que se incorpora debe ceder y el otro facilitarlo cuando pueda. No se modelan decisiones dependientes de velocidad o distancia.
+- Art. 60.1: estrechamiento sin señalización, prioridad de quien ya entró; en caso de duda y necesidad de retroceder se aplica el art. 62.1. Se limita la clasificación a camión, turismo y motocicleta; si faltan criterios de desempate no se atribuye prioridad.
+- Art. 60.5: se obedece al personal de obras. Se representa un único sentido autorizado o ambos detenidos, sin fases temporales.
+- Art. 63: tramo estrecho con pendiente del 8 %; se presupone que el ascendente no dispone de un apartadero al que pueda llegar antes.
+
+Fuente: [Reglamento General de Circulación, BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514), consultado el 2 de diciembre de 2026.

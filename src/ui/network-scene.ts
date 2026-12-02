@@ -18,7 +18,7 @@ export function vehiclePath(l: RoadLane, m: Movement, exit?: RoadLane): Point[] 
     const start: Point = [end[0]-dx/d*Math.min(43,d),end[1]-dy/d*Math.min(43,d)];
     const path = [...(l.road==='ring' ? p.slice(Math.floor(p.length/2)) : [start,end]), ...m.points.slice(1)];
     // Continue into the destination road so the arrow is aligned with the exit lane.
-    if (exit && m.id.startsWith('move-')) {
+    if (exit && (m.id.startsWith('move-')||m.id.startsWith('corridor-'))) {
         const a = exit.points[0], b = exit.points[1], dx = b[0]-a[0], dy = b[1]-a[1];
         const d = Math.hypot(dx,dy), k = Math.min(42,d)/d;
         path.push([a[0]+k*dx,a[1]+k*dy]);
@@ -43,7 +43,20 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
     const { network } = buildExercise(s), moves = new Map(network.movements.map(m => [m.id, m])), lanes = new Map(network.lanes.map(l => [l.id, l]));
     let out = '<svg viewBox="-255 -235 510 470" role="img" aria-label="Red de carriles y trayectorias"><defs><marker id="network-arrow" markerWidth="5" markerHeight="5" refX="5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#f5f4e3"/></marker></defs><rect x="-255" y="-235" width="510" height="470" fill="#b8cdb2"/>';
     const draw = (pts: Point[], stroke: string, width: number, extra = '') => `<polyline points="${line(pts)}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
-    if (s.layout === 'cross') {
+    if (s.layout === 'corridor') {
+        const {condition,orientation}=s.corridor!;
+        out+=`<g transform="rotate(${90*orientation})" class="corridor-road">`;
+        if(condition==='merge') {
+            out+='<path d="M-91 -235H55V235H-46V100L-91 0Z" fill="#485459"/><path d="M55 -235V235 M-46 100V235 M-91 -235V0L-46 100" fill="none" stroke="#e7e8d9" stroke-width="2"/><path d="M0 -235V235 M-46 -235V100" stroke="#e7e8d9" stroke-dasharray="11 8" fill="none"/>';
+        } else {
+            out+='<path d="M-47 -235H47V-115L18 -70V70L47 115V235H-47V115L-18 70V-70L-47 -115Z" fill="#485459" stroke="#e7e8d9" stroke-width="2"/><path d="M0 -235V-115 M0 115V235" stroke="#e7e8d9" stroke-dasharray="10 7"/>';
+            if(condition.startsWith('work'))for(const y of [-73,73])out+=`<g transform="translate(32 ${y})"><rect x="-9" y="-6" width="18" height="12" fill="white" stroke="#533"/><path d="M-8 5L0 -5 M1 5L9 -5" stroke="#d34d37" stroke-width="5"/></g>`;
+        }
+        out+='</g>';
+        const label=condition==='merge'?'INCORPORACIÓN':condition.startsWith('work')?'OBRAS':condition.startsWith('slope')?'PENDIENTE 8 %':'ESTRECHAMIENTO';
+        out+=`<text x="-240" y="-215" font-size="11" fill="#243b35" font-weight="bold">${label}</text>`;
+        for(const m of network.movements){const l=lanes.get(m.fromLane)!,role=Number(m.id.at(-1)),label=condition==='merge'?(role===0?'Aceleración':'Vía principal'):`Sentido ${role+1}`;const p=l.points[0],a=orientation*Math.PI/2,offset=condition==='merge'?(role===0?-37:37):(role===0?-60:60);const x=p[0]+offset*Math.cos(a),y=p[1]+offset*Math.sin(a);out+=`<text x="${x}" y="${y-8}" text-anchor="middle" font-size="10" fill="white" stroke="#485459" stroke-width="3" paint-order="stroke">${label}</text>`;}
+    } else if (s.layout === 'cross') {
         const w = crossWidth(s.laneCount);
         out += `<rect x="${-w}" y="${-w}" width="${2 * w}" height="${2 * w}" fill="#485459"/>`;
         for (const d of s.arms) {
@@ -108,19 +121,20 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[]) {
         for (const n of network.nodes)
             out += `<circle cx="${n.point[0]}" cy="${n.point[1]}" r="3" fill="white" stroke="#20584b"/>`;
     }
-    let cars = '';
+    let cars = '', corridorOutlines='', corridorArrows='';
     for (const v of s.vehicles) {
         const m = moves.get(v.movementId)!, l = lanes.get(m.fromLane)!;
         const path=participantPath(l,m,lanes.get(m.toLane),kind(v)), pose=poseAt(path,0), start:Point=[pose.x,pose.y];
         const c = colors[v.id.charCodeAt(0) - 65];
         const marker = `network-route-${v.id}`;
         out += `<defs><marker id="${marker}" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="13" refX="13" refY="6.5" orient="auto"><path d="M1 1L13 6.5L1 12Z" fill="${c}" stroke="#faf8eb" stroke-width="1.1" stroke-linejoin="round"/></marker></defs>`;
-        out += draw(path, '#faf8eb', 5.2, 'opacity=".84" pointer-events="none"');
-        out += draw(path, c, 3.1, `data-network-route="${v.id}" stroke-dasharray="7 4" marker-end="url(#${marker})" pointer-events="none"`);
+        const outline=draw(path, '#faf8eb', 5.2, 'opacity=".84" pointer-events="none"');
+        const arrow=draw(path, c, 3.1, `data-network-route="${v.id}" stroke-dasharray="7 4" marker-end="url(#${marker})" pointer-events="none"`);
+        if(s.layout==='corridor'){corridorOutlines+=outline;corridorArrows+=arrow;}else out+=outline+arrow;
         const angle = pose.angle;
         const k=kind(v), custom= k==='ped'||k==='pedTurn'?pedestrianSymbol(c):specialVehicleSymbol(k,c)??(k==='tram'?`<g class="tram-symbol"><rect x="-11" y="-32" width="22" height="64" rx="5" fill="${c}" stroke="white"/><path d="M-8 -21 H8 M-8 0 H8 M-8 21 H8" stroke="#263b3c" stroke-width="5"/></g>`:k==='truck'?`<g class="truck-symbol"><rect x="-12" y="-30" width="24" height="60" rx="4" fill="${c}" stroke="white"/><rect x="-10" y="-27" width="20" height="37" fill="#e6e9e1"/><rect x="-10" y="16" width="20" height="10" fill="#243f45"/></g>`:undefined);
         const body=custom??`<rect x="-10" y="-20" width="20" height="40" rx="5" fill="${c}" stroke="#24383a" stroke-width="1.5"/><path d="M-7 -11H7L6 -4H-6Z M-6 7H6L7 12H-7Z" fill="#263a43"/><path d="M-7 17h4 m6 0h4" stroke="#fff4cb" stroke-width="2.5"/>`;
         cars += `<g data-network-car="${v.id}" class="svgcar" tabindex="0" role="button" aria-label="Seleccionar ${KINDS[k]} ${v.id}" aria-pressed="${order.includes(v.id)}" transform="translate(${start[0]} ${start[1]})"><g data-network-body transform="rotate(${angle})">${body}</g><g class="participant-id" transform="${custom?(['ambulance','urgent'].includes(k)?'translate(46 -40)':'translate(36 -35)'):''}"><circle r="9" fill="${c}" stroke="white"/><text y="4" text-anchor="middle" fill="${v.id === 'C' ? '#222' : 'white'}" font-size="11" font-weight="bold">${v.id}</text></g>${order.includes(v.id) ? `<circle cx="15" cy="-15" r="8" fill="white"/><text x="15" y="-12" text-anchor="middle" font-size="10" font-weight="bold">${order.indexOf(v.id) + 1}</text>` : ''}</g>`;
     }
-    return out + officerSymbol(s.agent??'none') + cars + '</svg>';
+    return out + corridorOutlines + corridorArrows + officerSymbol(s.agent??'none') + cars + '</svg>';
 }

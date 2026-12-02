@@ -28,3 +28,7 @@ Para el giro derecho del cruce ortogonal, los dos controles de la curva cúbica 
 ## Regulación v0.7.6
 
 El formato `NetworkExercise` incorpora `agent` (opcional: `none`, `ns`, `ew`, `all`), `unpavedArms` (opcional, lista de accesos), `entries[].temporaryClosed` (opcional, barrera física) y el valor `flash` para `entries[].light`. No se requieren cambios a los JSON anteriores. El motor evalúa primero la imposibilidad física de atravesar una barrera, después las órdenes del agente y luego la señalización aplicable. La superficie se traslada al control del carril de entrada. Las reglas de precedencia se aplican después de excluir los participantes bloqueados; se mantienen los resultados inciertos cuando faltan datos. El control de un agente se restringe a cruces ortogonales y el modelo no representa órdenes individuales a pasos transversales ni grupos ya en el cruce.
+
+## Tramos especiales (v0.7.7)
+
+`layout: "corridor"` tiene una configuración explícita `corridor: {condition, orientation}`. Dos movimientos dirigidos `corridor-0` y `corridor-1` conectan sus carriles de entrada y salida. En la incorporación comparten el carril de salida; en el estrechamiento se intersectan en el tramo común. Los roles no dependen de la letra del vehículo ni del orden de almacenamiento. `arms: [0,2]`, `laneCount: 1` y `entries: []` son valores reservados para este subtipo; no se usan como accesos ortogonales ni como señales. Se mantiene `schemaVersion: 1` para que los archivos anteriores sigan siendo legibles; las versiones antiguas no pueden abrir el nuevo subtipo.

@@ -1,10 +1,16 @@
-# ¿Quién pasa primero? — v0.7.6
+# ¿Quién pasa primero? — v0.7.7
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.7.6
+## Versión 0.7.7
+
+Tercera etapa de la unificación: se añade la geometría «Estrechamiento o incorporación» a las opciones avanzadas del editor. La red contiene dos trayectorias dirigidas que comparten un tramo estrecho o una salida en una incorporación; se configuran el supuesto normativo, la orientación y los tipos de vehículos. Diez ejercicios nuevos (47 de red en total) y generador aleatorio reproducible. Se pueden copiar desde el editor básico las siete variantes antiguas de estrechamientos e incorporaciones en sus cuatro orientaciones si sus soluciones coinciden. Se mantiene la importación de los formatos anteriores.
+
+Se representan encuentros locales de hasta dos turismos, camiones o motocicletas. No se simulan velocidades, distancias reales, huecos de incorporación, colas ni marchas atrás. En el supuesto de duda sobre la entrada al estrechamiento y obligación de retroceder se aplica el orden por tipo; cuando faltan datos adicionales (por ejemplo, dos vehículos del mismo tipo), no se atribuye una prioridad. No se anima ese encuentro porque falta modelar la marcha atrás. Las obras se limitan a la regulación explícita por sentido. La gran pendiente se presupone del 8 % sin apartadero previo accesible. Las restantes señales y combinaciones con otros participantes permanecen fuera de este modelo. Los ejercicios clásicos originales conservan el motor anterior. Véase [verificación de v0.7.7](docs/verification-v0.7.7.md).
+
+## Versión 0.7.6 (histórico)
 
 Segunda etapa de la unificación: órdenes estáticas de agentes en cruces ortogonales, amarillo intermitente, superficie sin pavimentar por acceso y cierre físico de carriles por obras. Ocho ejemplos nuevos (37 de red en total) y generador aleatorio independiente. La barrera física impide el paso aunque el semáforo esté verde; no se presupone que una orden de agente retire la barrera. Los agentes también pueden ordenar detenerse a los vehículos prioritarios. El amarillo intermitente no elimina las obligaciones de STOP. Las configuraciones con información insuficiente se rechazan o declaran no evaluables. Se mantienen los dos formatos JSON, con campos opcionales compatibles con los archivos anteriores.
 
@@ -68,4 +74,4 @@ Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la ra
 - [Plan de desarrollo](docs/roadmap.md)
 - [Historial](CHANGELOG.md) y [documentación histórica de v0.4](docs/history-v0.4.md)
 - [Modelo de redes](docs/network-model.md)
-- [Resultados de verificación](docs/verification-v0.7.6.md)
+- [Resultados de verificación](docs/verification-v0.7.7.md)

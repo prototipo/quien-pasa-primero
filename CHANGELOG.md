@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.7.7
+
+- Geometría de tramos especiales en el modelo de redes: incorporación desde carril de aceleración, estrechamiento sin señalización, gran pendiente y órdenes de personal de obras.
+- Diez ejemplos nuevos, generador aleatorio, configuración de condiciones y orientación, tipos de vehículos, representación del grafo y exportación JSON.
+- Copia conservadora de siete variantes antiguas en cuatro orientaciones. Los casos con marcha atrás necesaria no se animan; se mantiene el motor original y no se extrapolan las reglas a situaciones no representadas.
+- 324 combinaciones fijas y 3.000 pruebas aleatorias específicas, además de la suite anterior. Se conserva Ubuntu 24.04 y la prueba PWA.
+
 ## 0.7.6
 
 - Órdenes estáticas de agentes en cruces ortogonales, cierres físicos de carril por obras, superficie de los accesos y amarillo intermitente en redes configurables. Símbolo de agente compartido entre las vistas.

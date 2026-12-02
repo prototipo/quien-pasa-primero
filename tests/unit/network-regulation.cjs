@@ -5,7 +5,7 @@ const {copyBasicCrossing}=require('../../.build/ui/editor-conversion');
 const s0=()=>{const s=E.createExercise();s.vehicles=[{id:'A',movementId:'move-0-0-straight'},{id:'B',movementId:'move-3-0-straight'}];return s;};
 let fixed=0;
 function check(s,orders,blocked,stops=[]){assert.equal(E.validateExercise(s),null);const r=E.solveExercise(s);assert.equal(r.status,'solved',JSON.stringify(r));assert.deepEqual(r.orders,orders);assert.deepEqual(r.blocked.map(b=>b.id),blocked);assert.deepEqual(r.stops,stops);fixed++;}
-for(const c of E.networkClassics.slice(29)){const r=E.solveExercise(c.scenario);assert.equal(r.status,c.expected.status,c.title);assert.deepEqual(r.orders,c.expected.orders,c.title);assert.ok(!/NaN|Infinity|undefined/.test(drawing(c.scenario,false,[])));}
+for(const c of E.networkClassics.slice(29,37)){const r=E.solveExercise(c.scenario);assert.equal(r.status,c.expected.status,c.title);assert.deepEqual(r.orders,c.expected.orders,c.title);assert.ok(!/NaN|Infinity|undefined/.test(drawing(c.scenario,false,[])));}
 let s=s0();s.agent='ns';s.entries[0].sign='stop';s.entries[0].light='red';s.entries[3].light='green';check(s,[['A']],['B']);assert.ok(drawing(s,false,[]).includes('officer-symbol'));
 s.vehicles[1].kind='urgent';check(s,[['A']],['B']);s.agent='all';check(s,[[]],['A','B']);
 s=s0();s.entries[0].temporaryClosed=true;s.entries[0].light='green';check(s,[['B']],['A']);assert.ok(drawing(s,false,[]).includes('network-closure'));s.agent='ns';check(s,[[]],['A','B']);

@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.7.15
+
+- Corrección de puntas y cuerpos de flechas de cruces clásicos y generalizados; se conserva el recorrido de animación.
+- Barreras de cruces con franjas rellenas contenidas geométricamente, sin clipPath.
+- 17 referencias visuales y comprobaciones explícitas de límites de trazos y barreras; nueve referencias de glorietas y tramos especiales conservadas sin cambios.
+- Sin cambios en la resolución ni en el editor.
+
 ## 0.7.14
 
 - Restauración de la representación de vallas y marcas de carril de cruces de v0.7.12; vallas transversales con franjas contenidas en tramos de obras.

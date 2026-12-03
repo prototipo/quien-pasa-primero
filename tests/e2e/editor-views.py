@@ -31,8 +31,8 @@ with sync_playwright() as p:
     control(page,'[data-net-closed="0"]').check()
     clip=page.locator('.network-closure .barrier-stripes')
     expect(clip).to_be_visible()
-    expect(clip).to_have_attribute('clip-path','url(#closure-clip-0-0)')
-    assert page.locator('#closure-clip-0-0 rect').get_attribute('width')=='26'
+    assert clip.get_attribute('clip-path') is None
+    assert clip.evaluate('el=>{const b=el.getBBox();return b.x>=-13&&b.y>=-5&&b.x+b.width<=13&&b.y+b.height<=5&&!el.hasAttribute("stroke")}')
     def exported():
         with page.expect_download() as downloaded: control(page,'#network-export').click()
         return json.loads(downloaded.value.path().read_text(encoding='utf-8'))

@@ -1,3 +1,4 @@
+import { arrowHead } from './route-graphics';
 import { drawing } from './network-scene';
 import { copyBasicScenario } from './editor-conversion';
 import { roadworkBarrier } from './roadwork-symbol';
@@ -107,7 +108,19 @@ export function sceneMarkup(s: Scenario, mode: string) {
         if (!dirs.includes(c.dir) || !Object.hasOwn(E.TURNS, c.turn) || !E.crossing(c) && !dirs.includes(E.destination(c.dir, c.turn)))
             continue;
         const g = displayRoute(c, s), col = E.COLORS[c.id.charCodeAt(0) - 65];
-        svg += `<path id="route-${c.id}" class="path-arrow" d="${g.path}" fill="none" stroke="#faf8eb" stroke-width="5.2" opacity=".84" stroke-linecap="round"/><path class="path-arrow" d="${g.path}" fill="none" stroke="${col}" stroke-width="3.1" stroke-dasharray="7 4" stroke-linecap="round" marker-end="url(#arrow${c.id})"/>`;
+        // Legacy crossing paths end in a straight segment. Preserve the full animation path,
+        // but shorten both painted strokes before adding the independent arrowhead.
+        const last=g.path.match(/L\s+(-?[\d.]+)\s+(-?[\d.]+)\s*$/);
+        const before=last?g.path.slice(0,last.index).trim().match(/(-?[\d.]+)\s+(-?[\d.]+)$/):null;
+        if(!E.isRound(s)&&!['merge','change','narrow','rail'].includes(ext?.type??'')&&last&&before){
+            const tip:[number,number]=[Number(last[1]),Number(last[2])],prev:[number,number]=[Number(before[1]),Number(before[2])];
+            const length=Math.hypot(tip[0]-prev[0],tip[1]-prev[1]);
+            const cut=Math.min(9,length*.8),end=[tip[0]-(tip[0]-prev[0])*cut/length,tip[1]-(tip[1]-prev[1])*cut/length];
+            const body=g.path.slice(0,last.index)+`L ${end.join(' ')}`;
+            svg+=`<path id="route-${c.id}" class="path-arrow" d="${g.path}" fill="none" stroke="none"/><path class="path-arrow" data-cross-route-outline="${c.id}" d="${body}" fill="none" stroke="#faf8eb" stroke-width="5.2" opacity=".84" stroke-linecap="round"/><path class="path-arrow" data-cross-route="${c.id}" d="${body}" fill="none" stroke="${col}" stroke-width="3.1" stroke-dasharray="7 4" stroke-linecap="round"/>`+arrowHead([prev,tip],col,12,5.5,`data-cross-route-head="${c.id}"`,true);
+        }else {
+            svg += `<path id="route-${c.id}" class="path-arrow" d="${g.path}" fill="none" stroke="#faf8eb" stroke-width="5.2" opacity=".84" stroke-linecap="round"/><path class="path-arrow" d="${g.path}" fill="none" stroke="${col}" stroke-width="3.1" stroke-dasharray="7 4" stroke-linecap="round" marker-end="url(#arrow${c.id})"/>`;
+        }
     }
     svg += officer;
     for (const c of s.cars) {

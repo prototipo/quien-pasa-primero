@@ -110,7 +110,9 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[], l
         if(s.layout==='cross') {
             const mid=Math.floor((p.length-1)/2),a=p[mid],b=p[mid+1];
             const t:Point=[a[0]*.5+b[0]*.5,a[1]*.5+b[1]*.5],u:Point=[a[0]*.38+b[0]*.62,a[1]*.38+b[1]*.62];
-            out+=draw([t,u],'#f5f4e3',1.8,`marker-end="url(#${prefix}-arrow)"`);
+            const mark=[t,u];
+            out+=draw(pathSlice(mark,0,Math.max(0,pathLength(mark)-5)),'#f5f4e3',1.8,'class="lane-direction"');
+            out+=arrowHead(mark,'#f5f4e3',7,4,'class="lane-direction-head"',false);
         } else if(s.layout==='corridor'||!occupied&&length>=20){
             const mid=s.layout==='corridor'?(l.id.startsWith('corridor-in-')?14:length-14):length/2;
             const mark=pathSlice(p,Math.max(0,mid-8),Math.min(length,mid+8));
@@ -126,7 +128,8 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[], l
             const entry=s.entries.find(e=>l.id===`in-${e.dir}-${e.lane}`);
             if(entry?.temporaryClosed) {
                 const angle=Math.atan2(dy,dx)*180/Math.PI-90;
-                out+=`<g class="network-closure" transform="translate(${end[0]} ${end[1]}) rotate(${angle})"><rect x="-13" y="-5" width="26" height="10" fill="white"/><defs><clipPath id="closure-clip-${entry.dir}-${entry.lane}"><rect x="-13" y="-5" width="26" height="10"/></clipPath></defs><path class="barrier-stripes" clip-path="url(#closure-clip-${entry.dir}-${entry.lane})" d="M-12 4L-5 -4 M-3 4L4 -4 M6 4L13 -4" stroke="#c33b32" stroke-width="5"/><rect x="-13" y="-5" width="26" height="10" fill="none" stroke="#4a3030"/></g>`;
+                if(s.layout==='cross')out+=roadworkBarrier(`cross-${entry.dir}-${entry.lane}`,end[0],end[1],angle).replace('class="roadwork-barrier"','class="network-closure"');
+                else out+=`<g class="network-closure" transform="translate(${end[0]} ${end[1]}) rotate(${angle})"><rect x="-13" y="-5" width="26" height="10" fill="white"/><defs><clipPath id="closure-clip-${entry.dir}-${entry.lane}"><rect x="-13" y="-5" width="26" height="10"/></clipPath></defs><path class="barrier-stripes" clip-path="url(#closure-clip-${entry.dir}-${entry.lane})" d="M-12 4L-5 -4 M-3 4L4 -4 M6 4L13 -4" stroke="#c33b32" stroke-width="5"/><rect x="-13" y="-5" width="26" height="10" fill="none" stroke="#4a3030"/></g>`;
             }
             const index=s.entries.findIndex(e=>l.id===`in-${e.dir}-${e.lane}`);
             if(index>=0){
@@ -166,13 +169,13 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[], l
         // Stagger tips on a shared exit without shifting either trajectory off its lane.
         const step=s.layout==='round'?Math.min(14,24/Math.max(1,peers.length-1)):18;
         const visible=shared?pathSlice(path,0,pathLength(path)-(peers.length-1-peers.indexOf(v.id))*step):path;
-        // Only the arrowhead reaches the tip. Crossings retain the previous rendering.
-        const bodyPath=s.layout==='cross'?visible:pathSlice(visible,0,Math.max(0,pathLength(visible)-9));
-        const outline=draw(bodyPath, '#faf8eb', 5.2, 'opacity=".84" pointer-events="none"');
+        // Only the arrowhead reaches the tip, in all layouts.
+        const bodyPath=pathSlice(visible,0,Math.max(0,pathLength(visible)-9));
+        const outline=draw(bodyPath, '#faf8eb', 5.2, 'opacity=".84" pointer-events="none"'+(s.layout==='cross'?` data-cross-route-outline="${v.id}"`:''));
         const dash=shared?`7 ${7*(peers.length-1)}`:opposing?'7 7':'7 4',phase=shared?(peers.indexOf(v.id)*7-pathLength(path)):opposing?-distanceAtPoint(path,[0,0]):0;
-        const arrow=draw(bodyPath, c, 3.1, `data-network-route="${v.id}" stroke-dasharray="${dash}" stroke-dashoffset="${phase}" ${s.layout==='cross'?`marker-end="url(#${marker})"`:''} pointer-events="none"`);
-        if(s.layout!=='cross')routeHeads+=arrowHead(visible,c,12,5.5,`data-route-head="${v.id}"`,true);
-        if(s.layout==='cross')out+=outline+arrow;else {routeOutlines+=outline;routeArrows+=arrow;}
+        const arrow=draw(bodyPath, c, 3.1, `data-network-route="${v.id}" stroke-dasharray="${dash}" stroke-dashoffset="${phase}"  pointer-events="none"`);
+        routeHeads+=arrowHead(visible,c,12,5.5,`data-route-head="${v.id}"`,true);
+        routeOutlines+=outline;routeArrows+=arrow;
         if(legacy)routeOutlines+=draw(path,'none',0,`id="route-${v.id}" pointer-events="none"`);
         const angle = pose.angle;
         const k=kind(v), custom= k==='ped'||k==='pedTurn'?pedestrianSymbol(c):specialVehicleSymbol(k,c)??(k==='tram'?`<g class="tram-symbol"><rect x="-11" y="-32" width="22" height="64" rx="5" fill="${c}" stroke="white"/><path d="M-8 -21 H8 M-8 0 H8 M-8 21 H8" stroke="#263b3c" stroke-width="5"/></g>`:k==='truck'?`<g class="truck-symbol"><rect x="-12" y="-30" width="24" height="60" rx="4" fill="${c}" stroke="white"/><rect x="-10" y="-27" width="20" height="37" fill="#e6e9e1"/><rect x="-10" y="16" width="20" height="10" fill="#243f45"/></g>`:undefined);

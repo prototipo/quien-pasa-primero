@@ -1,5 +1,5 @@
 """Render frozen SVG references and current scenes with the same browser.
-Cross references are from v0.7.12; other references are reviewed v0.7.14 scenes.
+Cross references are from v0.7.15; the nine other references remain unchanged from v0.7.14.
 Same-browser raster comparison avoids platform-specific PNG baselines.
 """
 from pathlib import Path
@@ -18,11 +18,39 @@ with sync_playwright() as p:
     for key in refs:
         expected=render(refs[key]);actual=render(current[key]);
         assert actual==expected,f'Visual regression: {key}'
-        if key not in ('cross','wide'):
+        if key not in ('classicCross','classicSkew'):
             assert page.locator('[data-route-head]').count()==page.locator('[data-network-route]').count()
             assert page.locator('.lane-direction-head').count()>0
+        if key.startswith('cross') or key in ('wide','classicCross','classicSkew'):
+            # Measure actual painted geometry, not only the snapshot.
+            assert page.evaluate("""()=>{
+                const within=(body,head)=>{
+                    const tip=head.points.getItem(0),b1=head.points.getItem(1),b2=head.points.getItem(2);
+                    const base={x:(b1.x+b2.x)/2,y:(b1.y+b2.y)/2};
+                    const n=Math.hypot(tip.x-base.x,tip.y-base.y),dx=(tip.x-base.x)/n,dy=(tip.y-base.y)/n;
+                    const end=body.getPointAtLength(body.getTotalLength()),gap=(tip.x-end.x)*dx+(tip.y-end.y)*dy;
+                    return gap>Number(body.getAttribute('stroke-width'))/2+.5 && gap<n+1 && !body.hasAttribute('marker-end');
+                };
+                const network=[...document.querySelectorAll('[data-network-route]')];
+                const legacy=[...document.querySelectorAll('[data-cross-route]')];
+                for(const body of [...network,...legacy]){
+                    const id=body.getAttribute('data-network-route')||body.getAttribute('data-cross-route');
+                    const head=document.querySelector(`[data-route-head="${id}"],[data-cross-route-head="${id}"]`);
+                    const outline=document.querySelector(`[data-cross-route-outline="${id}"]`);
+                    if(!head||!outline||!within(body,head)||!within(outline,head))return false;
+                    if(body.hasAttribute('data-cross-route')){
+                        const full=document.querySelector(`#route-${id}`),end=full.getPointAtLength(full.getTotalLength()),tip=head.points.getItem(0);
+                        if(Math.hypot(end.x-tip.x,end.y-tip.y)>.03)return false;
+                    }
+                }
+                const marks=[...document.querySelectorAll('.lane-direction')],heads=[...document.querySelectorAll('.lane-direction-head')];
+                if(marks.length!==heads.length||marks.some((m,i)=>!within(m,heads[i])))return false;
+                return [...document.querySelectorAll('.network-closure .barrier-stripes')].every(el=>{
+                    const b=el.getBBox();return b.x>=-13&&b.y>=-5&&b.x+b.width<=13&&b.y+b.height<=5&&!el.hasAttribute('clip-path')&&!el.hasAttribute('stroke');
+                });
+            }"""),key
         if key.startswith('work') or key=='classicWork':
             assert page.locator('.roadwork-barrier').count()==4
             assert page.locator('.barrier-stripes').evaluate_all('els=>els.every(el=>{const b=el.getBBox();return b.x>=-13&&b.y>=-5&&b.x+b.width<=13&&b.y+b.height<=5})')
     browser.close()
-print(f'Visual regression: {len(refs)} scenes, original crossings and reviewed roundabout / corridor snapshots: OK')
+print(f'Visual regression: {len(refs)} scenes, corrected crossings and unchanged roundabout / corridor snapshots: OK')

@@ -27,7 +27,9 @@ for(const missing of [-1,0,1,2,3]){
       assert.ok(near(path.at(-1)[1],b[1])&&path.at(-1)[0]<b[0]);
       s.vehicles=[{id:'A',movementId:m.id}];
       const svg=drawing(s,false,[]);
-      assert.match(svg,/data-network-route="A"[^>]*marker-end="url\(#network-route-A\)"/);
+      assert.match(svg,/data-network-route="A"/);
+      assert.match(svg,/data-route-head="A"/);
+      assert.doesNotMatch(svg,/data-network-route="A"[^>]*marker-end=/);
       assert.ok(svg.indexOf('data-network-route')<svg.indexOf('data-network-car'));
       count++;
     }

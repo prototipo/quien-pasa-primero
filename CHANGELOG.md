@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.7.17
+
+- Resolución, selección de ejercicios aleatorios y avance de fases mediante el motor de red en todos los modos; sin recurrir al solucionador histórico.
+- Separación de proyección estructural y oráculo de regresión; el bundle del navegador excluye el solucionador histórico y sus adaptadores de pruebas.
+- Se conservan las plantillas y su formato JSON; las combinaciones antiguas no representables se rechazan explícitamente, sin recurrir a un segundo motor.
+- Sin cambios en los componentes gráficos, las reglas de prioridad ni las opciones del editor normal.
+- Prueba de arquitectura y equivalencia con 59 clásicos, 11.000 ejercicios generados y sus transiciones.
+
 ## 0.7.16
 
 - Unificación del renderizador de cruces en los modos clásico, aleatorio, desafío y editor de compatibilidad.

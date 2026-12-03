@@ -1,4 +1,14 @@
-# Retirada del motor original: auditoría en v0.7.11
+# Retirada del motor original: estado en v0.7.17
+
+El solucionador histórico ya no se ejecuta en el navegador. `src/ui/scenario-projection.ts` adapta las plantillas a `NetworkExercise`; `src/ui/play-engine.ts` utiliza `solveExercise` y `nextNetworkPhase`. `src/scenarios/generate.ts` comparte el procedimiento de generación, pero en producción recibe exclusivamente los evaluadores de red. `src/play-api.ts` proporciona la API compatible del navegador. La verificación de respuestas se comparte mediante `engine/check.ts`, que no resuelve escenarios.
+
+El compilador conserva todos los módulos en `.build/` para las pruebas Node, pero empaqueta exclusivamente las dependencias alcanzables desde `browser.js`. Se rechaza la compilación si el solucionador antiguo, sus transiciones, su generador con evaluador antiguo, el comparador de conversiones o el índice histórico entran en el bundle. Los módulos de prioridad y geometría compartidos que usa `solveExercise` siguen siendo parte del motor común.
+
+El catálogo, los generadores de plantillas, el controlador de compatibilidad y su formato JSON siguen existiendo para preservar el comportamiento y las integraciones. El adaptador conserva los datos de presentación y serializa las fases siguientes al formato de plantilla. El dibujo de reserva para borradores incompletos y el agrupamiento geométrico de animaciones clásicas no resuelven ni califican ejercicios. No se pretende haber eliminado todas las estructuras históricas. Las nuevas capacidades temporales deben desarrollarse directamente sobre `NetworkExercise` y no sobre los adaptadores.
+
+Una configuración válida para el formato histórico no está necesariamente admitida por el modelo de red; por ejemplo, una fase sucesiva en un cruce oblicuo de plantilla. Los borradores no representables muestran error; el importador no reemplaza el borrador cuando la proyección falla. No se ha modificado la normativa ni se ha probado una equivalencia universal.
+
+## Auditoría histórica (v0.7.11)
 
 La conversión de las 1.359 muestras históricas y los 59 clásicos en v0.7.10 permite avanzar hacia una arquitectura única, pero no equivale a haber eliminado el motor anterior. En v0.7.11 se priorizan las correcciones de interfaz solicitadas. No se elimina ninguna ruta de compatibilidad ni se reduce la cobertura de las pruebas.
 

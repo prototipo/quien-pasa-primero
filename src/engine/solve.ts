@@ -50,6 +50,4 @@ export function solve(s: Scenario): Result {
     const status = unknown.length ? 'uncertain' : orders.length ? 'solved' : 'cycle';
     return { status, allowed: allowed.map(c => c.id), blocked, edges, unknown, stops, orders: status === 'solved' ? orders : [] };
 }
-export function check(result: Result, order: string[], choice: string) { if (result.error !== undefined)
-    return false; if (choice === 'uncertain')
-    return ['cycle', 'uncertain'].includes(result.status); return result.status === 'solved' && result.orders.some(o => o.length === order.length && o.every((x, i) => x === order[i])); }
+export { check } from './check';

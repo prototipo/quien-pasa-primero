@@ -1,7 +1,7 @@
-import * as engine from './index';
+import * as engine from './play-api';
 import { startNetworkEditor } from './ui/network-editor';
 import { start } from './ui/controller';
-import { copyBasicScenario } from './ui/editor-conversion';
+import { projectScenario as copyBasicScenario } from './ui/scenario-projection';
 import type { Scenario } from './domain/types';
 // Compatibility for browser tests and existing educational integrations.
 Object.assign(window, { Cruces: engine });
@@ -25,7 +25,7 @@ legacyToggle.onclick = () => {
 };
 document.getElementById('copy-basic')!.onclick = () => {
     const copy = copyBasicScenario(basic.getDraft());
-    if (!copy) { report('Este cruce básico no se puede copiar sin perder información o cambiar su solución. Tu borrador de red no se ha modificado.', true); return; }
+    if (!copy) { report('Este cruce básico no se puede copiar sin perder información. Tu borrador de red no se ha modificado.', true); return; }
     if (!confirm('¿Sustituir el borrador de red por una copia de la plantilla antigua?')) return;
     basic.suspend(); advanced.importNetwork(copy);
     report('Cruce básico copiado. El original se conserva.');
@@ -46,6 +46,7 @@ input.onchange = async () => {
             report('Situación importada en la configuración avanzada.');
         } else {
             if (file.size > 30000) throw Error('Archivo básico demasiado grande.');
+            if(!copyBasicScenario(data as Scenario))throw Error("El archivo antiguo no se puede representar en el modelo de carriles. No se ha modificado el borrador.");
             advanced.suspend(); basic.importScenario(data as Scenario);
             report('Situación importada en el editor de plantillas antiguas.');
         }

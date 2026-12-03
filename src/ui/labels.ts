@@ -1,4 +1,4 @@
-import * as E from "../index";
+import * as E from "../play-api";
 import type { Participant, Scenario } from "../domain/types";
 export function participant(c: Participant) { return E.KINDS[E.kind(c)]; }
 export function description(c: Participant, s: Scenario) { if (s.extension) {

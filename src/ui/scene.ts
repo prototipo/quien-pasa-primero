@@ -1,9 +1,9 @@
 import { arrowHead } from './route-graphics';
 import { drawing } from './network-scene';
-import { copyBasicScenario, crossingForDisplay } from './editor-conversion';
+import { projectScenario as copyBasicScenario, crossingForDisplay } from './scenario-projection';
 import { roadworkBarrier } from './roadwork-symbol';
 import { roundRoads } from './round-roads';
-import * as E from "../index";
+import * as E from "../play-api";
 import { esc } from "./helpers";
 import { participant } from "./labels";
 import { displayRoute } from "./display-route";

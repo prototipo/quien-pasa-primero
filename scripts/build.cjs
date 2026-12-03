@@ -18,9 +18,26 @@ function files(dir) {
   });
 }
 // All imports are internal, static, relative CommonJS imports emitted by TypeScript.
-const modules = files(compiled).filter(p => p.endsWith('.js')).map(p => {
-  const id = path.relative(compiled, p).replaceAll(path.sep, '/');
-  return `${JSON.stringify(id)}: function(module,exports,require){\n${fs.readFileSync(p,'utf8')}\n}`;
+// Bundle only modules reachable from the browser entry point. The historical
+// solver remains compiled for Node regression tests, but is not shipped.
+const reachable = new Set();
+function visit(id) {
+  if (reachable.has(id)) return;
+  reachable.add(id);
+  const code = fs.readFileSync(path.join(compiled,id),'utf8');
+  for(const [,spec] of code.matchAll(/\brequire\(["']([^"']+)["']\)/g)) {
+    if(!spec.startsWith('.')) throw Error('External import '+spec);
+    let target=path.posix.normalize(path.posix.join(path.posix.dirname(id),spec));
+    if(!target.endsWith('.js'))target+='.js';
+    visit(target);
+  }
+}
+visit('browser.js');
+for(const id of ['index.js','engine/solve.js','engine/transitions.js','scenarios/random.js','ui/editor-conversion.js']) {
+  if(reachable.has(id))throw Error('Historical reference module reached from browser: '+id);
+}
+const modules = [...reachable].sort().map(id => {
+  return `${JSON.stringify(id)}: function(module,exports,require){\n${fs.readFileSync(path.join(compiled,id),'utf8')}\n}`;
 });
 const bundle = `/* Generated from src/; do not edit. */\n(()=>{'use strict';\nconst modules={${modules.join(',\n')}};\nconst cache=Object.create(null);\nfunction load(id){if(cache[id])return cache[id].exports;if(!Object.hasOwn(modules,id))throw Error('Missing internal module '+id);const m=cache[id]={exports:{}};modules[id](m,m.exports,spec=>{if(!spec.startsWith('.'))throw Error('External import '+spec);const parts=id.split('/');parts.pop();for(const part of spec.split('/')){if(part==='..')parts.pop();else if(part!=='.'&&part!=='')parts.push(part);}let target=parts.join('/');if(!target.endsWith('.js'))target+='.js';return load(target);});return m.exports;}\nload('browser.js');})();\n`;
 fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });

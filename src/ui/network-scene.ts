@@ -43,7 +43,7 @@ export function poseAt(path: Point[], progress: number) {
     const a=path[i], b=path[i+1], t=target/lengths[i], x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
     return {x,y,angle:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI-90};
 }
-export function drawing(s: NetworkExercise, overlay: boolean, order: string[], legacy=false) {
+export function drawing(s: NetworkExercise, overlay: boolean, order: string[], legacy=false, legacyDrop=false) {
     const { network } = buildExercise(s), moves = new Map(network.movements.map(m => [m.id, m])), lanes = new Map(network.lanes.map(l => [l.id, l]));
     const prefix=legacy?'legacy':'network';
     let out = `<svg viewBox="-255 -235 510 470" role="group" aria-label="Red de carriles y trayectorias"><defs><marker id="${prefix}-arrow" markerWidth="5" markerHeight="5" refX="5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#f5f4e3"/></marker></defs><rect x="-255" y="-235" width="510" height="470" fill="#b8cdb2"/>`;
@@ -134,11 +134,12 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[], l
             const index=s.entries.findIndex(e=>l.id===`in-${e.dir}-${e.lane}`);
             if(index>=0){
                 // A generous transparent target along the lane, beneath vehicles.
-                out+=`<path class="network-entry-target" data-network-entry="${index}" d="M${prev.join(' ')} L${end.join(' ')}" stroke="transparent" stroke-width="25" fill="none" tabindex="0" role="button" aria-label="Editar acceso ${s.entries[index].dir+1}, carril ${s.entries[index].lane+1}"/>`;
+                if(!(legacy&&s.layout==='cross'))out+=`<path class="network-entry-target" data-network-entry="${index}" d="M${prev.join(' ')} L${end.join(' ')}" stroke="transparent" stroke-width="25" fill="none" tabindex="0" role="button" aria-label="Editar acceso ${s.entries[index].dir+1}, carril ${s.entries[index].lane+1}"/>`;
                 // Single symbols are centered at the lane end. When both are present,
                 // the light is slightly upstream, and the sign is at the line.
                 const distance=l.control.sign!=='none'&&l.control.light!=='none'?2:9;
-                signalLayer += signal(end[0] - dx / norm * distance, end[1] - dy / norm * distance, l.control.sign, l.control.light, dx/norm,dy/norm,index);
+                const symbol=signal(end[0] - dx / norm * distance, end[1] - dy / norm * distance, l.control.sign, l.control.light, dx/norm,dy/norm,index);
+                signalLayer += legacy&&s.layout==='cross'?symbol.replace('data-network-signal=','data-legacy-signal='):symbol;
             }
         }
     }
@@ -176,11 +177,16 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[], l
         const arrow=draw(bodyPath, c, 3.1, `data-network-route="${v.id}" stroke-dasharray="${dash}" stroke-dashoffset="${phase}"  pointer-events="none"`);
         routeHeads+=arrowHead(visible,c,12,5.5,`data-route-head="${v.id}"`,true);
         routeOutlines+=outline;routeArrows+=arrow;
-        if(legacy)routeOutlines+=draw(path,'none',0,`id="route-${v.id}" pointer-events="none"`);
+        if(legacy)routeOutlines+=draw(path,'none',0,`id="route-${v.id}" pointer-events="none"${s.layout==='cross'?` data-stop-distance="${distanceAtPoint(path,l.points.at(-1)!)}"`:''}`);
         const angle = pose.angle;
         const k=kind(v), custom= k==='ped'||k==='pedTurn'?pedestrianSymbol(c):specialVehicleSymbol(k,c)??(k==='tram'?`<g class="tram-symbol"><rect x="-11" y="-32" width="22" height="64" rx="5" fill="${c}" stroke="white"/><path d="M-8 -21 H8 M-8 0 H8 M-8 21 H8" stroke="#263b3c" stroke-width="5"/></g>`:k==='truck'?`<g class="truck-symbol"><rect x="-12" y="-30" width="24" height="60" rx="4" fill="${c}" stroke="white"/><rect x="-10" y="-27" width="20" height="37" fill="#e6e9e1"/><rect x="-10" y="16" width="20" height="10" fill="#243f45"/></g>`:undefined);
-        const body=custom??`<rect x="-10" y="-20" width="20" height="40" rx="5" fill="${c}" stroke="#24383a" stroke-width="1.5"/><path d="M-7 -11H7L6 -4H-6Z M-6 7H6L7 12H-7Z" fill="#263a43"/><path d="M-7 17h4 m6 0h4" stroke="#fff4cb" stroke-width="2.5"/>`;
+        const body=custom??`<rect ${legacy&&s.layout==='cross'?'class="carbody" ':''}x="-10" y="-20" width="20" height="40" rx="5" fill="${c}" stroke="#24383a" stroke-width="1.5"/><path d="M-7 -11H7L6 -4H-6Z M-6 7H6L7 12H-7Z" fill="#263a43"/><path d="M-7 17h4 m6 0h4" stroke="#fff4cb" stroke-width="2.5"/>`;
         cars += `<g ${legacy?`id="svg-${v.id}" data-car="${v.id}"`:`data-network-car="${v.id}"`} class="svgcar" tabindex="0" role="button" aria-label="Seleccionar ${KINDS[k]} ${v.id}" aria-pressed="${order.includes(v.id)}" transform="translate(${start[0]} ${start[1]})"><g ${legacy?`id="body-${v.id}"`:"data-network-body"} transform="rotate(${angle})">${body}</g><g class="participant-id" transform="${custom?(['ambulance','urgent'].includes(k)?'translate(46 -40)':'translate(36 -35)'):''}"><circle r="9" fill="${c}" stroke="white"/><text y="4" text-anchor="middle" fill="${v.id === 'C' ? '#222' : 'white'}" font-size="11" font-weight="bold">${v.id}</text></g>${order.includes(v.id) ? `<circle cx="15" cy="-15" r="8" fill="white"/><text x="15" y="-12" text-anchor="middle" font-size="10" font-weight="bold">${order.indexOf(v.id) + 1}</text>` : ''}</g>`;
     }
-    return out + routeOutlines + routeArrows + routeHeads + signalLayer + officerSymbol(s.agent??'none') + cars + '</svg>';
+    let drops='';
+    if(legacyDrop&&s.layout==='cross')for(const d of s.arms){
+        if(s.vehicles.some(v=>!crossing(v)&&moves.get(v.movementId)?.fromLane===`in-${d}-0`))continue;
+        drops+=`<g transform="rotate(${90*d})"><rect data-road-drop="${d}" x="-49" y="-185" width="47" height="80" rx="8" fill="white" fill-opacity=".12" stroke="white" stroke-dasharray="5 5"/><text x="-25" y="-143" text-anchor="middle" fill="white" font-size="11" pointer-events="none">Mover aquí</text></g>`;
+    }
+    return out + routeOutlines + routeArrows + routeHeads + signalLayer + officerSymbol(s.agent??'none') + drops + cars + '</svg>';
 }

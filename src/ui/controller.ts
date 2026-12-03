@@ -94,7 +94,7 @@ export function start() {
     async function play() { if(scenario.extension?.type==='narrow'&&scenario.extension.variant==='truck')return; const r = solveForPlay(scenario); if (r.error !== undefined || r.status !== 'solved' || !r.allowed.length)
         return; draw(); renderAnswer(); let token = ++animation; $('replay').disabled = true; const seq = E.check(r, order, 'order') ? order : r.orders[0]; const groups = animationGroups(scenario, r, seq); const stops = r.stops; async function move(id: string) { if (token !== animation)
         return; const p = optional<SVGPathElement>('route-' + id), g = optional<SVGGElement>('svg-' + id), body = optional<SVGGElement>('body-' + id); if (!p || !g || !body)
-        return; const len = p.getTotalLength(), stop = stops.includes(id), stopDist = E.isRound(scenario) ? 35 : 50; if (stop)
+        return; const len = p.getTotalLength(), stop = stops.includes(id), stopDist = Math.min(len, p.hasAttribute('data-stop-distance') ? Number(p.getAttribute('data-stop-distance')) : E.isRound(scenario) ? 35 : 50); if (stop)
         await new Promise<void>(resolve => { let start: number | undefined; function approach(now: number) { if (token !== animation)
             return resolve(); start ??= now; let f = Math.min(1, (now - start) / 460), q = p!.getPointAtLength(f * stopDist); g!.setAttribute('transform', `translate(${q.x} ${q.y})`); if (f < 1)
             requestAnimationFrame(approach);

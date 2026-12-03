@@ -1,5 +1,6 @@
 """Render frozen SVG references and current scenes with the same browser.
-Cross references are from v0.7.15; the nine other references remain unchanged from v0.7.14.
+Cross references are from v0.7.15, except the two classic crossings now rendered by the editor.
+The nine roundabout and corridor references remain unchanged from v0.7.14.
 Same-browser raster comparison avoids platform-specific PNG baselines.
 """
 from pathlib import Path
@@ -18,9 +19,8 @@ with sync_playwright() as p:
     for key in refs:
         expected=render(refs[key]);actual=render(current[key]);
         assert actual==expected,f'Visual regression: {key}'
-        if key not in ('classicCross','classicSkew'):
-            assert page.locator('[data-route-head]').count()==page.locator('[data-network-route]').count()
-            assert page.locator('.lane-direction-head').count()>0
+        assert page.locator('[data-route-head]').count()==page.locator('[data-network-route]').count()
+        assert page.locator('.lane-direction-head').count()>0
         if key.startswith('cross') or key in ('wide','classicCross','classicSkew'):
             # Measure actual painted geometry, not only the snapshot.
             assert page.evaluate("""()=>{

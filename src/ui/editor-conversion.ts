@@ -9,7 +9,7 @@ import { solve } from '../engine/solve';
 import { createExercise, movementId, crossingMove, solveExercise, validateExercise, type NetworkExercise } from '../network/configurable';
 
 /** Copy only supported ordinary one-lane crossings; never discard unsupported information. */
-export function copyBasicCrossing(s: Scenario, allowSkew=false): NetworkExercise | null {
+function basicCrossingGeometry(s: Scenario, allowSkew=false): NetworkExercise | null {
     if (validate(s) || s.extension || isRound(s) || twoLanes(s) || s.skew&&!allowSkew || s.phasePlan || s.controls.some(c => !['none', 'off', 'red', 'green', 'amber', 'flash','redRight'].includes(c.light))) return null;
     const arms = [0,1,2,3].filter(d => d !== s.missing);
     const network = createExercise('cross', arms, 1);
@@ -23,7 +23,11 @@ export function copyBasicCrossing(s: Scenario, allowSkew=false): NetworkExercise
         e.light = s.controls[e.dir].light;
     }
     network.vehicles = s.cars.map(c => ({ id: c.id, movementId: crossing(c)?crossingMove(c.dir):movementId(c.dir, 0, c.turn), ...(kind(c)==='car'?{}:{kind:kind(c)}) }));
-    if (validateExercise(network)) return null;
+    return validateExercise(network) ? null : network;
+}
+export function copyBasicCrossing(s: Scenario, allowSkew=false): NetworkExercise | null {
+    const network=basicCrossingGeometry(s,allowSkew);
+    if(!network)return null;
     // Models use different geometry. Do not copy if their teaching decisions differ.
     const a = solve(s), b = solveExercise(network);
     if (a.error !== undefined || b.error !== undefined) return null;
@@ -56,7 +60,7 @@ export function decisionSignature(r: ReturnType<typeof solve>):string {
     if(r.error!==undefined)return JSON.stringify(['error']);
     return JSON.stringify([r.status,[...r.allowed].sort(),r.blocked.map(x=>x.id).sort(),r.edges.map(x=>`${x.from}>${x.to}`).sort(),r.unknown.map(x=>[x.a,x.b].sort().join(':')).sort(),[...r.stops].sort(),r.orders.map(o=>o.join(',')).sort()]);
 }
-function copySequenceOrLanes(s:Scenario):NetworkExercise|null {
+function sequenceOrLanesGeometry(s:Scenario):NetworkExercise|null {
     if(validate(s)||s.skew||isRound(s))return null;
     const n=createExercise('cross',[0,1,2,3],twoLanes(s)?2:1);
     for(const e of n.entries){e.sign=s.controls[e.dir].sign;e.light=s.controls[e.dir].light;if(twoLanes(s)&&s.extension?.type!=='turn')e.turns=['straight'];}
@@ -64,12 +68,23 @@ function copySequenceOrLanes(s:Scenario):NetworkExercise|null {
     n.vehicles=s.cars.map(c=>({id:c.id,movementId:movementId(c.dir,twoLanes(s)?1-lane(c):0,c.turn),...(kind(c)==='car'?{}:{kind:kind(c)})}));
     if(s.phasePlan||s.extension?.type==='timed'&&!s.extension.stage)n.sequence={type:'signals',...(s.extension?.type==='timed'?{seconds:s.extension.seconds}:{})};
     if(s.extension?.type==='arrival'&&s.extension.variant==='clear'&&!s.extension.stage)n.sequence={type:'clearing',vehicle:s.cars[0].id};
-    if(validateExercise(n))return null;
+    return validateExercise(n)?null:n;
+}
+function copySequenceOrLanes(s:Scenario):NetworkExercise|null {
+    const n=sequenceOrLanesGeometry(s);
+    if(!n)return null;
     const a=solve(s),b=solveExercise(n);
     if(a.error!==undefined||b.error!==undefined||decisionSignature(a)!==decisionSignature(b))return null;
     const oldNext=nextPhase(s),newNext=nextNetworkPhase(n,b.orders[0]??[]);
     if(!!oldNext!==!!newNext||oldNext&&newNext&&decisionSignature(solve(oldNext))!==decisionSignature(solveExercise(newNext)))return null;
     return n;
+}
+/** A visual projection only: use the same lane geometry without making any
+ * assumption about equivalence of the two solvers. Never use this for grading. */
+export function crossingForDisplay(s:Scenario):NetworkExercise|null {
+    if(isRound(s))return null;
+    if(s.extension&&!['arrival','timed','turn'].includes(s.extension.type))return null;
+    return s.extension||s.phasePlan||twoLanes(s)?sequenceOrLanesGeometry(s):basicCrossingGeometry(s,true);
 }
 /** Staged routing: only substitute the general solver after an exact decision comparison. */
 export function solveForPlay(s:Scenario):ReturnType<typeof solve> {

@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.7.16
+
+- Unificación del renderizador de cruces en los modos clásico, aleatorio, desafío y editor de compatibilidad.
+- Proyección gráfica independiente de la comparación de decisiones, sin modificar la resolución.
+- Pruebas de igualdad de flechas y capturas entre modos; se conservan las referencias de glorietas y tramos especiales.
+
 ## 0.7.15
 
 - Corrección de puntas y cuerpos de flechas de cruces clásicos y generalizados; se conserva el recorrido de animación.

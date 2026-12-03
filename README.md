@@ -1,8 +1,12 @@
-# ¿Quién pasa primero? — v0.7.15
+# ¿Quién pasa primero? — v0.7.16
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
+
+## Versión 0.7.16
+
+Los cruces compatibles de todos los modos utilizan el mismo dibujo del editor, incluidas las flechas de carril y las trayectorias. La proyección gráfica se realiza independientemente de la comparación de soluciones; los borradores antiguos no representables conservan su dibujo de compatibilidad. Se preservan las nueve referencias gráficas de glorietas y tramos especiales. Véase [verificación de v0.7.16](docs/verification-v0.7.16.md).
 
 ## Versión 0.7.15
 

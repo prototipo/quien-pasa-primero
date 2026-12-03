@@ -1,6 +1,6 @@
 import { arrowHead } from './route-graphics';
 import { drawing } from './network-scene';
-import { copyBasicScenario } from './editor-conversion';
+import { copyBasicScenario, crossingForDisplay } from './editor-conversion';
 import { roadworkBarrier } from './roadwork-symbol';
 import { roundRoads } from './round-roads';
 import * as E from "../index";
@@ -11,9 +11,13 @@ import { officerSymbol } from "./officer-symbol";
 import { specialVehicleSymbol } from "./vehicle-symbols";
 import type { Scenario } from "../domain/types";
 export function sceneMarkup(s: Scenario, mode: string) {
-    if(E.isRound(s)||s.extension&&['merge','change','narrow','rail'].includes(s.extension.type)){
-        const converted=copyBasicScenario(s);
-        if(converted)return drawing(converted,false,[],true);
+    const special=E.isRound(s)||!!s.extension&&['merge','change','narrow','rail'].includes(s.extension.type);
+    // All supported crossings use the editor's renderer, including legacy play modes.
+    // Preserve the historical fallback for incomplete or invalid template drafts.
+    const converted=special?copyBasicScenario(s):crossingForDisplay(s);
+    if(converted){
+        const drop=mode==='editor'&&!s.extension&&!special&&!E.twoLanes(s)&&!s.phasePlan&&!s.skew;
+        return drawing(converted,false,[],true,drop);
     }
     const dirs = [0, 1, 2, 3].filter(d => d !== s.missing);
     const grass = '#b8cdb2', road = '#485459', edge = '#e4e6d9';

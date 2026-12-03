@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.7.14
+
+- Restauración de la representación de vallas y marcas de carril de cruces de v0.7.12; vallas transversales con franjas contenidas en tramos de obras.
+- Restauración de flechas blancas en los tramos especiales; puntas explícitas y cuerpos recortados de flechas en glorietas y tramos especiales. No se modifica la trayectoria de animación ni la geometría de conflictos.
+- Once comparaciones de capturas de referencia con el navegador de CI, incluidas dos escenas de cruces de v0.7.12. Sin cambios en el motor ni en el editor.
+
 ## 0.7.13
 
 - Vallas de obras compartidas entre cierres de carril y tramos especiales, con franjas recortadas y posición adaptada a cada geometría.

@@ -32,7 +32,7 @@ export function sceneMarkup(s: Scenario, mode: string) {
         if (type === 'narrow') {
             svg += `<path d="M-48 -400 H48 V-100 L20 -65 V65 L48 100 V400 H-48 V100 L-20 65 V-65 L-48 -100Z" fill="${road}" stroke="${edge}" stroke-width="3"/><path d="M0 -400 V-105 M0 105 V400" stroke="white" stroke-dasharray="10 8" stroke-width="2"/><rect x="-55" y="-65" width="30" height="130" rx="4" fill="#b88c57"/><rect x="25" y="-65" width="30" height="130" rx="4" fill="#b88c57"/>`;
             if (variant.startsWith('work'))
-                svg += `${[-32,32].flatMap(x=>[-73,73].map(y=>roadworkBarrier(`legacy-${x}-${y}`,x,y,90))).join('')}<text x="78" y="0" class="signal-label">OBRAS · PASO ${variant.at(-1)}</text>`;
+                svg += `${[-32,32].flatMap(x=>[-73,73].map(y=>roadworkBarrier(`legacy-${x}-${y}`,x,y,0))).join('')}<text x="78" y="0" class="signal-label">OBRAS · PASO ${variant.at(-1)}</text>`;
             if (variant === 'slope')
                 svg += '<text x="75" y="0" class="signal-label">8 %</text>';
         }

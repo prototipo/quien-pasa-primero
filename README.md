@@ -1,10 +1,14 @@
-# ¿Quién pasa primero? — v0.7.13
+# ¿Quién pasa primero? — v0.7.14
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.7.13
+## Versión 0.7.14
+
+Se recupera el dibujo de las barreras y las marcas de dirección de los cruces de v0.7.12. En obras de tramos especiales, las vallas se colocan transversalmente en los bordes de la zona estrecha; sus franjas son polígonos contenidos en el rectángulo blanco. Se restauran las flechas blancas de circulación de los tramos especiales, en los extremos libres de los carriles. Las puntas de las trayectorias de glorietas y tramos especiales se dibujan explícitamente con el cuerpo recortado antes del vértice, sin modificar la trayectoria completa de animación ni la resolución. Se añaden 11 comparaciones rasterizadas de escenas de referencia al conjunto de pruebas de navegador. Véase [verificación de v0.7.14](docs/verification-v0.7.14.md).
+
+## Versión 0.7.13 (histórico)
 
 Vallas de obras con un único componente SVG de 26 × 10 unidades y franjas recortadas. Los tramos de obras muestran cuatro vallas en los bordes de la zona estrecha. Las flechas de carril tienen longitud uniforme; las trayectorias circulares se suavizan y continúan por el carril de destino. Las puntas de los recorridos con destino común se separan longitudinalmente y se alternan los trazos de colores en los segmentos compartidos. Las animaciones mantienen el recorrido completo.
 
@@ -124,4 +128,4 @@ Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la ra
 - [Plan de desarrollo](docs/roadmap.md)
 - [Historial](CHANGELOG.md) y [documentación histórica de v0.4](docs/history-v0.4.md)
 - [Modelo de redes](docs/network-model.md)
-- [Resultados de verificación](docs/verification-v0.7.13.md)
+- [Resultados de verificación](docs/verification-v0.7.14.md)

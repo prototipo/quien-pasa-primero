@@ -31,8 +31,8 @@ with sync_playwright() as p:
     control(page,'[data-net-closed="0"]').check()
     clip=page.locator('.network-closure .barrier-stripes')
     expect(clip).to_be_visible()
-    expect(clip).to_have_attribute('clip-path','url(#barrier-clip-closure-0-0)')
-    assert page.locator('#barrier-clip-closure-0-0 rect').get_attribute('width')=='26'
+    expect(clip).to_have_attribute('clip-path','url(#closure-clip-0-0)')
+    assert page.locator('#closure-clip-0-0 rect').get_attribute('width')=='26'
     def exported():
         with page.expect_download() as downloaded: control(page,'#network-export').click()
         return json.loads(downloaded.value.path().read_text(encoding='utf-8'))
@@ -71,7 +71,7 @@ with sync_playwright() as p:
     for direction in ['0','1','2','3']:
         control(page,'#corridor-orientation').select_option(direction)
         expect(page.locator('.barrier-stripes')).to_have_count(4)
-        assert page.locator('.barrier-stripes').evaluate_all("els=>els.every(el=>{const id=el.getAttribute('clip-path').slice(5,-1);const rect=document.getElementById(id)?.querySelector('rect');return rect?.getAttribute('width')==='26'&&rect.getAttribute('height')==='10';})")
+        assert page.locator('.barrier-stripes').evaluate_all("els=>els.every(el=>{const b=el.getBBox();return b.x>=-13&&b.y>=-5&&b.x+b.width<=13&&b.y+b.height<=5;})")
     assert not errors,errors
     print('Editor: desktop/mobile control sizes, clipped barriers (four orientations), same JSON across views, mixed signals and explicit bulk edit: OK')
     browser.close()

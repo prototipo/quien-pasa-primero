@@ -45,3 +45,11 @@ export function distanceAtPoint(p:Point[],anchor:Point):number {
     }
     return at;
 }
+
+/** Explicit tip, independent of stroke caps and SVG marker clipping. */
+export function arrowHead(path:Point[],color:string,length:number,halfWidth:number,attrs:string,outlined:boolean):string {
+    const tip=path.at(-1)!,prev=path.at(-2)!;
+    const [dx,dy]=unit(prev,tip),base:Point=[tip[0]-length*dx,tip[1]-length*dy];
+    const points=[tip,[base[0]-halfWidth*dy,base[1]+halfWidth*dx],[base[0]+halfWidth*dy,base[1]-halfWidth*dx]].map(p=>p.map(x=>x.toFixed(2)).join(',')).join(' ');
+    return `<polygon ${attrs} points="${points}" fill="${color}" ${outlined?'stroke="#faf8eb" stroke-width="1.1" stroke-linejoin="round"':''} pointer-events="none"/>`;
+}

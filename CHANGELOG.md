@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.8.1
+
+- Evaluación temporal de cabeceras independientes ante conflictos no resueltos; no se modifican las reglas estáticas.
+- Detección de esperas persistentes, motivos por vehículo y tiempos de espera; un tick de despeje tras liberar la última reserva durante el rojo general.
+- Cuatro fases semafóricas independientes como opción explícita, sin cambiar automáticamente la señalización ni atribuir prioridades arbitrarias.
+- Exportación e importación de configuración e instante de simulación (JSON v1); reconstrucción por repetición determinista y rechazo de archivos inválidos sin sustituir el experimento.
+- Conservación de la geometría y los límites de la primera implementación temporal.
+
 ## 0.8.0
 
 - Primera simulación temporal experimental, separada del ejercicio estático y basada en el solucionador generalizado.

@@ -17,3 +17,11 @@ Draft202012Validator.check_schema(network_schema);network_validator=Draft202012V
 for i,s in enumerate(network_cases):
     errors=list(network_validator.iter_errors(s));assert not errors,(i,[e.message for e in errors])
 print(f'Network exercise JSON Schema: {len(network_cases)} exported scenarios conform')
+
+# Temporal snapshots use a separate format and contain no derived reservations.
+temporal_code="""const T=require('./.build/network/temporal');const cases=[];for(const mode of ['fixed','alternating','sequential']){const c=T.temporalDefault();c.signalMode=mode;let s=T.initialTemporal(c);cases.push(JSON.parse(T.exportTemporal(c,null)));for(let i=0;i<20;i++){s=T.stepTemporal(c,s);cases.push(JSON.parse(T.exportTemporal(c,s)));}}console.log(JSON.stringify(cases));"""
+temporal_cases=json.loads(subprocess.check_output(['node','-e',temporal_code],cwd=root))
+temporal_schema=json.loads((root/'content/schemas/temporal.schema.json').read_text(encoding='utf-8'))
+Draft202012Validator.check_schema(temporal_schema)
+for s in temporal_cases: Draft202012Validator(temporal_schema).validate(s)
+print(f'Temporal JSON Schema: {len(temporal_cases)} snapshots conform')

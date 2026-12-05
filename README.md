@@ -1,10 +1,14 @@
-# ¿Quién pasa primero? — v0.8.0
+# ¿Quién pasa primero? — v0.8.1
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.8.0
+## Versión 0.8.1
+
+La simulación temporal permite guardar y recuperar el experimento en JSON, consultar motivos y tiempos de espera y utilizar cuatro fases semafóricas independientes. Los movimientos independientes pueden continuar aunque otros queden sin prioridad determinada. Se detectan las esperas persistentes sin asignar una prioridad arbitraria. Véase [modelo temporal actualizado](docs/temporal-v0.8.1.md).
+
+## Versión 0.8.0 (histórica)
 
 Primera simulación temporal experimental, en el menú de acciones del editor. Véase [modelo temporal](docs/temporal-v0.8.0.md).
 

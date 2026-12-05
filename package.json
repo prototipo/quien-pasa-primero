@@ -1,6 +1,6 @@
 {
   "name": "quien-pasa-primero",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "Simulador educativo de prioridades de circulaci\u00f3n en Espa\u00f1a",
   "engines": {

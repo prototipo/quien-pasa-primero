@@ -68,7 +68,8 @@ export function createExercise(layout: Layout = 'cross', arms: number[] = layout
     return s;
 }
 const obj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
-export function validateExercise(x: unknown): string | null {
+export function validateExercise(x: unknown): string | null { return validateExerciseInternal(x, false); }
+function validateExerciseInternal(x: unknown, temporal: boolean): string | null {
     if (!obj(x) || x.schemaVersion !== 1 || (x.layout !== 'cross' && x.layout !== 'round' && x.layout !== 'corridor') || !Array.isArray(x.arms) || !Array.isArray(x.entries) || !Array.isArray(x.vehicles) || typeof x.laneCount !== 'number' || ![1, 2].includes(x.laneCount))
         return 'Formato de ejercicio de red no admitido.';
     const s = x as unknown as NetworkExercise;
@@ -102,8 +103,8 @@ export function validateExercise(x: unknown): string | null {
             return 'Carril duplicado.';
         keys.add(key);
     }
-    if (s.vehicles.length > 6 || s.vehicles.some(v => !obj(v) || !ids.includes(v.id) || typeof v.movementId !== 'string' || (v.kind !== undefined && (typeof v.kind !== 'string' || !Object.hasOwn(KINDS, v.kind)))) || new Set(s.vehicles.map(v => v.id)).size !== s.vehicles.length)
-        return 'Se admiten hasta seis participantes con identificadores distintos.';
+    if (s.vehicles.length > (temporal ? 8 : 6) || s.vehicles.some(v => !obj(v) || !(temporal ? 'ABCDEFGH'.split('') : ids).includes(v.id) || typeof v.movementId !== 'string' || (v.kind !== undefined && (typeof v.kind !== 'string' || !Object.hasOwn(KINDS, v.kind)))) || new Set(s.vehicles.map(v => v.id)).size !== s.vehicles.length)
+        return temporal ? 'Se admiten hasta ocho cabeceras temporales con identificadores distintos.' : 'Se admiten hasta seis participantes con identificadores distintos.';
     const net = buildExercise(s), moves = new Map(net.network.movements.map(m => [m.id, m]));
     const occupied = new Set<string>();
     for (const v of s.vehicles) {
@@ -219,8 +220,14 @@ export function movementLabel(s: NetworkExercise, m: Movement): string {
     return `${DIRNAME[d]} · carril ${Number(parts[2]) + 1} · ${TURNS[m.turn]} → ${DIRNAME[Number(target[1])]} ${Number(target[2])+1}`;
 }
 /** Local maneuver resolution, not a whole journey. Unmodeled conflicts stay unresolved. */
-export function solveExercise(s: NetworkExercise): Result {
-    const error = validateExercise(s);
+export function solveExercise(s: NetworkExercise): Result { return solveExerciseInternal(s, false); }
+/** Same precedence rules, up to eight queue heads; no enumeration of all orders. */
+export function solveTemporalHeads(s: NetworkExercise): Result {
+    if(s.layout!=='cross'||s.sequence||s.vehicles.some(v=>kind(v)!=='car')) return {error:'Cabeceras temporales no admitidas.'};
+    return solveExerciseInternal(s, true);
+}
+function solveExerciseInternal(s: NetworkExercise, temporal: boolean): Result {
+    const error = validateExerciseInternal(s, temporal);
     if (error)
         return { error };
     if(s.layout==='corridor')return solveCorridor(s);
@@ -353,7 +360,17 @@ export function solveExercise(s: NetworkExercise): Result {
     } for (const x of remaining)
         if (r.edges.every(e => e.to !== x || prefix.includes(e.from)))
             visit([...prefix, x], remaining.filter(v => v !== x)); }
-    visit([], r.allowed);
+    if(temporal){
+        // A single topological witness suffices for the temporal status. No
+        // priority is derived from this witness; the scheduler uses the edges.
+        const prefix:string[]=[], remaining=[...r.allowed];
+        while(remaining.length){
+            const i=remaining.findIndex(x=>r.edges.every(e=>e.to!==x||prefix.includes(e.from)));
+            if(i<0)break;
+            prefix.push(remaining.splice(i,1)[0]);
+        }
+        if(!remaining.length)r.orders.push(prefix);
+    }else visit([], r.allowed);
     r.status = r.unknown.length ? 'uncertain' : r.orders.length ? 'solved' : 'cycle';
     if (r.status !== 'solved')
         r.orders = [];

@@ -18,6 +18,9 @@
 - v0.7.10: cruces oblicuos, recorridos multisector, modelo único y sincronización de las dos vistas; retirar el motor original solo tras verificar todas las funciones.
 - v0.7.17: retirada del solucionador histórico de producción.
 - v0.8.0: primera simulación temporal experimental para cruces ordinarios de cuatro accesos y un carril.
+- v0.8.1: gestión de esperas, fases independientes y persistencia temporal JSON.
+- v0.8.2: colas por carril, cruces asimétricos y en T, compatibilidad JSON.
+- v0.8.3 (prevista): glorietas y recorridos completos.
 - v0.8.x: ampliar geometrías, participantes, colas, ocupación y transiciones temporales; verificar casos indeterminados.
 - v0.9.0: fases por carril, combinación de señales y aprendizaje por errores.
 - v0.10.x: revisión normativa y situaciones pendientes.

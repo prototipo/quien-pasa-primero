@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.8.2
+
+- Cruces temporales rectos de tres y cuatro accesos, uno o dos carriles por sentido, incluidos accesos de distinta anchura.
+- Colas FIFO por carril, hasta ocho cabeceras evaluadas por el mismo solucionador de precedencias; el límite estático de seis participantes permanece.
+- Selección contextual de carril y maniobras permitidas, posiciones gráficas derivadas de la red, ejemplo asimétrico y fases independientes de los accesos existentes.
+- Formato temporal JSON v2 para geometrías y llegadas ampliadas, con lectura del formato v1 y repetición exacta de referencias reales de v0.8.1.
+- Pruebas específicas de ocho cabeceras, cruces en T, convergencias sin prioridad determinada, escenarios aleatorios y navegador. Sin nuevos criterios normativos.
+
 ## 0.8.1
 
 - Evaluación temporal de cabeceras independientes ante conflictos no resueltos; no se modifican las reglas estáticas.

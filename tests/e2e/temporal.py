@@ -40,6 +40,30 @@ with sync_playwright() as p:
         expect(page.locator('#temporal-clock')).to_have_text('1 s')
         page.locator('#temporal-step').click();expect(page.locator('#temporal-clock')).to_have_text('2 s')
         page.locator('#temporal-reset').click();expect(page.locator('#temporal-clock')).to_have_text('Sin iniciar')
+        page.locator('#temporal-example-multi').click()
+        expect(page.locator('#temporal-arrivals tr')).to_have_count(6)
+        expect(page.locator('#temporal-lane-heading')).to_be_visible()
+        assert page.locator('[data-arrival=B][data-field=lane]').input_value()=='1'
+        assert page.locator('[data-arrival=B][data-field=turn] option').count()==2
+        page.locator('[data-arrival=B][data-field=dir]').select_option('1')
+        assert page.locator('[data-arrival=B][data-field=lane]').input_value()=='0'
+        assert page.locator('[data-arrival=B][data-field=lane] option').count()==1
+        page.locator('#temporal-example-multi').click()
+        page.locator('#temporal-step').click()
+        expect(page.locator('#temporal-clock')).to_have_text('0 s')
+        expect(page.locator('#temporal-queues')).to_contain_text('Norte (izquierdo)')
+        # Queue and active vehicles remain centred on their actual lane axes at tick zero.
+        positions=page.locator('[data-temporal-car]').evaluate_all("els=>Object.fromEntries(els.map(e=>[e.dataset.temporalCar,e.transform.baseVal.getItem(0).matrix.e]))")
+        assert abs(positions['A']+49)<.01 and abs(positions['B']+17)<.01,positions
+        before=page.locator('#temporal-drawing').inner_html()
+        with page.expect_download() as downloaded:
+            page.locator('#temporal-export').click()
+        raw=Path(downloaded.value.path()).read_bytes()
+        assert json.loads(raw)['schemaVersion']==2
+        page.locator('#temporal-example').click()
+        page.locator('#temporal-file').set_input_files({'name':'multi.json','mimeType':'application/json','buffer':raw})
+        expect(page.locator('#temporal-file-status')).to_have_text('Simulación recuperada.')
+        assert page.locator('#temporal-drawing').inner_html()==before
         page.locator('#temporal-close').click();expect(page.locator('#temporal-dialog')).to_be_hidden()
         assert page.locator('#network-drawing').inner_html()==original
         assert not errors,errors

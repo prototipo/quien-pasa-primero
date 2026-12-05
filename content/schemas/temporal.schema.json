@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "QPP temporal simulation (v1)",
+  "title": "QPP temporal simulation (v1 and v2)",
   "type": "object",
   "required": [
     "format",
@@ -13,7 +13,10 @@
       "const": "qpp-temporal"
     },
     "schemaVersion": {
-      "const": 1
+      "enum": [
+        1,
+        2
+      ]
     },
     "time": {
       "type": "integer",
@@ -48,20 +51,26 @@
               "const": "cross"
             },
             "arms": {
-              "const": [
-                0,
-                1,
-                2,
-                3
-              ]
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 4,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              }
             },
             "laneCount": {
-              "const": 1
+              "enum": [
+                1,
+                2
+              ]
             },
             "entries": {
               "type": "array",
-              "minItems": 4,
-              "maxItems": 4,
+              "minItems": 3,
+              "maxItems": 8,
               "items": {
                 "type": "object",
                 "required": [
@@ -78,7 +87,10 @@
                     "maximum": 3
                   },
                   "lane": {
-                    "const": 0
+                    "enum": [
+                      0,
+                      1
+                    ]
                   },
                   "sign": {
                     "enum": [
@@ -113,6 +125,17 @@
             },
             "vehicles": {
               "const": []
+            },
+            "lanesByArm": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 4,
+              "items": {
+                "enum": [
+                  1,
+                  2
+                ]
+              }
             }
           }
         },
@@ -149,6 +172,12 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 120
+              },
+              "lane": {
+                "enum": [
+                  0,
+                  1
+                ]
               }
             }
           }
@@ -172,5 +201,59 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schemaVersion": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "config": {
+            "properties": {
+              "scene": {
+                "properties": {
+                  "arms": {
+                    "const": [
+                      0,
+                      1,
+                      2,
+                      3
+                    ]
+                  },
+                  "laneCount": {
+                    "const": 1
+                  },
+                  "entries": {
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": {
+                      "properties": {
+                        "lane": {
+                          "const": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "arrivals": {
+                "items": {
+                  "properties": {
+                    "lane": {
+                      "const": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

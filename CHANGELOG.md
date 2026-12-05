@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.8.0
+
+- Primera simulación temporal experimental, separada del ejercicio estático y basada en el solucionador generalizado.
+- Cruces rectos de cuatro accesos y un carril por sentido: hasta 16 llegadas de coches, colas FIFO, reservas de movimientos, avance por segundos simulados y fases alternas con despeje.
+- La simulación se abre desde Acciones del escenario y no altera el borrador ni las estadísticas.
+- Las situaciones sin prioridad determinada permanecen en espera; no se asigna una precedencia arbitraria.
+- Pruebas de estados temporales y de interfaz en Chromium. La publicación 1.0.0 se reserva para la versión definitiva; se prevén 0.10.0, 0.11.0 y más versiones menores si son necesarias.
+
 ## 0.7.17
 
 - Resolución, selección de ejercicios aleatorios y avance de fases mediante el motor de red en todos los modos; sin recurrir al solucionador histórico.

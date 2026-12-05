@@ -25,3 +25,6 @@ export { nextNetworkPhase } from './network/sequence';
 export { projectScenario as copyBasicScenario } from './ui/scenario-projection';
 
 export { decisionSignature } from './engine/decision-signature';
+
+export { temporalDefault, validateTemporal, initialTemporal, stepTemporal, temporalScene, temporalFinished } from './network/temporal';
+export type * from './network/temporal';

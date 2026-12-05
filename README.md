@@ -1,14 +1,18 @@
-# ¿Quién pasa primero? — v0.7.17
+# ¿Quién pasa primero? — v0.8.0
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.7.17
+## Versión 0.8.0
+
+Primera simulación temporal experimental, en el menú de acciones del editor. Véase [modelo temporal](docs/temporal-v0.8.0.md).
+
+## Versión 0.7.17 (histórica)
 
 El motor de resolución histórico deja de formar parte de la aplicación publicada. Los modos Clásico, Aleatorio, Desafío y el editor de plantillas proyectan sus escenarios al modelo de carriles y llaman al mismo `solveExercise` que el editor normal. El filtrado de ejercicios aleatorios y las transiciones usan también ese motor, sin comparar respuestas antiguas durante el juego. La compilación incluye únicamente los módulos alcanzables desde `browser.ts` y falla si encuentra los módulos exclusivos del motor histórico.
 
-Se conservan los formatos de plantillas, sus controles, la navegación, las estadísticas y el dibujo de v0.7.16. El código histórico de resolución permanece en el repositorio como referencia de pruebas. Los borradores antiguos no representables no se califican; la importación de tales archivos muestra un error sin sustituir el borrador. El motor temporal todavía no se ha implementado. Véase [arquitectura y verificación](docs/verification-v0.7.17.md).
+Se conservan los formatos de plantillas, sus controles, la navegación, las estadísticas y el dibujo de v0.7.16. El código histórico de resolución permanece en el repositorio como referencia de pruebas. Los borradores antiguos no representables no se califican; la importación de tales archivos muestra un error sin sustituir el borrador. En aquella versión todavía no existía el motor temporal. Véase [arquitectura y verificación](docs/verification-v0.7.17.md).
 
 ## Versión 0.7.16
 
@@ -143,3 +147,11 @@ Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la ra
 - [Historial](CHANGELOG.md) y [documentación histórica de v0.4](docs/history-v0.4.md)
 - [Modelo de redes](docs/network-model.md)
 - [Resultados de verificación](docs/verification-v0.7.15.md)
+
+### Simulación temporal experimental (0.8.0)
+
+En Editor → Acciones del escenario → Simulación temporal se abre una copia independiente de un cruce compatible. También se ofrece un ejemplo. Configura los instantes de llegada de los coches, sus accesos y maniobras; puedes avanzar un segundo o reproducir los estados. Las fases alternas utilizan segundos simulados, no tiempos de seguridad reales. El reloj comienza en 0 al avanzar por primera vez. Las colas se mantienen en orden de llegada (en empates del mismo carril, orden de la tabla). Se reserva el movimiento hasta terminar el recorrido de salida y no se autoriza otro incompatible.
+
+Límites: cruces rectos de cuatro accesos y un carril por sentido, solo coches, 1–16 llegadas entre 0 y 120 s; hasta 300 s de simulación. No se simulan aproximación, frenado, marcha atrás, cambios de carril ni colas de salida. No hay exportación del experimento temporal; los archivos JSON estáticos no cambian. Las prioridades indeterminadas no se resuelven arbitrariamente. Véase `docs/temporal-v0.8.0.md`.
+
+El versionado seguirá con 0.10.0, 0.11.0 y las versiones necesarias tras 0.9.0. La versión 1.0.0 se reserva para la entrega definitiva tras revisión técnica, visual, de accesibilidad y normativa.

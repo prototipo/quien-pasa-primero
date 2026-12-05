@@ -16,8 +16,13 @@
 - v0.7.10: accesos contiguos, identidad visual, cruces oblicuos y recorridos multisector acotados, auditoría histórica completa, vista sencilla y avanzada del mismo borrador de red. Se conserva el motor original como alternativa y editor de compatibilidad.
 - v0.7.9: secuencias acotadas, conversión de carriles y glorietas locales, uso condicional de la resolución de red en los modos de juego; auditoría de los casos pendientes.
 - v0.7.10: cruces oblicuos, recorridos multisector, modelo único y sincronización de las dos vistas; retirar el motor original solo tras verificar todas las funciones.
-- v0.8.0: llegadas, ocupación, colas y transiciones temporales.
+- v0.7.17: retirada del solucionador histórico de producción.
+- v0.8.0: primera simulación temporal experimental para cruces ordinarios de cuatro accesos y un carril.
+- v0.8.x: ampliar geometrías, participantes, colas, ocupación y transiciones temporales; verificar casos indeterminados.
 - v0.9.0: fases por carril, combinación de señales y aprendizaje por errores.
-- v1.0.0: revisión técnica y normativa, accesibilidad y primera versión estable.
+- v0.10.x: revisión normativa y situaciones pendientes.
+- v0.11.x: revisión de interfaz, usabilidad y accesibilidad.
+- v0.12.x y sucesivas: rendimiento, compatibilidad, pruebas y funcionalidades adicionales según necesidad. Los objetivos intermedios son orientativos, sin límite de versiones.
+- v1.0.0: versión definitiva, solo tras revisión y aprobación explícita.
 
 El plan no autoriza aplicar reglas a configuraciones aún no validadas. Las funcionalidades nuevas deben tener pruebas de resultados esperados, contraejemplos y casos aleatorios. La verificación de software no sustituye la revisión normativa por profesionales.

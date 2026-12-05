@@ -1,3 +1,4 @@
+import { startTemporalEditor } from './ui/temporal-editor';
 import * as engine from './play-api';
 import { startNetworkEditor } from './ui/network-editor';
 import { start } from './ui/controller';
@@ -7,6 +8,7 @@ import type { Scenario } from './domain/types';
 Object.assign(window, { Cruces: engine });
 const basic = start();
 const advanced = startNetworkEditor();
+startTemporalEditor(advanced.getDraft);
 const toggle = document.getElementById('network-open') as HTMLInputElement;
 const status = document.getElementById('editor-status')!;
 

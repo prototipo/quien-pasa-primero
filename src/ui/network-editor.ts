@@ -276,5 +276,5 @@ export function startNetworkEditor() {
         openAdvanced();
     }
     render();
-    return { openAdvanced, openSimple, importNetwork, suspend };
+    return { openAdvanced, openSimple, importNetwork, suspend, getDraft:()=>clone(s) };
 }

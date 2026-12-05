@@ -14,7 +14,7 @@ export function showEditorView(view: View): void {
     el('editor-mode-note').hidden = !editing;
     el('editor-mode-note').textContent = legacy ? 'El borrador de compatibilidad es independiente. Puedes trasladarlo a la red si se conservan las decisiones.' : 'Las opciones avanzadas muestran controles adicionales del mismo escenario. No se crea otro borrador.';
     el('copy-basic').hidden = !legacy;
-    for (const id of ['network-export','network-random','network-random-users','network-random-regulated','network-random-remaining']) el(id).hidden=legacy;
+    for (const id of ['network-temporal','network-export','network-random','network-random-users','network-random-regulated','network-random-remaining']) el(id).hidden=legacy;
     el('legacy-editor-toggle').textContent = legacy ? 'Volver al editor de red' : 'Editor de plantillas antiguas';
     el('legacy-editor-toggle').dataset.legacy = String(legacy);
     el('editor-status').textContent = '';

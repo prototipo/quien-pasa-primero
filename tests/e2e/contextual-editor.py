@@ -43,9 +43,9 @@ with sync_playwright() as p:
     page.locator('#network-back').click()
     expect(page.locator('#network-answer')).to_be_hidden()
     assert exported()==original
-    page.locator('#network-open').check()
     page.locator('[data-edit-section=geometry]').click();page.locator('#network-lanes').select_option('2')
-    page.locator('[data-edit-section=signals]').click()
+    page.locator('#network-geometry-detail summary').click()
+    page.locator('[data-edit-section=signals]').click();page.locator('#network-open').check()
     for i in range(8):
         page.locator('#network-signal-target').select_option(str(i));page.locator(f'[data-net-sign="{i}"]').select_option('yield')
     # Verify anchor lies on the actual entry polyline for every lane. Repeat for skew and round.
@@ -72,8 +72,8 @@ with sync_playwright() as p:
     page.locator('#corridor-family').select_option('rail')
     page.locator('#corridor-condition').select_option('railMoving')
     page.locator('#corridor-orientation').select_option('3')
-    before=exported();page.locator('#network-open').uncheck();assert exported()==before
-    page.locator('#network-open').check();assert exported()==before
+    before=exported();page.locator('#network-display-detail summary').click();assert exported()==before
+    page.locator('#network-display-detail summary').click();assert exported()==before
     page.locator('#network-layout').select_option('cross')
     expect(page.locator('#network-arms-field')).to_be_visible()
     expect(page.locator('#network-lanes-field')).to_be_visible()
@@ -84,7 +84,7 @@ with sync_playwright() as p:
         expect(page.locator('#network-drawing')).to_be_visible()
         expect(page.locator('#network-try')).to_be_visible()
     page.set_viewport_size({'width':1280,'height':1000});page.locator('#network-menu summary').click() if page.locator('#network-menu').evaluate('(e)=>e.open') else None
-    page.locator('#network-open').uncheck();page.locator('#network-preset').select_option('1');page.locator('[data-edit-section=geometry]').click()
+    page.locator('#network-preset').select_option('1');page.locator('[data-edit-section=geometry]').click()
     if os.getenv('QPP_EDITOR_SCREENSHOT'):page.screenshot(path=os.environ['QPP_EDITOR_SCREENSHOT'],full_page=True)
     assert not errors,errors
     print('Contextual editor: tabs, direct selection, keyboard, solving/editing separation, JSON preservation, centered signals (eight lanes, skew and round), six corridor families / 16 conditions, desktop/mobile: OK')

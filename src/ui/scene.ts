@@ -21,7 +21,7 @@ export function sceneMarkup(s: Scenario, mode: string) {
     }
     const dirs = [0, 1, 2, 3].filter(d => d !== s.missing);
     const grass = '#b8cdb2', road = '#485459', edge = '#e4e6d9';
-    let svg = `<svg viewBox="-255 -230 510 460" role="group" aria-label="Vista aérea de la intersección" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grass" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".8" fill="#8ba38a" opacity=".4"/></pattern>${s.cars.map(c => `<marker id="arrow${c.id}" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="13" refX="13" refY="6.5" orient="auto"><path d="M1 1L13 6.5L1 12Z" fill="${E.COLORS[c.id.charCodeAt(0) - 65]}" stroke="#faf8eb" stroke-width="1.1" stroke-linejoin="round"/></marker>`).join('')}</defs><rect x="-255" y="-230" width="510" height="460" fill="${grass}"/><rect x="-255" y="-230" width="510" height="460" fill="url(#grass)"/>`;
+    let svg = `<svg viewBox="-255 -230 510 460" role="group" aria-label="Vista aérea de la intersección" xmlns="http://www.w3.org/1660/svg"><defs><pattern id="grass" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".8" fill="#8ba38a" opacity=".4"/></pattern>${s.cars.map(c => `<marker id="arrow${c.id}" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="13" refX="13" refY="6.5" orient="auto"><path d="M1 1L13 6.5L1 12Z" fill="${E.COLORS[c.id.charCodeAt(0) - 65]}" stroke="#faf8eb" stroke-width="1.1" stroke-linejoin="round"/></marker>`).join('')}</defs><rect x="-1660" y="-1660" width="3320" height="3320" fill="${grass}"/><rect x="-1660" y="-1660" width="3320" height="3320" fill="url(#grass)"/>`;
     if (s.skew)
         svg += '<g transform="matrix(1 0 .30 1 0 0)">';
     let officer = '';
@@ -30,19 +30,19 @@ export function sceneMarkup(s: Scenario, mode: string) {
         const { type, variant, d } = ext;
         svg += `<g transform="rotate(${90 * d})">`;
         if (type === 'merge' || type === 'change') {
-            svg += `<rect x="-66" y="-400" width="${type === 'merge' ? 66 : 132}" height="800" fill="${road}"/><path d="M0 -400 V400" stroke="white" stroke-width="3"/><path d="M-33 -400 V400 ${type === 'change' ? 'M33 -400 V400' : ''}" stroke="white" stroke-width="2" stroke-dasharray="12 9"/>`;
+            svg += `<rect x="-66" y="-1660" width="${type === 'merge' ? 66 : 132}" height="3320" fill="${road}"/><path d="M0 -1660 V1660" stroke="white" stroke-width="3"/><path d="M-33 -1660 V1660 ${type === 'change' ? 'M33 -1660 V1660' : ''}" stroke="white" stroke-width="2" stroke-dasharray="12 9"/>`;
             if (type === 'merge')
-                svg += `<path d="M-105 -400 H-66 V40 L-105 -90Z" fill="${road}"/><path d="M-66 -400 V-90" stroke="white" stroke-width="2" stroke-dasharray="9 6"/><path d="M-105 -90 L-66 40" stroke="white" stroke-width="2"/>`;
+                svg += `<path d="M-105 -1660 H-66 V40 L-105 -90Z" fill="${road}"/><path d="M-66 -1660 V-90" stroke="white" stroke-width="2" stroke-dasharray="9 6"/><path d="M-105 -90 L-66 40" stroke="white" stroke-width="2"/>`;
         }
         if (type === 'narrow') {
-            svg += `<path d="M-48 -400 H48 V-100 L20 -65 V65 L48 100 V400 H-48 V100 L-20 65 V-65 L-48 -100Z" fill="${road}" stroke="${edge}" stroke-width="3"/><path d="M0 -400 V-105 M0 105 V400" stroke="white" stroke-dasharray="10 8" stroke-width="2"/><rect x="-55" y="-65" width="30" height="130" rx="4" fill="#b88c57"/><rect x="25" y="-65" width="30" height="130" rx="4" fill="#b88c57"/>`;
+            svg += `<path d="M-48 -1660 H48 V-100 L20 -65 V65 L48 100 V1660 H-48 V100 L-20 65 V-65 L-48 -100Z" fill="${road}" stroke="${edge}" stroke-width="3"/><path d="M0 -1660 V-105 M0 105 V1660" stroke="white" stroke-dasharray="10 8" stroke-width="2"/><rect x="-55" y="-65" width="30" height="130" rx="4" fill="#b88c57"/><rect x="25" y="-65" width="30" height="130" rx="4" fill="#b88c57"/>`;
             if (variant.startsWith('work'))
                 svg += `${[-32,32].flatMap(x=>[-73,73].map(y=>roadworkBarrier(`legacy-${x}-${y}`,x,y,0))).join('')}<text x="78" y="0" class="signal-label">OBRAS · PASO ${variant.at(-1)}</text>`;
             if (variant === 'slope')
                 svg += '<text x="75" y="0" class="signal-label">8 %</text>';
         }
         if (type === 'rail') {
-            svg += `<rect x="-45" y="-400" width="90" height="800" fill="${road}" stroke="${edge}" stroke-width="3"/><path d="M0 -400 V-42 M0 42 V400" stroke="white" stroke-dasharray="12 9" stroke-width="2"/><path d="M-400 0 H400" stroke="#827869" stroke-width="42"/>${Array.from({ length: 41 }, (_, i) => `<rect x="${-400 + i * 20}" y="-19" width="5" height="38" fill="#514a42"/>`).join('')}<path d="M-400 -12 H400 M-400 12 H400" stroke="#d3d5d6" stroke-width="4"/>`;
+            svg += `<rect x="-45" y="-1660" width="90" height="3320" fill="${road}" stroke="${edge}" stroke-width="3"/><path d="M0 -1660 V-42 M0 42 V1660" stroke="white" stroke-dasharray="12 9" stroke-width="2"/><path d="M-1660 0 H1660" stroke="#827869" stroke-width="42"/>${Array.from({ length: 167 }, (_, i) => `<rect x="${-1660 + i * 20}" y="-19" width="5" height="38" fill="#514a42"/>`).join('')}<path d="M-1660 -12 H1660 M-1660 12 H1660" stroke="#d3d5d6" stroke-width="4"/>`;
             for (const r of [0, 180])
                 svg += `<g transform="rotate(${r})"><rect x="-49" y="-48" width="8" height="12" fill="#555"/><path d="M-45 -42 ${variant === 'closed' ? 'H0' : variant === 'moving' ? 'L-15 -75' : 'V-100'}" stroke="white" stroke-width="7"/><path d="M-45 -42 ${variant === 'closed' ? 'H0' : variant === 'moving' ? 'L-15 -75' : 'V-100'}" stroke="#bf302d" stroke-width="7" stroke-dasharray="10 10"/></g>`;
             if (variant === 'jam')
@@ -70,13 +70,13 @@ export function sceneMarkup(s: Scenario, mode: string) {
             const color = width === 144 ? edge : road;
             svg += `<rect x="${-width / 2}" y="${-width / 2}" width="${width}" height="${width}" fill="${color}" rx="${width === 144 ? 8 : 0}"/>`;
             for (const d of dirs)
-                svg += `<rect transform="rotate(${90 * d})" x="${-width / 2}" y="-300" width="${width}" height="${300 - width / 2 + 3}" fill="${color}"/>`;
+                svg += `<rect transform="rotate(${90 * d})" x="${-width / 2}" y="-1910" width="${width}" height="${1910 - width / 2 + 3}" fill="${color}"/>`;
         }
         for (const d of dirs) {
             const ctrl = s.controls[d];
             if (ctrl.unpaved)
-                svg += `<rect transform="rotate(${d * 90})" x="-65" y="-300" width="130" height="235" fill="#9e7a54"/><text transform="rotate(${d * 90})" x="8" y="-214" class="signal-label">TIERRA</text>`;
-            svg += `<g transform="rotate(${d * 90})"><path d="M0 -300 V-67" stroke="#e9e9d8" stroke-width="2" stroke-dasharray="13 10"/>${(['stop', 'yield'].includes(ctrl.sign) || !['none', 'off'].includes(ctrl.light)) ? `<path d="M-61 -79 H-3" stroke="white" stroke-width="3" ${ctrl.sign === 'yield' ? 'stroke-dasharray="8 5"' : ''}/>` : ''}<path d="M-21 -199 V-211 M-27 -205 L-21 -211 L-15 -205" stroke="#bec7c6" stroke-width="2" fill="none" opacity=".75" transform="rotate(180 -21 -205)"/></g>`;
+                svg += `<rect transform="rotate(${d * 90})" x="-65" y="-1910" width="130" height="1845" fill="#9e7a54"/><text transform="rotate(${d * 90})" x="8" y="-214" class="signal-label">TIERRA</text>`;
+            svg += `<g transform="rotate(${d * 90})"><path d="M0 -1910 V-67" stroke="#e9e9d8" stroke-width="2" stroke-dasharray="13 10"/>${(['stop', 'yield'].includes(ctrl.sign) || !['none', 'off'].includes(ctrl.light)) ? `<path d="M-61 -79 H-3" stroke="white" stroke-width="3" ${ctrl.sign === 'yield' ? 'stroke-dasharray="8 5"' : ''}/>` : ''}<path d="M-21 -199 V-211 M-27 -205 L-21 -211 L-15 -205" stroke="#bec7c6" stroke-width="2" fill="none" opacity=".75" transform="rotate(180 -21 -205)"/></g>`;
             const a = d * Math.PI / 2, rot = (x: number, y: number) => [Math.round(x * Math.cos(a) - y * Math.sin(a)), Math.round(x * Math.sin(a) + y * Math.cos(a))];
             let [x, y] = rot(-95, -104);
             if (ctrl.sign !== 'none') {

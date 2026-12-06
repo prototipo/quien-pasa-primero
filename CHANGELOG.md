@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## 0.8.11
+
+- Continuidad visual de las vías hasta el borde del panel, sin deformar vehículos ni modificar la geometría de simulación.
+
+- Controles contextuales de geometría, entorno, movimientos y visualización; selección local de señales por acceso o carril.
+- Migración conservadora de participantes y señales compatibles, con recuperación de la geometría anterior.
+- Filtro aleatorio por número de participantes, revisión de títulos y enunciados clásicos sin modificar escenarios.
+- Panel de selección del editor coherente con los modos de práctica; nuevas pruebas unitarias y de navegador.
+
 ## 0.8.10
 
 - Cabecera compacta, navegación agrupada, búsqueda de casos, traslado de ejercicios al editor y selección reversible.

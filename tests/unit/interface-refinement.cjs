@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const E=require('../../.build/play-api');
+const {createExercise,validateExercise,movementId}=require('../../.build/network/configurable');
+const {migrateGeometry}=require('../../.build/ui/geometry-migration');
+const {caseTitle,caseDescription,filteredRandom,matchesSize}=require('../../.build/ui/practice-settings');
+const s=createExercise('cross');s.entries[0].sign='stop';s.entries[0].light='green';s.blockedExits=[3];s.unpavedArms=[0,3];s.vehicles=[{id:'A',movementId:movementId(0,0,'straight')},{id:'B',movementId:movementId(3,0,'straight')}];
+assert.equal(validateExercise(s),null);const original=JSON.stringify(s);
+const wider=migrateGeometry(s,createExercise('cross',[0,1,2,3],2));assert.equal(validateExercise(wider),null);assert.deepEqual(wider.vehicles,s.vehicles);assert.equal(wider.entries[0].sign,'stop');assert.deepEqual(wider.blockedExits,[3]);assert.equal(JSON.stringify(s),original);
+const t=migrateGeometry(s,createExercise('cross',[0,1,2]));assert.equal(validateExercise(t),null);assert.deepEqual(t.vehicles,[s.vehicles[0]]);assert.deepEqual(t.unpavedArms,[0]);assert.equal(t.entries[0].sign,'stop');
+assert.deepEqual(migrateGeometry(s,createExercise('round')).vehicles,[]);
+const asymmetric=migrateGeometry(s,createExercise('cross',[0,1,2,3],2,[1,2,1,1]));assert.equal(validateExercise(asymmetric),null);assert.deepEqual(asymmetric.vehicles,s.vehicles);
+const conflict=createExercise('cross',[0,1,2,3],2);conflict.entries[0].sign='stop';conflict.entries[1].sign='yield';const narrow=migrateGeometry(conflict,createExercise('cross'));assert.equal(validateExercise(narrow),null);assert.equal(narrow.entries[0].sign,'none');
+const catalogue=JSON.stringify(E.classics);for(let i=0;i<59;i++){assert.ok(caseTitle(E.classics[i],i));assert.ok(caseDescription(E.classics[i],i));}assert.equal(JSON.stringify(E.classics),catalogue);assert.notEqual(caseTitle(E.classics[0],0),E.classics[0].title);assert.ok(!caseDescription(E.classics[7],7).includes('prevalece'));
+let n=0;assert.equal(filteredRandom(()=>{n++;return E.classics[0]},'many',4),null);assert.equal(n,4);assert.ok(matchesSize(filteredRandom(()=>E.classics[9],'many'),'many'));assert.ok(matchesSize(filteredRandom(()=>E.classics[0],'two'),'two'));
+console.log('Interface refinement: valid migration, unchanged original, same trajectories, conflict handling, 59 case labels and bounded participant filters: OK');

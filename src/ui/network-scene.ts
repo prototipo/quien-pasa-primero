@@ -53,17 +53,17 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[], l
         const {condition,orientation}=s.corridor!;
         out+=`<g transform="rotate(${90*orientation})" class="corridor-road">`;
         if(condition.startsWith('rail')) {
-            out+='<rect x="-47" y="-235" width="94" height="470" fill="#485459"/><path d="M0 -235V-65 M0 65V235" stroke="#e7e8d9" stroke-dasharray="10 7"/><rect x="-255" y="-30" width="510" height="60" fill="#857d70"/>';
-            for(let x=-250;x<255;x+=15)out+=`<path d="M${x} -25V25" stroke="#504b43" stroke-width="5"/>`;
-            out+='<path d="M-255 -17H255 M-255 17H255" stroke="#d5d9db" stroke-width="4"/><path d="M-45 -65H-1 M1 65H45" stroke="white" stroke-width="3"/>';
+            out+='<rect x="-47" y="-1935" width="94" height="3870" fill="#485459"/><path d="M0 -1935V-65 M0 65V1935" stroke="#e7e8d9" stroke-dasharray="10 7"/><rect x="-2055" y="-30" width="4110" height="60" fill="#857d70"/>';
+            for(let x=-2050;x<2055;x+=15)out+=`<path d="M${x} -25V25" stroke="#504b43" stroke-width="5"/>`;
+            out+='<path d="M-2055 -17H2055 M-2055 17H2055" stroke="#d5d9db" stroke-width="4"/><path d="M-45 -65H-1 M1 65H45" stroke="white" stroke-width="3"/>';
             for(const z of [-1,1]){const angle=condition==='railClosed'?0:condition==='railMoving'?35:75;out+=`<g class="rail-barrier" transform="translate(${z*48} ${z*55}) rotate(${z===1?180:0})"><circle r="5" fill="#42464a"/><g transform="rotate(${-angle})"><path d="M0 0H46" stroke="white" stroke-width="7"/><path d="M5 0H42" stroke="#d44438" stroke-width="7" stroke-dasharray="7 6"/></g></g>`;}
             if(condition.startsWith('railJam')){const z=condition==='railJam0'?1:-1;out+=`<rect class="network-jam" x="${z===1?-43:1}" y="${z===1?67:-160}" width="42" height="93" fill="#b45b49" opacity=".8" stroke="white" stroke-dasharray="5 3"/>`;}
         } else if(condition.startsWith('change')) {
-            out+='<rect x="-47" y="-235" width="94" height="470" fill="#485459" stroke="#e7e8d9" stroke-width="2"/><path d="M0 -235V235" stroke="#e7e8d9" stroke-dasharray="10 7"/>';
+            out+='<rect x="-47" y="-1935" width="94" height="3870" fill="#485459" stroke="#e7e8d9" stroke-width="2"/><path d="M0 -1935V1935" stroke="#e7e8d9" stroke-dasharray="10 7"/>';
         } else if(condition==='merge') {
-            out+='<path d="M-91 -235H55V235H-46V100L-91 0Z" fill="#485459"/><path d="M55 -235V235 M-46 100V235 M-91 -235V0L-46 100" fill="none" stroke="#e7e8d9" stroke-width="2"/><path d="M0 -235V235 M-46 -235V100" stroke="#e7e8d9" stroke-dasharray="11 8" fill="none"/>';
+            out+='<path d="M-91 -2135H55V2135H-46V100L-91 0Z" fill="#485459"/><path d="M55 -2135V2135 M-46 100V2135 M-91 -2135V0L-46 100" fill="none" stroke="#e7e8d9" stroke-width="2"/><path d="M0 -2135V2135 M-46 -2135V100" stroke="#e7e8d9" stroke-dasharray="11 8" fill="none"/>';
         } else {
-            out+='<path d="M-47 -235H47V-115L18 -70V70L47 115V235H-47V115L-18 70V-70L-47 -115Z" fill="#485459" stroke="#e7e8d9" stroke-width="2"/><path d="M0 -235V-115 M0 115V235" stroke="#e7e8d9" stroke-dasharray="10 7"/>';
+            out+='<path d="M-47 -1935H47V-115L18 -70V70L47 115V1935H-47V115L-18 70V-70L-47 -115Z" fill="#485459" stroke="#e7e8d9" stroke-width="2"/><path d="M0 -1935V-115 M0 115V1935" stroke="#e7e8d9" stroke-dasharray="10 7"/>';
             if(condition.startsWith('work')){
                 // Barriers mark the work zone at the two road edges, not the permitted lane.
                 for(const x of [-32,32])for(const y of [-73,73])out+=roadworkBarrier(`${legacy?'legacy-':''}work-${x}-${y}`,x,y,0);
@@ -79,7 +79,7 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[], l
         out += `<rect x="${-w}" y="${-w}" width="${2 * w}" height="${2 * w}" fill="#485459"/>`;
         for (const d of s.arms) {
             const aw = crossWidth(entryCount(s,d));
-            out += `<g transform="rotate(${90 * d})"><rect x="${-aw}" y="-235" width="${2 * aw}" height="${235 - w + 1}" fill="${s.unpavedArms?.includes(d)?'#947955':'#485459'}"/><path d="M0 -235V${-w} M${-aw} -235V${-w} M${aw} -235V${-w}" stroke="#e7e8d9" stroke-width="1.5" fill="none"/>${entryCount(s,d) === 2 ? `<path d="M-33 -235V${-w} M33 -235V${-w}" stroke="#e7e8d9" stroke-dasharray="9 7" fill="none"/>` : ''}</g>`;
+            out += `<g transform="rotate(${90 * d})"><rect x="${-aw}" y="-1835" width="${2 * aw}" height="${1835 - w + 1}" fill="${s.unpavedArms?.includes(d)?'#947955':'#485459'}"/><path d="M0 -1835V${-w} M${-aw} -1835V${-w} M${aw} -1835V${-w}" stroke="#e7e8d9" stroke-width="1.5" fill="none"/>${entryCount(s,d) === 2 ? `<path d="M-33 -1835V${-w} M33 -1835V${-w}" stroke="#e7e8d9" stroke-dasharray="9 7" fill="none"/>` : ''}</g>`;
         }
         for(const d of s.blockedExits??[]){const aw=crossWidth(entryCount(s,d));out+=`<g class="network-jam" transform="rotate(${90*d})"><rect x="3" y="${-w-85}" width="${aw-6}" height="75" fill="#b45b49" opacity=".8" stroke="white" stroke-dasharray="5 3"/><text x="${aw/2}" y="${-w-45}" fill="white" font-size="9" text-anchor="middle">RETENCIÓN</text></g>`;}
         for (const d of s.arms) {

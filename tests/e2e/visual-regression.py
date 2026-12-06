@@ -4,7 +4,7 @@ The nine roundabout and corridor references remain unchanged from v0.7.14.
 Same-browser raster comparison avoids platform-specific PNG baselines.
 """
 from pathlib import Path
-import json, os, shutil, subprocess
+import base64, json, os, shutil, subprocess
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[2]
 refs=json.loads((root/'tests/fixtures/visual-v0714.json').read_text(encoding='utf-8'))
@@ -18,7 +18,15 @@ with sync_playwright() as p:
         return page.locator('svg').screenshot(animations='disabled')
     for key in refs:
         expected=render(refs[key]);actual=render(current[key]);
-        assert actual==expected,f'Visual regression: {key}'
+        # Roads now continue past the old viewport ends. Keep the historical
+        # reference for the central scene; the new edge test checks the extensions.
+        # A few levels of antialiasing difference are possible for longer paths.
+        difference=page.evaluate("""async ([a,b])=>{
+            const pixels=async encoded=>{const img=new Image();img.src='data:image/png;base64,'+encoded;await img.decode();const c=document.createElement('canvas');c.width=510;c.height=470;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);return ctx.getImageData(55,40,400,390).data;};
+            const x=await pixels(a),y=await pixels(b);let max=0;
+            for(let i=0;i<x.length;i++)max=Math.max(max,Math.abs(x[i]-y[i]));return max;
+        }""",[base64.b64encode(expected).decode(),base64.b64encode(actual).decode()])
+        assert difference<=4,f'Central visual regression: {key}: {difference}' 
         assert page.locator('[data-route-head]').count()==page.locator('[data-network-route]').count()
         assert page.locator('.lane-direction-head').count()>0
         if key.startswith('cross') or key in ('wide','classicCross','classicSkew'):
@@ -53,4 +61,4 @@ with sync_playwright() as p:
             assert page.locator('.roadwork-barrier').count()==4
             assert page.locator('.barrier-stripes').evaluate_all('els=>els.every(el=>{const b=el.getBBox();return b.x>=-13&&b.y>=-5&&b.x+b.width<=13&&b.y+b.height<=5})')
     browser.close()
-print(f'Visual regression: {len(refs)} scenes, corrected crossings and unchanged roundabout / corridor snapshots: OK')
+print(f'Visual regression: {len(refs)} scenes, preserved central geometry (edge extensions tested separately): OK')

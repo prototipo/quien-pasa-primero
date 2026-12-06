@@ -14,7 +14,7 @@
 .editor-switch{margin:18px 0;padding:18px 22px}.editor-switch h2{margin:4px 0;font-size:23px}.advanced-toggle{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14px;cursor:pointer;margin:12px 0}.advanced-toggle input{width:18px;height:18px;accent-color:var(--green)}.editor-switch .editor-actions{margin-top:12px}#editor-status{color:var(--muted);margin:8px 0 0}#editor-status:empty{display:none}#editor-status[data-error="true"]{color:#a03928}@media(max-width:500px){.editor-switch{padding:15px}}
 
 /* The same draft is rendered in both modes; only technical controls are hidden. */
-#network-editor.network-simple #network-arm-lanes,#network-editor.network-simple .network-turn-list,#network-editor.network-simple label:has(#network-overlay),#network-editor.network-simple #network-sequence-config{display:none!important}
+
 
 /* Keep form controls at their natural size, even alongside taller groups. */
 #network-editor .network-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));align-items:start;gap:12px;margin:10px 0 16px}
@@ -26,7 +26,7 @@
 #network-editor select{height:auto;min-height:36px;align-self:start}
 #network-editor .network-settings strong,#network-editor .network-turn-list strong{font-size:12px;display:block;margin-bottom:4px}
 #network-editor.network-simple .advanced-only,#network-editor:not(.network-simple) .basic-only{display:none!important}
-#network-editor:not(.network-simple) #network-advanced-summary{display:none}
+
 #network-advanced-summary{background:#eef1ed;border-radius:8px;padding:8px 10px}
 #network-road-closures{margin-top:10px}
 
@@ -57,3 +57,11 @@
 .editor-switch .advanced-toggle{margin:4px 0}.editor-guide{padding:5px 8px}.editor-notice{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.editor-notice p:empty{display:none}
 @media(min-width:851px){#scene svg{max-height:min(57vh,610px)}.network-board .scene svg{max-height:min(50vh,610px)}.network-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.network-tabs button{padding:8px 3px}.editor-switch #editor-mode-description{font-size:13px}.editor-switch h2{margin:0}.editor-switch .scenario-toolbar{margin-top:5px}}
 @media(max-width:500px){#temporal-drawing~.temporal-buttons{gap:4px;justify-content:space-between}#temporal-drawing~.temporal-buttons button{font-size:12px;padding:8px;flex:1;white-space:nowrap}#temporal-drawing svg{max-height:34vh}.network-tabs button{min-height:42px}.editor-guide{font-size:12px}}
+
+#network-display-detail{margin:0 0 6px}#network-lane-detail-label{margin:8px 0}#network-geometry-detail .editor-top{margin-top:8px}#random-notice:empty{display:none}#random-notice{margin:0;width:100%;color:#9a3d20}#navigation:has(#random-size){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:480px}#navigation:has(#random-size) select{width:100%;min-width:0}#navigation:has(#random-size) #random-notice{grid-column:1/-1}
+
+#network-picks{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:12px}#network-picks .carbtn{width:100%;text-align:left}#network-picks .car-info{min-width:0}#network-picks .car-info small{white-space:normal;overflow-wrap:anywhere}
+
+/* Keep the uniform SVG scale when the height is capped. Paint the road approaches
+   into the lateral letterbox and clip at the scene panel, not at the viewBox. */
+.scene > svg{overflow:visible}

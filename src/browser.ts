@@ -17,7 +17,6 @@ function report(message: string, error = false) {
     status.dataset.error = String(error);
 }
 toggle.onchange = () => {
-    basic.suspend(); advanced.suspend();
     if (toggle.checked) advanced.openAdvanced(); else advanced.openSimple();
 };
 document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(button => button.addEventListener('click',()=>{
@@ -29,7 +28,7 @@ function importStatic(raw:string){
     const data:unknown=JSON.parse(raw);
     if(raw.length>100000)throw Error('Archivo demasiado grande.');
     if(data&&typeof data==='object'&&'schemaVersion' in data){
-        basic.suspend();advanced.importNetwork(data);report('Situación importada en la configuración avanzada.');
+        basic.suspend();advanced.importNetwork(data);report('Situación importada en el editor.');
     }else{
         if(raw.length>30000)throw Error('Archivo básico demasiado grande.');
         const converted=copyBasicScenario(data as Scenario);

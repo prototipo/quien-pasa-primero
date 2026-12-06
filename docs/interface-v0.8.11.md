@@ -1,0 +1,13 @@
+# Segunda revisión de interfaz
+
+- Vía: detalle de carriles y geometría en un desplegable independiente. En cruces, se conservan los controles de entradas que siguen siendo compatibles y los participantes con la misma trayectoria válida. No se asignan destinos alternativos. Si se fusionan carriles con señales distintas, no se elige arbitrariamente una de ellas; se aplican los valores iniciales y se avisa de revisar señales y movimientos. Se desactiva la secuencia al cambiar la geometría. El mensaje indica participantes conservados y retirados y permite deshacer el cambio hasta la siguiente edición. Cambiar de familia geométrica o el número de accesos de una glorieta reinicia el borrador por falta de una correspondencia inequívoca. No se requiere confirmación modal previa.
+- Señales: edición conjunta por acceso o individual por carril, únicamente si hay varios carriles; pulsar un carril en el dibujo abre su edición individual. Los movimientos permitidos están plegados dentro de cada carril.
+- Entorno: superficie y cierres se configuran en apartados propios. Visualización técnica independiente, junto al dibujo. Fases y ocupación inicial se mantienen en Participantes, si el modelo lo admite.
+- Casos clásicos: revisión de los 59 títulos y descripciones, con sustituciones de los que anticipaban la solución; se conservan los datos originales y los hechos necesarios. Las situaciones repetidas se distinguen en el selector.
+- Aleatorio: tipo de situación y cantidad de participantes (cualquiera, hasta dos, tres o más) independientes. Se muestrea hasta 60 veces; si no hay coincidencia, se conserva la situación anterior y se muestra aviso. No se presupone que una mayor cantidad de participantes implique mayor dificultad. Pendiente una escala pedagógica validada.
+- Respuesta del editor: tarjetas de participantes con color, tipo, trayectoria y posición de selección, reversible pulsando de nuevo. Los motores, reglas, escenarios y formatos de persistencia permanecen intactos. Se mantienen los cuatro modos y el diálogo temporal separado.
+- Se añaden tests de migración, filtros, neutralidad de enunciados y controles contextuales. Las pruebas antiguas operan ahora sobre los controles plegables y el selector local de señales.
+
+### Continuidad de las calzadas
+
+La altura máxima del SVG se mantiene. Los accesos se prolongan solo en la capa de dibujo y el panel recorta el contenido en sus bordes. El viewBox, los símbolos, las trayectorias y la geometría del motor no se modifican. Se conserva la referencia gráfica histórica en la zona central y se verifica por separado el asfalto en los bordes de la vista adaptable.

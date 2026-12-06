@@ -23,6 +23,12 @@
 - v0.8.3 (prevista): glorietas y recorridos completos.
 - v0.8.4–0.8.7: recorridos interiores, tramos especiales, participantes mixtos y cinemática progresiva.
 - v0.8.8: retenciones programadas y espacio de salida abstracto.
+- v0.8.9: programa semafórico configurable y versionado automático.
+- v0.8.10–0.8.11: revisión y simplificación de la interfaz.
+- v0.8.12 (prevista): integración del editor estático y temporal.
+- v0.8.13 (prevista): cambios dinámicos de carril.
+- v0.8.14 (prevista): ocupación inicial y marcha atrás.
+- v0.8.15 (prevista): circulación sin detenciones innecesarias.
 - v0.8.x: ampliar geometrías, participantes, colas, ocupación y transiciones temporales; verificar casos indeterminados.
 - v0.9.0: fases por carril, combinación de señales y aprendizaje por errores.
 - v0.10.x: revisión normativa y situaciones pendientes.

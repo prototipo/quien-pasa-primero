@@ -27,7 +27,8 @@ with sync_playwright() as p:
         assert arrows(legacy)==arrows(editor),label
         assert raster(legacy)==raster(editor),label
         if os.getenv('QPP_CROSS_CAPTURE'):captures.append((label,raster(legacy),raster(editor)))
-        page.locator('#network-open').check();assert arrows(markup('#network-drawing'))==arrows(editor)
+        page.locator('[data-edit-section=geometry]').click();page.locator('#network-geometry-detail summary').click();assert arrows(markup('#network-drawing'))==arrows(editor)
+        page.locator('#network-geometry-detail summary').click()
         if template:
             import_s(s);compat=markup('#network-drawing');assert arrows(compat)==arrows(editor),label+' compatibility'
     # Four representative classic shapes. Determine indices from the actual catalogue.

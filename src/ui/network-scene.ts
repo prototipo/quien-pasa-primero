@@ -43,7 +43,7 @@ export function poseAt(path: Point[], progress: number) {
     const a=path[i], b=path[i+1], t=target/lengths[i], x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
     return {x,y,angle:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI-90};
 }
-export function drawing(s: NetworkExercise, overlay: boolean, order: string[], legacy=false, legacyDrop=false) {
+export function drawing(s: NetworkExercise, overlay: boolean, order: string[], legacy=false, legacyDrop=false, backgroundOnly=false) {
     const { network } = buildExercise(s), moves = new Map(network.movements.map(m => [m.id, m])), lanes = new Map(network.lanes.map(l => [l.id, l]));
     const prefix=legacy?'legacy':'network';
     let out = `<svg viewBox="-255 -235 510 470" role="group" aria-label="Red de carriles y trayectorias"><defs><marker id="${prefix}-arrow" markerWidth="5" markerHeight="5" refX="5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#f5f4e3"/></marker></defs><rect x="-255" y="-235" width="510" height="470" fill="#b8cdb2"/>`;
@@ -149,6 +149,7 @@ export function drawing(s: NetworkExercise, overlay: boolean, order: string[], l
         for (const n of network.nodes)
             out += `<circle cx="${n.point[0]}" cy="${n.point[1]}" r="3" fill="white" stroke="#20584b"/>`;
     }
+    if(backgroundOnly)return out+signalLayer+officerSymbol(s.agent??'none')+'</svg>';
     let cars = '', routeOutlines='', routeArrows='', routeHeads='';
     for (const v of s.vehicles) {
         const m = moves.get(v.movementId)!, l = lanes.get(m.fromLane)!;

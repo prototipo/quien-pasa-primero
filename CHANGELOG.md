@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.8.6
+
+- Tipos de participantes en las llegadas temporales, selector contextual, símbolos diferenciados y nuevo ejemplo mixto.
+- Colas independientes para peatones y ciclistas en pasos señalizados. Hasta doce cabeceras temporales, sin ampliar el límite del editor estático. Prioridades del modelo existente.
+- Reservas ampliadas para participantes grandes y velocidades nominales menores para peatones y bicicletas. Sin dimensiones físicas ni dinámica de frenado. Los pasos transversales, tranvías y servicios urgentes se limitan a cruces sin semáforos; tranvías y servicios urgentes también sin señales de prioridad.
+- Formato temporal v6 con `kind`, lectura de v1–v5; los archivos sin tipos explícitos conservan su formato anterior. Ejemplos y pruebas de compatibilidad.
+
 ## 0.8.5
 
 - Retirada del acceso al editor de plantillas antiguas. Conversión directa de JSON y enlaces antiguos compatibles al editor actual, sin sustituir el borrador cuando la conversión falla.

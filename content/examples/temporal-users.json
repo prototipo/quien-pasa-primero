@@ -1,0 +1,133 @@
+{
+  "format": "qpp-temporal",
+  "schemaVersion": 6,
+  "config": {
+    "scene": {
+      "schemaVersion": 1,
+      "layout": "cross",
+      "arms": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "laneCount": 1,
+      "entries": [
+        {
+          "dir": 0,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        },
+        {
+          "dir": 1,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        },
+        {
+          "dir": 2,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        },
+        {
+          "dir": 3,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        }
+      ],
+      "vehicles": []
+    },
+    "arrivals": [
+      {
+        "id": "A",
+        "dir": 0,
+        "turn": "straight",
+        "at": 0,
+        "kind": "truck"
+      },
+      {
+        "id": "B",
+        "dir": 0,
+        "turn": "straight",
+        "at": 0,
+        "kind": "ped"
+      },
+      {
+        "id": "C",
+        "dir": 0,
+        "turn": "right",
+        "at": 3,
+        "kind": "moto"
+      },
+      {
+        "id": "D",
+        "dir": 2,
+        "turn": "straight",
+        "at": 20,
+        "kind": "tram"
+      },
+      {
+        "id": "E",
+        "dir": 1,
+        "turn": "straight",
+        "at": 40,
+        "kind": "urgent"
+      },
+      {
+        "id": "F",
+        "dir": 3,
+        "turn": "straight",
+        "at": 55,
+        "kind": "cycle"
+      },
+      {
+        "id": "G",
+        "dir": 3,
+        "turn": "straight",
+        "at": 55,
+        "kind": "car"
+      },
+      {
+        "id": "H",
+        "dir": 1,
+        "turn": "straight",
+        "at": 80,
+        "kind": "bike"
+      },
+      {
+        "id": "I",
+        "dir": 2,
+        "turn": "straight",
+        "at": 100,
+        "kind": "ambulance"
+      }
+    ],
+    "speed": 40,
+    "greenSeconds": 8,
+    "signalMode": "fixed"
+  },
+  "time": -1
+}

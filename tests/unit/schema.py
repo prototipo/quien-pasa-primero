@@ -31,3 +31,9 @@ corridor_code="""const T=require('./.build/network/temporal');const fs=require('
 corridor_cases=json.loads(subprocess.check_output(['node','-e',corridor_code],cwd=root))
 for s in corridor_cases: Draft202012Validator(temporal_schema).validate(s)
 print(f'Corridor temporal JSON Schema: {len(corridor_cases)} snapshots conform')
+
+# Version 6 mixed participant snapshots for each geometry.
+users_code="""const T=require('./.build/network/temporal');const cases=[];for(const c of [T.temporalUsersDefault(),T.temporalRoundDefault(),T.temporalCorridorDefault()]){if(c.scene.layout!=='cross')c.arrivals.forEach((a,i)=>a.kind=i%2?'truck':'moto');let s=T.initialTemporal(c);cases.push(JSON.parse(T.exportTemporal(c,null)));for(let i=0;i<20;i++){s=T.stepTemporal(c,s);cases.push(JSON.parse(T.exportTemporal(c,s)));}}console.log(JSON.stringify(cases));"""
+users_cases=json.loads(subprocess.check_output(['node','-e',users_code],cwd=root))
+for s in users_cases: Draft202012Validator(temporal_schema).validate(s)
+print(f'Mixed participant temporal JSON Schema: {len(users_cases)} snapshots conform')

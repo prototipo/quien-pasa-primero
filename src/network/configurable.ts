@@ -103,8 +103,8 @@ function validateExerciseInternal(x: unknown, temporal: boolean): string | null 
             return 'Carril duplicado.';
         keys.add(key);
     }
-    if (s.vehicles.length > (temporal ? 8 : 6) || s.vehicles.some(v => !obj(v) || !(temporal ? 'ABCDEFGH'.split('') : ids).includes(v.id) || typeof v.movementId !== 'string' || (v.kind !== undefined && (typeof v.kind !== 'string' || !Object.hasOwn(KINDS, v.kind)))) || new Set(s.vehicles.map(v => v.id)).size !== s.vehicles.length)
-        return temporal ? 'Se admiten hasta ocho cabeceras temporales con identificadores distintos.' : 'Se admiten hasta seis participantes con identificadores distintos.';
+    if (s.vehicles.length > (temporal ? 12 : 6) || s.vehicles.some(v => !obj(v) || !(temporal ? 'ABCDEFGHIJKL'.split('') : ids).includes(v.id) || typeof v.movementId !== 'string' || (v.kind !== undefined && (typeof v.kind !== 'string' || !Object.hasOwn(KINDS, v.kind)))) || new Set(s.vehicles.map(v => v.id)).size !== s.vehicles.length)
+        return temporal ? 'Se admiten hasta doce cabeceras temporales con identificadores distintos.' : 'Se admiten hasta seis participantes con identificadores distintos.';
     const net = buildExercise(s), moves = new Map(net.network.movements.map(m => [m.id, m]));
     const occupied = new Set<string>();
     for (const v of s.vehicles) {
@@ -221,9 +221,9 @@ export function movementLabel(s: NetworkExercise, m: Movement): string {
 }
 /** Local maneuver resolution, not a whole journey. Unmodeled conflicts stay unresolved. */
 export function solveExercise(s: NetworkExercise): Result { return solveExerciseInternal(s, false); }
-/** Same precedence rules, up to eight queue heads; no enumeration of all orders. */
+/** Same precedence rules, up to twelve queue heads; no enumeration of all orders. */
 export function solveTemporalHeads(s: NetworkExercise): Result {
-    if(s.layout!=='cross'||s.sequence||s.vehicles.some(v=>kind(v)!=='car')) return {error:'Cabeceras temporales no admitidas.'};
+    if(s.layout!=='cross'||s.sequence||s.vehicles.some(v=>['group','pedTurn'].includes(kind(v)))) return {error:'Cabeceras temporales no admitidas.'};
     return solveExerciseInternal(s, true);
 }
 function solveExerciseInternal(s: NetworkExercise, temporal: boolean): Result {

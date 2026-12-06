@@ -1,10 +1,14 @@
-# ¿Quién pasa primero? — v0.8.5
+# ¿Quién pasa primero? — v0.8.6
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.8.5
+## Versión 0.8.6
+
+La simulación temporal admite coches, motocicletas, camiones y ambulancias ordinarias en cruces y glorietas; bicicletas, peatones en paso señalizado, ciclistas en paso ciclista, tranvías y ambulancias urgentes en cruces compatibles; y coches, motocicletas y camiones en tramos especiales. Los pasos transversales tienen colas independientes. Se mantiene la resolución de prioridades del modelo estático, sin introducir excepciones de emergencia ni fases peatonales. El formato temporal v6 añade `kind`; los formatos v1–v5 se conservan. Véase [participantes temporales](docs/temporal-v0.8.6.md) y [ejemplo de 16 participantes](content/examples/temporal-users-16.json).
+
+## Versión 0.8.5 (histórica)
 
 Un único editor visible: los JSON estáticos antiguos y los enlaces `#cruce=` compatibles se convierten directamente al modelo de red. Las plantillas se conservan como infraestructura de compatibilidad; la interfaz antigua ya no se ofrece.
 
@@ -170,10 +174,10 @@ Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la ra
 - [Modelo de redes](docs/network-model.md)
 - [Resultados de verificación](docs/verification-v0.7.15.md)
 
-### Simulación temporal experimental (0.8.5)
+### Simulación temporal experimental (0.8.6)
 
-En Editor → Acciones del escenario → Simulación temporal se abre una copia independiente de un cruce compatible. También se ofrecen un ejemplo sencillo, uno asimétrico y dos ejemplos de glorieta. Configura los instantes de llegada de los coches, sus accesos, carriles y maniobras; puedes avanzar un segundo o reproducir los estados. Las fases alternas utilizan segundos simulados, no tiempos de seguridad reales. El reloj comienza en 0 al avanzar por primera vez. Las colas se mantienen en orden de llegada (en empates del mismo carril, orden de la tabla). Se reserva el movimiento hasta terminar el recorrido de salida y no se autoriza otro incompatible.
+En Editor → Acciones del escenario → Simulación temporal se abre una copia independiente de un cruce compatible. También se ofrecen un ejemplo sencillo, uno asimétrico y dos ejemplos de glorieta. Configura los tipos de participantes, instantes de llegada, accesos, carriles y maniobras; puedes avanzar un segundo o reproducir los estados. Las fases alternas utilizan segundos simulados, no tiempos de seguridad reales. El reloj comienza en 0 al avanzar por primera vez. Las colas se mantienen en orden de llegada (en empates del mismo carril, orden de la tabla). Se reserva el movimiento hasta terminar el recorrido de salida y no se autoriza otro incompatible.
 
-Límites: cruces rectos de tres o cuatro accesos, uno o dos carriles por sentido, y glorietas de tres a seis accesos (circulación exterior e interior planificada, sin semáforos ni ocupación inicial), tramos especiales compatibles, solo coches, 1–16 llegadas entre 0 y 120 s; hasta 300 s de simulación. No se simulan aproximación, frenado, marcha atrás, búsqueda dinámica de huecos para cambios de carril ni colas de salida. El experimento se puede importar y exportar en JSON, con reconstrucción del reloj. Los archivos JSON estáticos no cambian. Las prioridades indeterminadas no se resuelven arbitrariamente. Véase `docs/temporal-v0.8.4.md`.
+Límites: cruces rectos de tres o cuatro accesos, uno o dos carriles por sentido, y glorietas de tres a seis accesos (circulación exterior e interior planificada, sin semáforos ni ocupación inicial), tramos especiales compatibles y tipos de participantes según la geometría, 1–16 llegadas entre 0 y 120 s; hasta 300 s de simulación. No se simulan aproximación, frenado, marcha atrás, búsqueda dinámica de huecos para cambios de carril ni colas de salida. El experimento se puede importar y exportar en JSON, con reconstrucción del reloj. Los archivos JSON estáticos no cambian. Las prioridades indeterminadas no se resuelven arbitrariamente. Véase `docs/temporal-v0.8.6.md`.
 
 El versionado seguirá con 0.10.0, 0.11.0 y las versiones necesarias tras 0.9.0. La versión 1.0.0 se reserva para la entrega definitiva tras revisión técnica, visual, de accesibilidad y normativa.

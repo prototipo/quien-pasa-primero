@@ -1,11 +1,11 @@
 import { createExercise, buildExercise, solveTemporalHeads, validateExercise, entryCount, type NetworkExercise } from './configurable';
-import { movementConflict } from './geometry';
+import { movementConflict, segmentDistance } from './geometry';
 import type { Movement, Point } from './types';
 import type { Turn } from '../domain/types';
-export interface Arrival { id:string; dir:number; lane?:number; turn:Turn; at:number }
+export interface Arrival { id:string; dir:number; lane?:number; turn:Turn; at:number; exit?:number }
 // The first four indices retain the v1 order; inner lanes occupy indices 4–7.
 export const temporalQueueIndex=(dir:number,lane=0)=>dir+4*lane;
-export const temporalQueueCount=(scene:NetworkExercise)=>scene.laneCount===2?8:4;
+export const temporalQueueCount=(scene:NetworkExercise)=>scene.layout==='round'?scene.arms.length:scene.laneCount===2?8:4;
 export const arrivalLane=(a:Arrival)=>a.lane??0;
 export interface TemporalConfig { scene:NetworkExercise; arrivals:Arrival[]; speed:number; greenSeconds:number; signalMode:'fixed'|'alternating'|'sequential' }
 export interface Passage { id:string; movementId:string; start:number; end:number; path:Point[] }
@@ -15,14 +15,22 @@ const dirPoint=(a:Point,b:Point,d:number):Point=>{const l=Math.hypot(b[0]-a[0],b
 export function temporalDefault():TemporalConfig {
     return {scene:createExercise('cross'),arrivals:[{id:'A',dir:0,turn:'straight',at:0},{id:'B',dir:2,turn:'straight',at:0},{id:'C',dir:0,turn:'right',at:2},{id:'D',dir:1,turn:'straight',at:3}],speed:40,greenSeconds:8,signalMode:'fixed'};
 }
+export function temporalRoundDefault():TemporalConfig {
+    const scene=createExercise('round',[0,1,2,3,4],1);
+    return {...temporalDefault(),scene,arrivals:[
+        {id:'A',dir:0,turn:'right',exit:3,at:0},{id:'B',dir:2,turn:'right',exit:1,at:0},
+        {id:'C',dir:0,turn:'right',exit:4,at:2},{id:'D',dir:3,turn:'right',exit:0,at:3},
+        {id:'E',dir:1,turn:'right',exit:0,at:5},{id:'F',dir:4,turn:'right',exit:2,at:6}]};
+}
 export function validateTemporal(value:unknown):string|null {
     if(!value||typeof value!=='object'||Array.isArray(value))return 'Formato temporal no válido.';
     const c=value as TemporalConfig,s=c.scene;
     try {
-    if(validateExercise(s)||s.layout!=='cross'||s.arms.length<3||s.skew||s.sequence||s.vehicles.length||s.agent&&s.agent!=='none'||s.unpavedArms?.length||s.blockedExits?.length||s.entries.some(e=>e.temporaryClosed||!['none','red','green'].includes(e.light)))return 'Simulación: cruce recto de tres o cuatro accesos, uno o dos carriles por sentido, sin restricciones especiales.';
+    if(validateExercise(s)||!['cross','round'].includes(s.layout)||s.arms.length<3||s.skew||s.sequence||s.vehicles.length||s.agent&&s.agent!=='none'||s.unpavedArms?.length||s.blockedExits?.length||s.entries.some(e=>e.temporaryClosed||!['none','red','green'].includes(e.light)))return 'Simulación: cruce recto o glorieta sin restricciones especiales.';
     if(!['fixed','alternating','sequential'].includes(c.signalMode)||!Number.isInteger(c.greenSeconds)||c.greenSeconds<3||c.greenSeconds>60||!Number.isFinite(c.speed)||c.speed<20||c.speed>80)return 'Parámetros temporales no admitidos.';
+    if(s.layout==='round'&&c.signalMode!=='fixed')return 'La simulación de glorietas no admite semáforos.';
     if(c.signalMode==='fixed'&&s.entries.some(e=>e.light!=='none')&&!s.entries.every(e=>['red','green'].includes(e.light)&&s.entries.every(x=>x.dir%2===e.dir%2?x.light===e.light:x.light!==e.light)))return 'Usa una fase fija coherente (dos sentidos opuestos) o sin semáforos.';
-    if(!Array.isArray(c.arrivals)||c.arrivals.length<1||c.arrivals.length>16||c.arrivals.some(a=>!a||typeof a!=='object'||typeof a.id!=='string')||new Set(c.arrivals.map(a=>a.id)).size!==c.arrivals.length||c.arrivals.some(a=>!/^[A-P]$/.test(a.id)||!Number.isInteger(a.dir)||a.dir<0||a.dir>3||!s.arms.includes(a.dir)||(a.lane!==undefined&&!Number.isInteger(a.lane))||!Number.isInteger(a.at)||a.at<0||a.at>120||!Number.isInteger(arrivalLane(a))||arrivalLane(a)<0||arrivalLane(a)>=entryCount(s,a.dir)||!s.entries.find(e=>e.dir===a.dir&&e.lane===arrivalLane(a))?.turns.includes(a.turn)))return 'Se admiten de 1 a 16 llegadas válidas, entre 0 y 120 s.';
+    if(!Array.isArray(c.arrivals)||c.arrivals.length<1||c.arrivals.length>16||c.arrivals.some(a=>!a||typeof a!=='object'||typeof a.id!=='string')||new Set(c.arrivals.map(a=>a.id)).size!==c.arrivals.length||c.arrivals.some(a=>!/^[A-P]$/.test(a.id)||!Number.isInteger(a.dir)||a.dir<0||a.dir>(s.layout==='round'?5:3)||!s.arms.includes(a.dir)||(a.lane!==undefined&&!Number.isInteger(a.lane))||!Number.isInteger(a.at)||a.at<0||a.at>120||!Number.isInteger(arrivalLane(a))||arrivalLane(a)<0||arrivalLane(a)>=entryCount(s,a.dir)||!s.entries.find(e=>e.dir===a.dir&&e.lane===arrivalLane(a))?.turns.includes(a.turn)||(s.layout==='round'?(!Number.isInteger(a.exit)||!s.arms.includes(a.exit!)):a.exit!==undefined)))return 'Se admiten de 1 a 16 llegadas válidas, entre 0 y 120 s.';
     return null;
     } catch {return 'Formato temporal no válido.';}
 }
@@ -37,6 +45,7 @@ export function temporalScene(c:TemporalConfig,s:TemporalState):NetworkExercise 
 }
 export function stepTemporal(c:TemporalConfig,previous:TemporalState):TemporalState {
     if(temporalFinished(c,previous)||previous.stalled||previous.time>=300)return structuredClone(previous);
+    if(c.scene.layout==='round')return stepRound(c,previous);
     const s=structuredClone(previous);s.time++;s.note='';s.waiting={};
     s.completed.push(...s.active.filter(p=>p.end<=s.time));s.active=s.active.filter(p=>p.end>s.time);
     for(const a of c.arrivals.filter(a=>a.at===s.time)){s.queues[temporalQueueIndex(a.dir,arrivalLane(a))].push(a.id);s.lastProgress=s.time;}
@@ -84,24 +93,74 @@ export function stepTemporal(c:TemporalConfig,previous:TemporalState):TemporalSt
 
     return s;
 }
+/** Complete route along directed outer ring edges, then a legal outer exit. */
+export function roundTemporalPath(c:TemporalConfig,a:Arrival):Point[] {
+    const net=buildExercise(c.scene).network, n=c.scene.arms.length;
+    const lane=(id:string)=>net.lanes.find(l=>l.id===id)!.points;
+    const move=(id:string)=>net.movements.find(m=>m.id===id)!.points;
+    const entry=lane(`in-${a.dir}-0`),out=lane(`out-${a.exit}-0`);
+    const path:Point[]=[dirPoint(entry[1],entry[0],24)];
+    const append=(points:Point[])=>{for(const p of points){const last=path.at(-1)!;if(Math.hypot(p[0]-last[0],p[1]-last[1])>1e-8)path.push(p);}};
+    append(move(`round-${a.dir}-enter`));
+    let d=a.dir;
+    for(let i=0;i<n;i++){
+        append(lane(`ring-${d}`));d=(d+n-1)%n;
+        if(d===a.exit){append(move(`round-${d}-exit`));append([out[1]]);return path;}
+        append(move(`round-${d}-continue`));
+    }
+    throw Error('Salida no alcanzable.');
+}
+/** Slice the path at the rear clearance point; traversed segments are released. */
+export function remainingRoundPath(p:Passage,time:number):Point[] {
+    let d=Math.max(0,length(p.path)*(time-p.start)/(p.end-p.start)-24);
+    for(let i=1;i<p.path.length;i++){
+        const a=p.path[i-1],b=p.path[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+        if(d<l)return [dirPoint(a,b,d),...p.path.slice(i)];
+        d-=l;
+    }
+    return p.path.slice(-2);
+}
+export function roundPathsConflict(a:Point[],b:Point[]):boolean {
+    for(let i=1;i<a.length;i++)for(let j=1;j<b.length;j++)if(segmentDistance(a[i-1],a[i],b[j-1],b[j])<=40)return true;
+    return false;
+}
+function stepRound(c:TemporalConfig,previous:TemporalState):TemporalState {
+    const s=structuredClone(previous);s.time++;s.note='';s.waiting={};
+    s.completed.push(...s.active.filter(p=>p.end<=s.time));s.active=s.active.filter(p=>p.end>s.time);
+    if(s.completed.length!==previous.completed.length)s.lastProgress=s.time;
+    for(const a of c.arrivals.filter(a=>a.at===s.time)){s.queues[a.dir].push(a.id);s.lastProgress=s.time;}
+    const heads=s.queues.flatMap((q,d)=>q.length?[{d,a:c.arrivals.find(a=>a.id===q[0])!}]:[]);
+    // FIFO between competing unentered heads is a scheduling convention, not a legal priority.
+    heads.sort((x,y)=>x.a.at-y.a.at||c.arrivals.indexOf(x.a)-c.arrivals.indexOf(y.a));
+    for(const {d,a} of heads){
+        if(c.scene.entries.find(e=>e.dir===d)!.sign==='stop'&&previous.queues[d][0]!==a.id){s.waiting[a.id]='Detención obligatoria (STOP).';continue;}
+        const path=roundTemporalPath(c,a);
+        if(s.active.some(p=>roundPathsConflict(path,remainingRoundPath(p,s.time)))){s.waiting[a.id]='Cede el paso: recorrido circular reservado u ocupado.';continue;}
+        s.active.push({id:a.id,movementId:`round-route-${d}-${a.exit}`,start:s.time,end:s.time+Math.max(1,Math.ceil(length(path)/c.speed)),path});
+        s.queues[d].shift();s.lastProgress=s.time;
+    }
+    for(const q of s.queues)for(const id of q)if(!s.waiting[id])s.waiting[id]='Espera detrás de otro vehículo de su carril.';
+    return s;
+}
 export const temporalFinished=(c:TemporalConfig,s:TemporalState)=>s.completed.length===c.arrivals.length;
 
 // Save inputs and the clock, not derived or untrusted reservations. Replaying
 // reconstructs the exact state and enforces the same simulation invariants.
 export function exportTemporal(c:TemporalConfig,s:TemporalState|null):string {
     const error=validateTemporal(c);if(error)throw Error(error);
-    return JSON.stringify({format:'qpp-temporal',schemaVersion:c.scene.arms.length===4&&c.scene.laneCount===1&&!c.arrivals.some(a=>a.lane!==undefined)?1:2,config:c,time:s?.time??-1},null,2);
+    return JSON.stringify({format:'qpp-temporal',schemaVersion:c.scene.layout==='round'?3:c.scene.arms.length===4&&c.scene.laneCount===1&&!c.arrivals.some(a=>a.lane!==undefined)?1:2,config:c,time:s?.time??-1},null,2);
 }
 export function importTemporal(raw:string):{config:TemporalConfig;state:TemporalState|null} {
     if(raw.length>256000)throw Error('Archivo temporal demasiado grande.');
     const x=JSON.parse(raw);
-    if(!x||x.format!=='qpp-temporal'||![1,2].includes(x.schemaVersion)||!Number.isInteger(x.time)||x.time< -1||x.time>300)throw Error('Formato o reloj temporal no admitido.');
+    if(!x||x.format!=='qpp-temporal'||![1,2,3].includes(x.schemaVersion)||!Number.isInteger(x.time)||x.time< -1||x.time>300)throw Error('Formato o reloj temporal no admitido.');
     const error=validateTemporal(x.config);if(error)throw Error(error);
     const source=x.config as TemporalConfig;
+    if((x.schemaVersion===3)!==(source.scene.layout==='round'))throw Error('Geometría no admitida por la versión del formato temporal.');
     if(x.schemaVersion===1&&(source.scene.arms.length!==4||source.scene.laneCount!==1||source.arrivals.some(a=>arrivalLane(a)!==0)))throw Error('Geometría no admitida por el formato temporal v1.');
-    const scene=createExercise('cross',source.scene.arms,source.scene.laneCount,source.scene.lanesByArm);
+    const scene=createExercise(source.scene.layout,source.scene.arms,source.scene.laneCount,source.scene.lanesByArm);
     scene.entries=source.scene.entries.map(e=>({dir:e.dir,lane:e.lane,sign:e.sign,light:e.light,turns:[...e.turns]}));
-    const config:TemporalConfig={scene,arrivals:source.arrivals.map(a=>({id:a.id,dir:a.dir,...(a.lane!==undefined?{lane:a.lane}:{}),turn:a.turn,at:a.at})),speed:source.speed,greenSeconds:source.greenSeconds,signalMode:source.signalMode};
+    const config:TemporalConfig={scene,arrivals:source.arrivals.map(a=>({id:a.id,dir:a.dir,...(a.lane!==undefined?{lane:a.lane}:{}),turn:a.turn,at:a.at,...(a.exit!==undefined?{exit:a.exit}:{})})),speed:source.speed,greenSeconds:source.greenSeconds,signalMode:source.signalMode};
     let state:TemporalState|null=null;
     if(x.time>=0){state=initialTemporal(config);while(state.time<x.time){const next=stepTemporal(config,state);if(next.time===state.time)throw Error('El reloj supera el final de la simulación.');state=next;}}
     return {config,state};

@@ -1,5 +1,5 @@
 import { buildExercise, createExercise, entryCount, type NetworkExercise } from '../network/configurable';
-import { temporalDefault, initialTemporal, stepTemporal, temporalScene, temporalFinished, validateTemporal, exportTemporal, importTemporal, arrivalLane, temporalQueueCount, temporalQueueIndex, type Arrival, type TemporalConfig, type TemporalState } from '../network/temporal';
+import { temporalDefault, temporalRoundDefault, initialTemporal, stepTemporal, temporalScene, temporalFinished, validateTemporal, exportTemporal, importTemporal, arrivalLane, temporalQueueCount, temporalQueueIndex, type Arrival, type TemporalConfig, type TemporalState } from '../network/temporal';
 import { drawing, poseAt } from './network-scene';
 import { pathLength } from './route-graphics';
 import { DIRNAME, TURNS } from '../domain/constants';
@@ -8,12 +8,13 @@ const colors=['#246bd7','#dc524b','#e6a51a','#8957c6','#087f79','#b45586'];
 const el=(id:string)=>document.getElementById(id)!;
 const input=(id:string)=>el(id) as HTMLInputElement;
 const select=(id:string)=>el(id) as HTMLSelectElement;
-export function startTemporalEditor(getScene:()=>NetworkExercise){
+export function startTemporalEditor(getScene:()=>NetworkExercise, importStatic:(raw:string)=>void){
     const dialog=el('temporal-dialog') as HTMLDialogElement;
     let c=temporalDefault(), state:TemporalState|null=null, timer:number|undefined;
     function pause(){if(timer!==undefined)window.clearInterval(timer);timer=undefined;el('temporal-play').textContent='Reproducir';}
     function reset(){pause();state=null;el('temporal-file-status').textContent='';render();}
-    function settings(){select('temporal-mode').value=c.signalMode;input('temporal-green').value=String(c.greenSeconds);input('temporal-speed').value=String(c.speed);}
+    function settings(){select('temporal-mode').value=c.signalMode;select('temporal-mode').disabled=c.scene.layout==='round';input('temporal-green').value=String(c.greenSeconds);input('temporal-speed').value=String(c.speed);}
+    const armLabel=(dir:number)=>c.scene.layout==='round'?`Acceso ${dir+1}`:DIRNAME[dir];
     const laneLabel=(dir:number,lane:number)=>entryCount(c.scene,dir)===1?'Único':lane===0?'Derecho':'Izquierdo';
     const entryFor=(a:Arrival)=>c.scene.entries.find(e=>e.dir===a.dir&&e.lane===arrivalLane(a))!;
     function normalizeArrival(a:Arrival){
@@ -21,9 +22,10 @@ export function startTemporalEditor(getScene:()=>NetworkExercise){
         if(!entryFor(a).turns.includes(a.turn))a.turn=entryFor(a).turns[0];
     }
     function renderRows(){
-        const multi=c.scene.laneCount===2;
+        const round=c.scene.layout==='round', multi=!round&&c.scene.laneCount===2;
+        el('temporal-turn-heading').textContent=round?'Salida':'Maniobra';
         el('temporal-lane-heading').hidden=!multi;
-        el('temporal-arrivals').innerHTML=c.arrivals.map(a=>`<tr><th scope="row">${a.id}</th><td><select aria-label="Acceso de ${a.id}" data-arrival="${a.id}" data-field="dir">${c.scene.arms.map(i=>`<option value="${i}" ${a.dir===i?'selected':''}>${DIRNAME[i]}</option>`).join('')}</select></td><td ${multi?'':'hidden'}><select aria-label="Carril de ${a.id}" data-arrival="${a.id}" data-field="lane">${c.scene.entries.filter(e=>e.dir===a.dir).sort((a,b)=>a.lane-b.lane).map(e=>`<option value="${e.lane}" ${arrivalLane(a)===e.lane?'selected':''}>${laneLabel(a.dir,e.lane)}</option>`).join('')}</select></td><td><select aria-label="Maniobra de ${a.id}" data-arrival="${a.id}" data-field="turn">${entryFor(a).turns.map(t=>`<option value="${t}" ${t===a.turn?'selected':''}>${TURNS[t]}</option>`).join('')}</select></td><td><input aria-label="Llegada de ${a.id}" data-arrival="${a.id}" data-field="at" type="number" min="0" max="120" step="1" value="${a.at}"></td><td><button type="button" class="quiet" data-remove-arrival="${a.id}" aria-label="Eliminar ${a.id}">×</button></td></tr>`).join('');
+        el('temporal-arrivals').innerHTML=c.arrivals.map(a=>`<tr><th scope="row">${a.id}</th><td><select aria-label="Acceso de ${a.id}" data-arrival="${a.id}" data-field="dir">${c.scene.arms.map(i=>`<option value="${i}" ${a.dir===i?'selected':''}>${armLabel(i)}</option>`).join('')}</select></td><td ${multi?'':'hidden'}><select aria-label="Carril de ${a.id}" data-arrival="${a.id}" data-field="lane">${c.scene.entries.filter(e=>e.dir===a.dir).sort((a,b)=>a.lane-b.lane).map(e=>`<option value="${e.lane}" ${arrivalLane(a)===e.lane?'selected':''}>${laneLabel(a.dir,e.lane)}</option>`).join('')}</select></td><td><select aria-label="${round?'Salida':'Maniobra'} de ${a.id}" data-arrival="${a.id}" data-field="${round?'exit':'turn'}">${round?c.scene.arms.map(d=>`<option value="${d}" ${d===a.exit?'selected':''}>Salida ${d+1}${d===a.dir?' (vuelta completa)':''}</option>`).join(''):entryFor(a).turns.map(t=>`<option value="${t}" ${t===a.turn?'selected':''}>${TURNS[t]}</option>`).join('')}</select></td><td><input aria-label="Llegada de ${a.id}" data-arrival="${a.id}" data-field="at" type="number" min="0" max="120" step="1" value="${a.at}"></td><td><button type="button" class="quiet" data-remove-arrival="${a.id}" aria-label="Eliminar ${a.id}">×</button></td></tr>`).join('');
         (el('temporal-add') as HTMLButtonElement).disabled=c.arrivals.length>=16;
     }
     function render(){
@@ -34,12 +36,13 @@ export function startTemporalEditor(getScene:()=>NetworkExercise){
         let overlay='';
         const lanes=new Map(buildExercise(c.scene).network.lanes.map(l=>[l.id,l]));
         for(const [k,q] of s.queues.entries()){
-            const d=k%4,l=Math.floor(k/4),lane=lanes.get(`in-${d}-${l}`);
+            const round=c.scene.layout==='round',d=round?k:k%4,l=round?0:Math.floor(k/4),lane=lanes.get(`in-${d}-${l}`);
             if(!lane)continue;
-            const reserved=s.active.some(p=>p.movementId.startsWith(`move-${d}-${l}-`)&&pathLength(p.path)*(s.time-p.start)/(p.end-p.start)<44);
+            const reserved=s.active.some(p=>p.movementId.startsWith(round?`round-route-${d}-`:`move-${d}-${l}-`)&&pathLength(p.path)*(s.time-p.start)/(p.end-p.start)<44);
             const total=pathLength(lane.points);
             for(const [i,id] of q.slice(0,reserved?2:3).entries()){
                 const distance=24+44*(i+(reserved?1:0));
+                if(round&&distance>total)break;
                 const pose=poseAt(lane.points,Math.max(0,1-distance/total));
                 overlay+=car(id,pose.x,pose.y,pose.angle);
             }
@@ -47,11 +50,11 @@ export function startTemporalEditor(getScene:()=>NetworkExercise){
         for(const p of s.active){const pose=poseAt(p.path,(s.time-p.start)/(p.end-p.start));overlay+=car(p.id,pose.x,pose.y,pose.angle);}
         el('temporal-drawing').innerHTML=markup.replace(/<\/svg>$/,overlay+'</svg>');
         el('temporal-clock').textContent=state?`${state.time} s`:'Sin iniciar';
-        el('temporal-queues').textContent=c.scene.entries.map(e=>`${DIRNAME[e.dir]}${entryCount(c.scene,e.dir)>1?' ('+laneLabel(e.dir,e.lane).toLowerCase()+')':''}: ${s.queues[temporalQueueIndex(e.dir,e.lane)].join(', ')||'—'}`).join(' · ');
+        el('temporal-queues').textContent=c.scene.entries.map(e=>`${armLabel(e.dir)}${entryCount(c.scene,e.dir)>1?' ('+laneLabel(e.dir,e.lane).toLowerCase()+')':''}: ${s.queues[temporalQueueIndex(e.dir,e.lane)].join(', ')||'—'}`).join(' · ');
         el('temporal-status').textContent=`Pendientes de llegar: ${c.arrivals.filter(a=>a.at>s.time).length} · En cola: ${s.queues.flat().length} · En movimiento: ${s.active.length} · Han pasado: ${s.completed.length}. ${s.note}`;
         el('temporal-history').textContent=s.completed.map(p=>`${p.id}: ${p.start}–${p.end} s (espera: ${p.start-c.arrivals.find(a=>a.id===p.id)!.at} s)`).join(' · ')||'Todavía no ha terminado ninguna maniobra.';
         el('temporal-waiting').textContent=s.queues.flat().map(id=>`${id}: ${s.time-c.arrivals.find(a=>a.id===id)!.at} s · ${s.waiting[id]??'En cola'}`).join('\n')||'No hay vehículos esperando.';
-        el('temporal-phase').textContent=c.signalMode==='fixed'?'Señalización fija':s.clearanceSince!==null?'Despeje (todos en rojo)':`Verde: ${c.signalMode==='sequential'?DIRNAME[c.scene.arms[s.phase]]:s.phase===0?'Norte y sur':'Este y oeste'}`;
+        el('temporal-phase').textContent=c.scene.layout==='round'?'Glorieta · carril exterior':c.signalMode==='fixed'?'Señalización fija':s.clearanceSince!==null?'Despeje (todos en rojo)':`Verde: ${c.signalMode==='sequential'?DIRNAME[c.scene.arms[s.phase]]:s.phase===0?'Norte y sur':'Este y oeste'}`;
         const error=validateTemporal(c);el('temporal-error').textContent=error??'';
         const finished=!!state&&(temporalFinished(c,state)||state.time>=300||state.stalled);
         if(finished)pause();
@@ -61,7 +64,17 @@ export function startTemporalEditor(getScene:()=>NetworkExercise){
     }
     function step(){if(!state)state=initialTemporal(c);state=stepTemporal(c,state);render();}
     function loadCurrent(){
-        const source=getScene(), arrivals=source.vehicles.map(v=>({id:v.id,dir:Number(v.movementId.split('-')[1]),lane:Number(v.movementId.split('-')[2]),turn:v.movementId.split('-')[3] as Turn,at:0}));
+        const source=getScene();
+        if(source.layout==='round'){
+            const scene=structuredClone(source);scene.vehicles=[];
+            const arrivals:Arrival[]=source.vehicles.filter(v=>/^round-\d+-enter$/.test(v.movementId)).map(v=>{const dir=Number(v.movementId.split('-')[1]);return {id:v.id,dir,turn:'right',exit:(dir+scene.arms.length-1)%scene.arms.length,at:0};});
+            const candidate:TemporalConfig={...temporalDefault(),scene,arrivals:arrivals.length?arrivals:scene.entries.map((e,i)=>({id:'ABCDEF'[i],dir:e.dir,turn:'right',exit:(e.dir+scene.arms.length-1)%scene.arms.length,at:i}))};
+            if(source.vehicles.some(v=>v.kind&&v.kind!=='car'||!/^round-\d+-enter$/.test(v.movementId))||validateTemporal(candidate)){
+                c=temporalRoundDefault();el('temporal-source').textContent='La glorieta actual contiene maniobras o restricciones no admitidas. Se ha cargado un ejemplo independiente.';
+            }else{c=candidate;el('temporal-source').textContent='Copia de la glorieta. Solo carril exterior; selecciona la salida de cada vehículo. No modifica el ejercicio estático.';}
+            settings();renderRows();reset();return;
+        }
+        const arrivals=source.vehicles.map(v=>({id:v.id,dir:Number(v.movementId.split('-')[1]),lane:Number(v.movementId.split('-')[2]),turn:v.movementId.split('-')[3] as Turn,at:0}));
         const scene=structuredClone(source);scene.vehicles=[];
         // Do not silently drop unsupported controls or participants.
         const candidate:TemporalConfig={...temporalDefault(),scene,arrivals:arrivals.length?arrivals:scene.entries.slice(0,4).map((e,i)=>({id:'ABCD'[i],dir:e.dir,lane:e.lane,turn:e.turns[0],at:i}))};
@@ -72,6 +85,7 @@ export function startTemporalEditor(getScene:()=>NetworkExercise){
     el('network-temporal').onclick=()=>{loadCurrent();dialog.showModal();};
     el('temporal-close').onclick=()=>dialog.close();dialog.addEventListener('close',pause);
     el('temporal-example').onclick=()=>{c=temporalDefault();el('temporal-source').textContent='Ejemplo independiente de llegadas y colas.';settings();renderRows();reset();};
+    el('temporal-example-round').onclick=()=>{c=temporalRoundDefault();el('temporal-source').textContent='Ejemplo independiente: glorieta de cinco accesos, recorridos por el exterior.';settings();renderRows();reset();};
     el('temporal-example-multi').onclick=()=>{
         const scene=createExercise('cross',[0,1,2,3],2,[2,1,2,1]);
         c={...temporalDefault(),scene,signalMode:'sequential',arrivals:[
@@ -82,15 +96,23 @@ export function startTemporalEditor(getScene:()=>NetworkExercise){
         settings();renderRows();reset();
     };
     for(const id of ['temporal-mode','temporal-green','temporal-speed'])el(id).addEventListener('change',()=>{c.signalMode=select('temporal-mode').value as TemporalConfig['signalMode'];c.greenSeconds=Number(input('temporal-green').value);c.speed=Number(input('temporal-speed').value);reset();});
-    el('temporal-arrivals').addEventListener('change',ev=>{const t=ev.target as HTMLInputElement;const a=c.arrivals.find(a=>a.id===t.dataset.arrival);if(!a)return;if(t.dataset.field==='dir'||t.dataset.field==='lane'){if(t.dataset.field==='dir')a.dir=Number(t.value);else a.lane=Number(t.value);normalizeArrival(a);renderRows();}if(t.dataset.field==='turn')a.turn=t.value as Turn;if(t.dataset.field==='at')a.at=t.value===''?NaN:Number(t.value);reset();});
+    el('temporal-arrivals').addEventListener('change',ev=>{const t=ev.target as HTMLInputElement;const a=c.arrivals.find(a=>a.id===t.dataset.arrival);if(!a)return;if(t.dataset.field==='dir'||t.dataset.field==='lane'){if(t.dataset.field==='dir')a.dir=Number(t.value);else a.lane=Number(t.value);normalizeArrival(a);renderRows();}if(t.dataset.field==='turn')a.turn=t.value as Turn;if(t.dataset.field==='exit')a.exit=Number(t.value);if(t.dataset.field==='at')a.at=t.value===''?NaN:Number(t.value);reset();});
     el('temporal-arrivals').addEventListener('click',ev=>{const t=(ev.target as Element).closest<HTMLElement>('[data-remove-arrival]');if(!t)return;c.arrivals=c.arrivals.filter(a=>a.id!==t.dataset.removeArrival);renderRows();reset();});
-    el('temporal-add').onclick=()=>{const id=[...'ABCDEFGHIJKLMNOP'].find(id=>!c.arrivals.some(a=>a.id===id));if(id){const e=c.scene.entries[0];c.arrivals.push({id,dir:e.dir,lane:e.lane,turn:e.turns[0],at:0});renderRows();reset();}};
+    el('temporal-add').onclick=()=>{const id=[...'ABCDEFGHIJKLMNOP'].find(id=>!c.arrivals.some(a=>a.id===id));if(id){const e=c.scene.entries[0];c.arrivals.push({id,dir:e.dir,lane:e.lane,turn:e.turns[0],at:0,...(c.scene.layout==='round'?{exit:(e.dir+c.scene.arms.length-1)%c.scene.arms.length}:{})});renderRows();reset();}};
     el('temporal-export').onclick=()=>{
         pause();try{const url=URL.createObjectURL(new Blob([exportTemporal(c,state)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='simulacion-temporal.json';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);el('temporal-file-status').textContent='Simulación exportada.';}catch(e){el('temporal-file-status').textContent=e instanceof Error?e.message:'No se pudo exportar.';}
     };
     el('temporal-import').onclick=()=>{pause();input('temporal-file').click();};
-    input('temporal-file').onchange=async()=>{const file=input('temporal-file').files?.[0];input('temporal-file').value='';if(!file)return;pause();try{if(file.size>256000)throw Error('Archivo temporal demasiado grande.');const saved=importTemporal(await file.text());pause();c=saved.config;state=saved.state;el('temporal-source').textContent='Simulación importada. No modifica el ejercicio estático.';settings();renderRows();render();el('temporal-file-status').textContent='Simulación recuperada.';}catch(e){el('temporal-file-status').textContent='No se ha cambiado la simulación: '+(e instanceof Error?e.message:'archivo no válido');}};
+    function openImported(raw:string){
+        const saved=importTemporal(raw);pause();c=saved.config;state=saved.state;
+        el('temporal-source').textContent='Simulación importada. No modifica el ejercicio estático.';settings();renderRows();render();
+        el('temporal-file-status').textContent='Simulación recuperada.';if(!dialog.open)dialog.showModal();
+    }
+    input('temporal-file').onchange=async()=>{const file=input('temporal-file').files?.[0];input('temporal-file').value='';if(!file)return;pause();try{
+        if(file.size>256000)throw Error('Archivo demasiado grande.');const raw=await file.text();const data=JSON.parse(raw);
+        if(data?.format==='qpp-temporal')openImported(raw);else {importStatic(raw);dialog.close();}
+    }catch(e){el('temporal-file-status').textContent='No se ha cambiado la simulación: '+(e instanceof Error?e.message:'archivo no válido');}};
     el('temporal-reset').onclick=reset;el('temporal-step').onclick=()=>{pause();step();};
     el('temporal-play').onclick=()=>{if(timer!==undefined){pause();return;}if(validateTemporal(c))return;timer=window.setInterval(step,500);el('temporal-play').textContent='Pausar';step();};
-    return {pause};
+    return {pause,openImported};
 }

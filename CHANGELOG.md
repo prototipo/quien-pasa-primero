@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.8.3
+
+- Glorietas temporales de tres a seis accesos, con uno o dos carriles circulares (uso exclusivo del exterior).
+- Selección de la salida, incluidos recorridos multisector y vuelta completa; trayectorias construidas con conexiones del grafo común.
+- Colas por acceso, espera STOP, reserva conservadora del recorrido pendiente y liberación de los tramos recorridos. Planificación de entradas por llegada, no una nueva norma de prioridad.
+- Formato temporal JSON v3; importación automática de ejercicios y simulaciones desde los dos selectores, con lectura de v1/v2.
+- Ejemplo de glorieta, pruebas de rutas, simulación y navegador. Sin cambios en los algoritmos estáticos ni en sus gráficos.
+
 ## 0.8.2
 
 - Cruces temporales rectos de tres y cuatro accesos, uno o dos carriles por sentido, incluidos accesos de distinta anchura.

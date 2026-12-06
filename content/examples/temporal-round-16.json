@@ -1,0 +1,194 @@
+{
+  "format": "qpp-temporal",
+  "schemaVersion": 3,
+  "config": {
+    "scene": {
+      "schemaVersion": 1,
+      "layout": "round",
+      "arms": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "laneCount": 2,
+      "entries": [
+        {
+          "dir": 0,
+          "lane": 0,
+          "sign": "yield",
+          "light": "none",
+          "turns": [
+            "right"
+          ]
+        },
+        {
+          "dir": 1,
+          "lane": 0,
+          "sign": "yield",
+          "light": "none",
+          "turns": [
+            "right"
+          ]
+        },
+        {
+          "dir": 2,
+          "lane": 0,
+          "sign": "yield",
+          "light": "none",
+          "turns": [
+            "right"
+          ]
+        },
+        {
+          "dir": 3,
+          "lane": 0,
+          "sign": "yield",
+          "light": "none",
+          "turns": [
+            "right"
+          ]
+        },
+        {
+          "dir": 4,
+          "lane": 0,
+          "sign": "yield",
+          "light": "none",
+          "turns": [
+            "right"
+          ]
+        },
+        {
+          "dir": 5,
+          "lane": 0,
+          "sign": "yield",
+          "light": "none",
+          "turns": [
+            "right"
+          ]
+        }
+      ],
+      "vehicles": []
+    },
+    "arrivals": [
+      {
+        "id": "A",
+        "dir": 0,
+        "exit": 5,
+        "turn": "right",
+        "at": 0
+      },
+      {
+        "id": "B",
+        "dir": 1,
+        "exit": 5,
+        "turn": "right",
+        "at": 0
+      },
+      {
+        "id": "C",
+        "dir": 2,
+        "exit": 5,
+        "turn": "right",
+        "at": 2
+      },
+      {
+        "id": "D",
+        "dir": 3,
+        "exit": 5,
+        "turn": "right",
+        "at": 2
+      },
+      {
+        "id": "E",
+        "dir": 4,
+        "exit": 3,
+        "turn": "right",
+        "at": 4
+      },
+      {
+        "id": "F",
+        "dir": 5,
+        "exit": 3,
+        "turn": "right",
+        "at": 4
+      },
+      {
+        "id": "G",
+        "dir": 0,
+        "exit": 3,
+        "turn": "right",
+        "at": 6
+      },
+      {
+        "id": "H",
+        "dir": 1,
+        "exit": 3,
+        "turn": "right",
+        "at": 6
+      },
+      {
+        "id": "I",
+        "dir": 2,
+        "exit": 1,
+        "turn": "right",
+        "at": 8
+      },
+      {
+        "id": "J",
+        "dir": 3,
+        "exit": 1,
+        "turn": "right",
+        "at": 8
+      },
+      {
+        "id": "K",
+        "dir": 4,
+        "exit": 1,
+        "turn": "right",
+        "at": 10
+      },
+      {
+        "id": "L",
+        "dir": 5,
+        "exit": 1,
+        "turn": "right",
+        "at": 10
+      },
+      {
+        "id": "M",
+        "dir": 0,
+        "exit": 5,
+        "turn": "right",
+        "at": 12
+      },
+      {
+        "id": "N",
+        "dir": 1,
+        "exit": 5,
+        "turn": "right",
+        "at": 12
+      },
+      {
+        "id": "O",
+        "dir": 2,
+        "exit": 5,
+        "turn": "right",
+        "at": 14
+      },
+      {
+        "id": "P",
+        "dir": 3,
+        "exit": 5,
+        "turn": "right",
+        "at": 14
+      }
+    ],
+    "speed": 48,
+    "greenSeconds": 8,
+    "signalMode": "fixed"
+  },
+  "time": -1
+}

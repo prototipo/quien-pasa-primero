@@ -8,7 +8,7 @@ import type { Scenario } from './domain/types';
 Object.assign(window, { Cruces: engine });
 const basic = start();
 const advanced = startNetworkEditor();
-startTemporalEditor(advanced.getDraft);
+const temporal=startTemporalEditor(advanced.getDraft, importStatic);
 const toggle = document.getElementById('network-open') as HTMLInputElement;
 const status = document.getElementById('editor-status')!;
 
@@ -36,23 +36,25 @@ document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(button => bu
     advanced.suspend();
     if(button.dataset.mode==='editor'){basic.suspend(); advanced.openSimple();}
 }));
+function importStatic(raw:string){
+    const data:unknown=JSON.parse(raw);
+    if(raw.length>100000)throw Error('Archivo demasiado grande.');
+    if(data&&typeof data==='object'&&'schemaVersion' in data){
+        basic.suspend();advanced.importNetwork(data);report('Situación importada en la configuración avanzada.');
+    }else{
+        if(raw.length>30000)throw Error('Archivo básico demasiado grande.');
+        if(!copyBasicScenario(data as Scenario))throw Error('El archivo antiguo no se puede representar en el modelo de carriles. No se ha modificado el borrador.');
+        advanced.suspend();basic.importScenario(data as Scenario);report('Situación importada en el editor de plantillas antiguas.');
+    }
+}
 const input = document.getElementById('editor-import') as HTMLInputElement;
 input.onchange = async () => {
     try {
-        const file = input.files?.[0];
-        if (!file) return;
-        if (file.size > 100000) throw Error('Archivo demasiado grande.');
-        const data: unknown = JSON.parse(await file.text());
-        if (data && typeof data === 'object' && 'schemaVersion' in data) {
-            basic.suspend(); advanced.importNetwork(data);
-            report('Situación importada en la configuración avanzada.');
-        } else {
-            if (file.size > 30000) throw Error('Archivo básico demasiado grande.');
-            if(!copyBasicScenario(data as Scenario))throw Error("El archivo antiguo no se puede representar en el modelo de carriles. No se ha modificado el borrador.");
-            advanced.suspend(); basic.importScenario(data as Scenario);
-            report('Situación importada en el editor de plantillas antiguas.');
-        }
-    } catch (e) {
-        report('No se pudo importar: ' + (e instanceof Error ? e.message : 'JSON no válido.'), true);
-    } finally { input.value = ''; }
+        const file=input.files?.[0];if(!file)return;
+        if(file.size>256000)throw Error('Archivo demasiado grande.');
+        const raw=await file.text(),data=JSON.parse(raw);
+        if(data?.format==='qpp-temporal'){temporal.openImported(raw);report('Simulación temporal importada.');}
+        else importStatic(raw);
+    }catch(e){report('No se pudo importar: '+(e instanceof Error?e.message:'JSON no válido.'),true);}
+    finally{input.value='';}
 };

@@ -37,3 +37,9 @@ users_code="""const T=require('./.build/network/temporal');const cases=[];for(co
 users_cases=json.loads(subprocess.check_output(['node','-e',users_code],cwd=root))
 for s in users_cases: Draft202012Validator(temporal_schema).validate(s)
 print(f'Mixed participant temporal JSON Schema: {len(users_cases)} snapshots conform')
+
+# Version 7: rest-to-rest profiles are reconstructed, not serialized.
+kinematics_code="""const T=require('./.build/network/temporal');const cases=[];for(const c of [T.temporalDefault(),T.temporalUsersDefault(),T.temporalRoundDefault(),T.temporalCorridorDefault()]){c.kinematics={acceleration:20,braking:30};let s=T.initialTemporal(c);cases.push(JSON.parse(T.exportTemporal(c,null)));for(let i=0;i<20;i++){s=T.stepTemporal(c,s);cases.push(JSON.parse(T.exportTemporal(c,s)));}}cases.push(JSON.parse(require('fs').readFileSync('content/examples/temporal-kinematics-16.json','utf8')));console.log(JSON.stringify(cases));"""
+kinematics_cases=json.loads(subprocess.check_output(['node','-e',kinematics_code],cwd=root))
+for s in kinematics_cases: Draft202012Validator(temporal_schema).validate(s)
+print(f'Kinematic temporal JSON Schema: {len(kinematics_cases)} snapshots conform')

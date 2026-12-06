@@ -1,0 +1,217 @@
+{
+  "format": "qpp-temporal",
+  "schemaVersion": 7,
+  "config": {
+    "scene": {
+      "schemaVersion": 1,
+      "layout": "cross",
+      "arms": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "laneCount": 2,
+      "entries": [
+        {
+          "dir": 0,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right"
+          ]
+        },
+        {
+          "dir": 0,
+          "lane": 1,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "left"
+          ]
+        },
+        {
+          "dir": 1,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        },
+        {
+          "dir": 2,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right"
+          ]
+        },
+        {
+          "dir": 2,
+          "lane": 1,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "left"
+          ]
+        },
+        {
+          "dir": 3,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        }
+      ],
+      "vehicles": [],
+      "lanesByArm": [
+        2,
+        1,
+        2,
+        1
+      ]
+    },
+    "arrivals": [
+      {
+        "id": "A",
+        "dir": 0,
+        "lane": 0,
+        "turn": "right",
+        "at": 0,
+        "kind": "truck"
+      },
+      {
+        "id": "B",
+        "dir": 1,
+        "lane": 0,
+        "turn": "straight",
+        "at": 0,
+        "kind": "moto"
+      },
+      {
+        "id": "C",
+        "dir": 2,
+        "lane": 0,
+        "turn": "straight",
+        "at": 0
+      },
+      {
+        "id": "D",
+        "dir": 3,
+        "lane": 0,
+        "turn": "right",
+        "at": 0
+      },
+      {
+        "id": "E",
+        "dir": 0,
+        "lane": 1,
+        "turn": "straight",
+        "at": 3
+      },
+      {
+        "id": "F",
+        "dir": 1,
+        "lane": 0,
+        "turn": "straight",
+        "at": 3,
+        "kind": "truck"
+      },
+      {
+        "id": "G",
+        "dir": 2,
+        "lane": 1,
+        "turn": "straight",
+        "at": 3,
+        "kind": "moto"
+      },
+      {
+        "id": "H",
+        "dir": 3,
+        "lane": 0,
+        "turn": "straight",
+        "at": 3
+      },
+      {
+        "id": "I",
+        "dir": 0,
+        "lane": 0,
+        "turn": "straight",
+        "at": 6
+      },
+      {
+        "id": "J",
+        "dir": 1,
+        "lane": 0,
+        "turn": "right",
+        "at": 6
+      },
+      {
+        "id": "K",
+        "dir": 2,
+        "lane": 0,
+        "turn": "straight",
+        "at": 6,
+        "kind": "truck"
+      },
+      {
+        "id": "L",
+        "dir": 3,
+        "lane": 0,
+        "turn": "straight",
+        "at": 6,
+        "kind": "moto"
+      },
+      {
+        "id": "M",
+        "dir": 0,
+        "lane": 1,
+        "turn": "straight",
+        "at": 9
+      },
+      {
+        "id": "N",
+        "dir": 1,
+        "lane": 0,
+        "turn": "straight",
+        "at": 9
+      },
+      {
+        "id": "O",
+        "dir": 2,
+        "lane": 1,
+        "turn": "straight",
+        "at": 9
+      },
+      {
+        "id": "P",
+        "dir": 3,
+        "lane": 0,
+        "turn": "right",
+        "at": 9,
+        "kind": "truck"
+      }
+    ],
+    "speed": 40,
+    "greenSeconds": 8,
+    "signalMode": "sequential",
+    "kinematics": {
+      "acceleration": 20,
+      "braking": 30
+    }
+  },
+  "time": -1
+}

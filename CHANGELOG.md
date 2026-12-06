@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.8.7
+
+- Modo temporal optativo con perfiles de aceleración, velocidad máxima y frenado, límites configurables y avance progresivo de las colas.
+- Detención antes de la maniobra y al final del recorrido visible; separación conservadora entre los participantes de una misma cola y reserva hasta el final de la maniobra. Las glorietas liberan la parte recorrida según la distancia cinemática real del modelo.
+- Velocidades actuales en la interfaz, nuevo ejemplo de 16 participantes, formato temporal v7 y recuperación determinista del reloj. Los formatos v1–v6 y el modo constante no cambian.
+- Nuevas pruebas de perfiles, colas, reservas, JSON y navegador. No se introducen unidades físicas, frenadas de emergencia, seguimiento continuo o cambios dinámicos de carril.
+
 ## 0.8.6
 
 - Tipos de participantes en las llegadas temporales, selector contextual, símbolos diferenciados y nuevo ejemplo mixto.

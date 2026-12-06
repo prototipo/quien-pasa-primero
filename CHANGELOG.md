@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.8.8
+
+- Retenciones temporales programadas y ocupación de un hueco abstracto por salida en cruces y glorietas, con permanencia configurable tras terminar la maniobra.
+- Comprobación antes de la entrada, motivos de espera, indicadores de ocupación y liberación, y ejemplo con semáforo verde y salida retenida.
+- JSON temporal v8, pruebas de reservas, liberación, reproducción, esquemas y navegador; compatibilidad con los formatos anteriores. Corrección del número de versión del pie de página.
+
 ## 0.8.7
 
 - Modo temporal optativo con perfiles de aceleración, velocidad máxima y frenado, límites configurables y avance progresivo de las colas.

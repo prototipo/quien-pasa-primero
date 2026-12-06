@@ -21,6 +21,8 @@
 - v0.8.1: gestión de esperas, fases independientes y persistencia temporal JSON.
 - v0.8.2: colas por carril, cruces asimétricos y en T, compatibilidad JSON.
 - v0.8.3 (prevista): glorietas y recorridos completos.
+- v0.8.4–0.8.7: recorridos interiores, tramos especiales, participantes mixtos y cinemática progresiva.
+- v0.8.8: retenciones programadas y espacio de salida abstracto.
 - v0.8.x: ampliar geometrías, participantes, colas, ocupación y transiciones temporales; verificar casos indeterminados.
 - v0.9.0: fases por carril, combinación de señales y aprendizaje por errores.
 - v0.10.x: revisión normativa y situaciones pendientes.

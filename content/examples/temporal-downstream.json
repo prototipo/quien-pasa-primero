@@ -1,0 +1,104 @@
+{
+  "format": "qpp-temporal",
+  "schemaVersion": 8,
+  "config": {
+    "scene": {
+      "schemaVersion": 1,
+      "layout": "cross",
+      "arms": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "laneCount": 1,
+      "entries": [
+        {
+          "dir": 0,
+          "lane": 0,
+          "sign": "none",
+          "light": "green",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        },
+        {
+          "dir": 1,
+          "lane": 0,
+          "sign": "none",
+          "light": "red",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        },
+        {
+          "dir": 2,
+          "lane": 0,
+          "sign": "none",
+          "light": "green",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        },
+        {
+          "dir": 3,
+          "lane": 0,
+          "sign": "none",
+          "light": "red",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        }
+      ],
+      "vehicles": []
+    },
+    "arrivals": [
+      {
+        "id": "A",
+        "dir": 0,
+        "turn": "straight",
+        "at": 0
+      },
+      {
+        "id": "B",
+        "dir": 2,
+        "turn": "straight",
+        "at": 0
+      },
+      {
+        "id": "C",
+        "dir": 0,
+        "turn": "straight",
+        "at": 2
+      },
+      {
+        "id": "D",
+        "dir": 0,
+        "turn": "straight",
+        "at": 4
+      }
+    ],
+    "speed": 40,
+    "greenSeconds": 8,
+    "signalMode": "fixed",
+    "downstream": {
+      "holdSeconds": 8,
+      "blocks": [
+        {
+          "dir": 2,
+          "from": 0,
+          "until": 20
+        }
+      ]
+    }
+  },
+  "time": -1
+}

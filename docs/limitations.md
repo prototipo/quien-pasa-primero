@@ -59,3 +59,7 @@ El experimento temporal, separado del ejercicio estático, admite cruces rectos 
 ## Simulación temporal v0.8.7
 
 El modo progresivo opcional añade perfiles desde reposo hasta reposo, aproximación por etapas y límites de aceleración y frenado, en unidades del dibujo. No hay frenado reactivo, velocidades de tráfico real ni aceleración lateral. Se mantiene una reserva conservadora en la cola de origen hasta completar la maniobra y se presupone que los participantes se detienen antes de entrar y al final del recorrido visible. El modelo no garantiza completar todos los experimentos. Continúan pendientes las retenciones dinámicas, fases personalizadas y cambios de carril reactivos. Véase `docs/temporal-v0.8.7.md`.
+
+## Simulación temporal v0.8.8
+
+Retenciones programadas y un único hueco abstracto por salida, opcionales en cruces y glorietas. No se simulan colas posteriores reales, bloqueo inesperado, ocupación inicial dentro del cruce ni maniobras reactivas; tampoco se amplía la geometría admitida. Véase `docs/temporal-v0.8.8.md`.

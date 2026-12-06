@@ -1,6 +1,6 @@
 import { corridorLabel, allCorridorConditions } from '../network/corridor';
 import { buildExercise, createExercise, entryCount, type NetworkExercise } from '../network/configurable';
-import { temporalDefault, temporalKinematicsDefault, temporalUsersDefault, temporalRoundDefault, temporalCorridorDefault, initialTemporal, stepTemporal, temporalScene, temporalFinished, validateTemporal, exportTemporal, importTemporal, arrivalLane, canUseInner, temporalQueueCount, temporalQueueIndex, temporalKinds, temporalCrossing, arrivalTurns, arrivalMovement, temporalInfrastructure, temporalHeadDistance, passageProgress, passageSpeedAt, approachPosition, type Arrival, type TemporalConfig, type TemporalState } from '../network/temporal';
+import { temporalDefault, temporalDownstreamDefault, downstreamOccupancy, temporalKinematicsDefault, temporalUsersDefault, temporalRoundDefault, temporalCorridorDefault, initialTemporal, stepTemporal, temporalScene, temporalFinished, validateTemporal, exportTemporal, importTemporal, arrivalLane, canUseInner, temporalQueueCount, temporalQueueIndex, temporalKinds, temporalCrossing, arrivalTurns, arrivalMovement, temporalInfrastructure, temporalHeadDistance, passageProgress, passageSpeedAt, approachPosition, type Arrival, type TemporalConfig, type TemporalState } from '../network/temporal';
 import { drawing, poseAt } from './network-scene';
 import { pathLength } from './route-graphics';
 import { DIRNAME, TURNS, KINDS, kind } from '../domain/constants';
@@ -15,7 +15,7 @@ export function startTemporalEditor(getScene:()=>NetworkExercise, importStatic:(
     let c=temporalDefault(), state:TemporalState|null=null, timer:number|undefined;
     function pause(){if(timer!==undefined)window.clearInterval(timer);timer=undefined;el('temporal-play').textContent='Reproducir';}
     function reset(){pause();state=null;el('temporal-file-status').textContent='';render();}
-    function settings(){const corridor=c.scene.layout==='corridor',works=corridor&&c.scene.corridor!.condition.startsWith('work'); el('temporal-mode-label').textContent=corridor?'Regulación':'Semáforos';el('temporal-green-label').textContent=works?'Duración del paso autorizado (s simulados)':'Verde (s simulados)';const mode=select('temporal-mode');mode.value=c.signalMode;mode.disabled=c.scene.layout==='round'||corridor&&!works;for(const opt of Array.from(mode.options)){opt.disabled=corridor&&opt.value==='sequential';if(opt.value==='alternating')opt.textContent=works?'Sentidos alternos (obras)':'Dos fases alternas';}input('temporal-corridor-open').value=c.corridorOpenAt===undefined?'':String(c.corridorOpenAt);input('temporal-green').value=String(c.greenSeconds);input('temporal-speed').value=String(c.speed);select('temporal-motion').value=c.kinematics?'progressive':'constant';input('temporal-acceleration').value=String(c.kinematics?.acceleration??20);input('temporal-braking').value=String(c.kinematics?.braking??30);}
+    function settings(){const corridor=c.scene.layout==='corridor',works=corridor&&c.scene.corridor!.condition.startsWith('work'); el('temporal-mode-label').textContent=corridor?'Regulación':'Semáforos';el('temporal-green-label').textContent=works?'Duración del paso autorizado (s simulados)':'Verde (s simulados)';const mode=select('temporal-mode');mode.value=c.signalMode;mode.disabled=c.scene.layout==='round'||corridor&&!works;for(const opt of Array.from(mode.options)){opt.disabled=corridor&&opt.value==='sequential';if(opt.value==='alternating')opt.textContent=works?'Sentidos alternos (obras)':'Dos fases alternas';}input('temporal-corridor-open').value=c.corridorOpenAt===undefined?'':String(c.corridorOpenAt);input('temporal-green').value=String(c.greenSeconds);input('temporal-speed').value=String(c.speed);select('temporal-motion').value=c.kinematics?'progressive':'constant';input('temporal-acceleration').value=String(c.kinematics?.acceleration??20);input('temporal-braking').value=String(c.kinematics?.braking??30);input('temporal-downstream-enabled').checked=!!c.downstream;input('temporal-downstream-hold').value=String(c.downstream?.holdSeconds??8);(el('temporal-downstream-panel') as HTMLDetailsElement).open=!!c.downstream;renderDownstreamRows();}
     const armLabel=(dir:number)=>c.scene.layout==='corridor'?corridorLabel(c.scene,dir/2):c.scene.layout==='round'?`Acceso ${dir+1}`:DIRNAME[dir];
     const laneLabel=(dir:number,lane:number)=>entryCount(c.scene,dir)===1?'Único':lane===0?'Derecho':'Izquierdo';
     const entryFor=(a:Arrival)=>c.scene.entries.find(e=>e.dir===a.dir&&e.lane===arrivalLane(a))!;
@@ -25,6 +25,10 @@ export function startTemporalEditor(getScene:()=>NetworkExercise, importStatic:(
         if(kind(a)==='tram'&&!arrivalTurns(c.scene,a).length){const e=c.scene.entries.find(e=>e.turns.includes('straight'));if(e){a.dir=e.dir;a.lane=e.lane;}}
         const turns=arrivalTurns(c.scene,a);if(!turns.includes(a.turn)&&turns.length)a.turn=turns[0];
         if(a.ringLane&&!canUseInner(c.scene,a))delete a.ringLane;
+    }
+    function renderDownstreamRows(){
+        el('temporal-downstream-blocks').innerHTML=(c.downstream?.blocks??[]).map((b,i)=>`<tr><td><select aria-label="Salida de retención ${i+1}" data-block="${i}" data-field="dir">${c.scene.arms.map(d=>`<option value="${d}" ${d===b.dir?'selected':''}>${armLabel(d)}</option>`).join('')}</select></td><td><input aria-label="Inicio de retención ${i+1}" data-block="${i}" data-field="from" type="number" min="0" max="299" step="1" value="${b.from}"></td><td><input aria-label="Fin de retención ${i+1}" data-block="${i}" data-field="until" type="number" min="1" max="300" step="1" value="${b.until}"></td><td><button class="quiet" type="button" data-remove-block="${i}" aria-label="Eliminar retención ${i+1}">×</button></td></tr>`).join('');
+        (el('temporal-downstream-add') as HTMLButtonElement).disabled=(c.downstream?.blocks.length??0)>=16;
     }
     function renderRows(){
         const corridor=c.scene.layout==='corridor',round=c.scene.layout==='round', multi=!round&&!corridor&&c.scene.laneCount===2;
@@ -36,6 +40,9 @@ export function startTemporalEditor(getScene:()=>NetworkExercise, importStatic:(
         (el('temporal-add') as HTMLButtonElement).disabled=c.arrivals.length>=16;
     }
     function render(){
+        el('temporal-downstream-panel').hidden=c.scene.layout==='corridor';
+        el('temporal-downstream-fields').hidden=!c.downstream;
+        el('temporal-downstream-status').hidden=!c.downstream;
         el('temporal-acceleration-field').hidden=el('temporal-braking-field').hidden=!c.kinematics;
         el('temporal-velocities').hidden=!c.kinematics;
         el('temporal-green-field').hidden=c.signalMode==='fixed';
@@ -49,6 +56,17 @@ export function startTemporalEditor(getScene:()=>NetworkExercise, importStatic:(
         let overlay='';
         const lanes=new Map(buildExercise(infrastructure).network.lanes.map(l=>[l.id,l]));
         const mixed=c.arrivals.some(a=>kind(a)!=='car');
+        const exitStatus:string[]=[];
+        if(c.downstream)for(const d of c.scene.arms){
+            const o=downstreamOccupancy(c,s,d),occupied=o.blocked||o.reserved.length>0||o.held.length>0;
+            const label=o.blocked?'Retención':o.held.length?'Ocupada ('+o.held.map(p=>p.id).join(', ')+')':o.reserved.length?'Reservada ('+o.reserved.join(', ')+')':'Libre';
+            exitStatus.push(`${armLabel(d)}: ${label.toLowerCase()}`);
+            if(occupied)for(const lane of lanes.values())if(lane.id.startsWith(`out-${d}-`)){
+                const pose=poseAt(lane.points,.73),color=o.blocked?'#b42318':'#a66a00';
+                overlay+=`<g data-temporal-exit="${d}" aria-label="${armLabel(d)}: ${label}" transform="translate(${pose.x} ${pose.y}) rotate(${pose.angle})"><rect x="-13" y="-6" width="26" height="12" rx="2" fill="${color}" stroke="white"/><path d="M-9 4L-3 -4 M1 4L7 -4" stroke="white" stroke-width="2"/></g>`;
+            }
+        }
+        el('temporal-downstream-status').textContent='Salidas: '+exitStatus.join(' · ');
         for(const [k,q] of s.queues.entries()){
             const corridor=c.scene.layout==='corridor',round=c.scene.layout==='round',walk=!corridor&&!round&&k>=8,d=round?k:k%4,l=round?0:Math.floor(k/4),lane=lanes.get(corridor?`corridor-in-${k}`:walk?`walk-in-${d}`:`in-${d}-${l}`);
             if(!lane)continue;
@@ -119,6 +137,12 @@ export function startTemporalEditor(getScene:()=>NetworkExercise, importStatic:(
     };
     el('temporal-example-corridor').onclick=()=>{c=temporalCorridorDefault();el('temporal-source').textContent='Ejemplo independiente de obras con circulación alterna.';settings();renderRows();reset();};
     input('temporal-corridor-open').onchange=()=>{const v=input('temporal-corridor-open').value;if(v==='')delete c.corridorOpenAt;else c.corridorOpenAt=Number(v);reset();};
+    el('temporal-example-downstream').onclick=()=>{c=temporalDownstreamDefault();el('temporal-source').textContent='Ejemplo: el norte tiene verde, pero la salida sur está retenida hasta los 20 s; después cada vehículo ocupa un hueco durante 8 s tras la maniobra.';settings();renderRows();reset();};
+    input('temporal-downstream-enabled').onchange=()=>{if(input('temporal-downstream-enabled').checked)c.downstream={holdSeconds:8,blocks:[]};else delete c.downstream;input('temporal-downstream-hold').value=String(c.downstream?.holdSeconds??8);renderDownstreamRows();reset();};
+    input('temporal-downstream-hold').onchange=()=>{if(c.downstream){c.downstream.holdSeconds=input('temporal-downstream-hold').value===''?NaN:Number(input('temporal-downstream-hold').value);reset();}};
+    el('temporal-downstream-add').onclick=()=>{if(c.downstream&&c.downstream.blocks.length<16){c.downstream.blocks.push({dir:c.scene.arms[0],from:0,until:20});renderDownstreamRows();reset();}};
+    el('temporal-downstream-blocks').onchange=ev=>{const t=ev.target as HTMLInputElement,b=c.downstream?.blocks[Number(t.dataset.block)];if(!b)return;const field=t.dataset.field;if(field==='dir'||field==='from'||field==='until'){b[field]=t.value===''?NaN:Number(t.value);reset();}};
+    el('temporal-downstream-blocks').onclick=ev=>{const t=(ev.target as Element).closest<HTMLElement>('[data-remove-block]');if(t&&c.downstream){c.downstream.blocks.splice(Number(t.dataset.removeBlock),1);renderDownstreamRows();reset();}};
     el('temporal-example-kinematics').onclick=()=>{c=temporalKinematicsDefault();el('temporal-source').textContent='Ejemplo de 16 participantes: aproximación, detención y recorrido con aceleración y frenado.';settings();renderRows();reset();};
     el('temporal-example-users').onclick=()=>{c=temporalUsersDefault();el('temporal-source').textContent='Ejemplo de participantes variados, sin semáforos.';settings();renderRows();reset();};
     el('temporal-example-multi').onclick=()=>{

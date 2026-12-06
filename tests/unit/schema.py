@@ -43,3 +43,8 @@ kinematics_code="""const T=require('./.build/network/temporal');const cases=[];f
 kinematics_cases=json.loads(subprocess.check_output(['node','-e',kinematics_code],cwd=root))
 for s in kinematics_cases: Draft202012Validator(temporal_schema).validate(s)
 print(f'Kinematic temporal JSON Schema: {len(kinematics_cases)} snapshots conform')
+
+downstream_code="""const T=require('./.build/network/temporal');const cases=[];for(const c of [T.temporalDownstreamDefault(),T.temporalRoundDefault()])for(const progressive of [false,true]){c.downstream={holdSeconds:8,blocks:[{dir:c.scene.arms[0],from:0,until:20}]};if(progressive)c.kinematics={acceleration:20,braking:30};else delete c.kinematics;let s=T.initialTemporal(c);cases.push(JSON.parse(T.exportTemporal(c,null)));for(let i=0;i<20;i++){s=T.stepTemporal(c,s);cases.push(JSON.parse(T.exportTemporal(c,s)));}}console.log(JSON.stringify(cases));"""
+downstream_cases=json.loads(subprocess.check_output(['node','-e',downstream_code],cwd=root))
+for s in downstream_cases: Draft202012Validator(temporal_schema).validate(s)
+print(f'Downstream temporal JSON Schema: {len(downstream_cases)} snapshots conform')

@@ -23,6 +23,6 @@ with sync_playwright() as p:
         page.locator('#temporal-motion').select_option('constant');expect(page.locator('#temporal-acceleration')).to_be_hidden();expect(page.locator('#temporal-clock')).to_have_text('Sin iniciar')
         page.locator('#temporal-motion').select_option('progressive');page.locator('#temporal-acceleration').fill('0');page.locator('#temporal-acceleration').dispatch_event('change');expect(page.locator('#temporal-step')).to_be_disabled()
         page.locator('#temporal-acceleration').fill('12');page.locator('#temporal-acceleration').dispatch_event('change');expect(page.locator('#temporal-step')).to_be_enabled()
-        page.locator('#temporal-example-users').click();expect(page.locator('#temporal-motion')).to_have_value('constant');assert not errors,errors;page.close()
+        page.locator('#temporal-examples').select_option('temporal-example-users');expect(page.locator('#temporal-motion')).to_have_value('constant');assert not errors,errors;page.close()
     browser.close()
 print('Kinematics: desktop/mobile controls, motion, JSON replay and compatibility OK')

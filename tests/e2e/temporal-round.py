@@ -9,7 +9,7 @@ with sync_playwright() as p:
         page.set_content((root/'.build'/'standalone.html').read_text(encoding='utf-8'))
         page.locator('[data-mode=editor]').click(); original=page.locator('#network-drawing').inner_html()
         page.locator('#network-menu summary').click();page.locator('#network-temporal').click()
-        page.locator('#temporal-example-round').click()
+        page.locator('#temporal-examples').select_option('temporal-example-round')
         expect(page.locator('#temporal-turn-heading')).to_have_text('Salida');expect(page.locator('#temporal-mode')).to_be_disabled();expect(page.locator('#temporal-lane-heading')).to_be_hidden()
         expect(page.locator('[data-arrival=A][data-field=exit] option')).to_have_count(5)
         page.locator('[data-arrival=A][data-field=exit]').select_option('0')

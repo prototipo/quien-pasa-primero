@@ -1,3 +1,4 @@
+import { groupedOptions } from './case-groups';
 import { nextNetworkPhase } from '../network/sequence';
 import { allCorridorConditions as corridorConditions, randomAdditionalCorridor, createCorridor, type CorridorCondition } from '../network/corridor';
 import { createExercise, buildExercise, validateExercise, solveExercise, randomExercise, randomUsersExercise, randomRegulatedExercise, randomExitExercise, movementsForKind, movementLabel, possibleTurns, entryCount, type NetworkExercise, type Layout } from '../network/configurable';
@@ -26,6 +27,7 @@ const el = (id: string) => document.getElementById(id)!;
 export function startNetworkEditor() {
     let s = clone(networkClassics[0].scenario), order: string[] = [];
     let revealedEmpty = false;
+    let previousGeometry:NetworkExercise|null=null;
     let animation = 0, lastValid: string[] | null = null;
     const panel = el('network-editor');
     let section='geometry', testing=false, selectedEntry=0, selectedVehicle='';
@@ -61,18 +63,21 @@ export function startNetworkEditor() {
     select('network-vehicle-target').onchange=()=>{selectedVehicle=select('network-vehicle-target').value;context();};
     el('network-try').onclick=()=>editMode(true);
     el('network-back').onclick=()=>editMode(false);
-    select('network-preset').innerHTML = options([['', 'Personalizado'], ...networkClassics.map((c, i): [
-            string,
-            string
-        ] => [String(i), c.title])], '0');
-    select('network-preset').onchange = () => { const v = select('network-preset').value; if (v !== '') {
-        s = clone(networkClassics[Number(v)].scenario); testing=false;
+    select('network-preset').innerHTML = '<option value="">Situación personalizada</option><optgroup label="Crear"><option value="empty">Escenario vacío</option></optgroup><optgroup label="Generar aleatoriamente"><option value="random">Tipo de vía actual</option><option value="users">Distintos participantes</option><option value="regulated">Regulación</option><option value="remaining">Tramos y restricciones especiales</option></optgroup>'+groupedOptions(networkClassics,({scenario:s})=>s.layout==='corridor'?'Tramos especiales':s.layout==='round'?'Glorietas':s.vehicles.some(v=>kind(v)!=='car')?'Participantes especiales':s.sequence?'Situaciones sucesivas':s.agent&&s.agent!=='none'||s.entries.some(e=>e.light!=='none')?'Semáforos y agentes':s.entries.some(e=>e.sign!=='none')?'Señalización vertical':s.laneCount===2||s.skew||s.blockedExits?.length||s.unpavedArms?.length?'Geometría y entorno':'Prioridad y giros',(c,i)=>`${i+1}. ${c.title}`);
+    select('network-preset').onchange = () => { const v = select('network-preset').value; if (!v)return; testing=false;
+        if(v==='empty'){s=createExercise(s.layout);s.vehicles=[];}
+        else if(v==='random')s=s.layout==='corridor'&&(s.corridor!.condition.startsWith('rail')||s.corridor!.condition.startsWith('change'))?randomAdditionalCorridor():randomExercise(Math.random,s.layout);
+        else if(v==='regulated')s=randomRegulatedExercise();
+        else if(v==='remaining')s=Math.random()<.5?randomAdditionalCorridor():randomExitExercise();
+        else if(v==='users')s=randomUsersExercise();
+        else s=clone(networkClassics[Number(v)].scenario);
         render();
-    } };
+    };
     const reset = () => { (el('network-next-phase') as HTMLButtonElement).disabled=true; animation++; revealedEmpty=false; lastValid=null; (el('network-replay') as HTMLButtonElement).disabled=true; order = []; (el('network-uncertain') as HTMLInputElement).checked = false; el('network-feedback').textContent = ''; };
-    function redraw() { animation++; el('network-drawing').innerHTML = drawing(s, !panel.classList.contains('network-simple') && (el('network-overlay') as HTMLInputElement).checked, order); el('network-order').textContent = (el('network-uncertain') as HTMLInputElement).checked ? 'Sin orden completo' : order.join(' → ') || (revealedEmpty?'Ningún participante puede pasar':'Sin seleccionar'); for (const b of Array.from(el('network-picks').querySelectorAll<HTMLButtonElement>('button')))
+    function redraw() { (el('network-undo') as HTMLButtonElement).disabled=!order.length; animation++; el('network-drawing').innerHTML = drawing(s, !panel.classList.contains('network-simple') && (el('network-overlay') as HTMLInputElement).checked, order); el('network-order').textContent = (el('network-uncertain') as HTMLInputElement).checked ? 'Sin orden completo' : order.join(' → ') || (revealedEmpty?'Ningún participante puede pasar':'Sin seleccionar'); for (const b of Array.from(el('network-picks').querySelectorAll<HTMLButtonElement>('button')))
         { b.disabled = order.includes(b.dataset.netPick!) || (el('network-uncertain') as HTMLInputElement).checked; b.setAttribute('aria-pressed',String(order.includes(b.dataset.netPick!))); const v=s.vehicles.find(v=>v.id===b.dataset.netPick)!; b.textContent=`${KINDS[kind(v)]} ${v.id}${order.includes(v.id)?' · '+(order.indexOf(v.id)+1)+'º':''}`; } context(); }
     function render() {
+        previousGeometry=null;el('network-undo-geometry').hidden=true;
         const match = networkClassics.findIndex(c => JSON.stringify(c.scenario) === JSON.stringify(s));
         select('network-preset').value = match < 0 ? '' : String(match);
         select('network-layout').value = s.layout;
@@ -144,11 +149,13 @@ export function startNetworkEditor() {
     }
     function update() { const valid = new Set(buildExercise(s).network.movements.map(m => m.id)); const before = s.vehicles.length; s.vehicles = s.vehicles.filter(v => valid.has(v.movementId)); render(); if (before !== s.vehicles.length)
         el('network-edit-status').textContent = 'Se han retirado los coches cuyo movimiento ya no está permitido.'; }
-    function configure() { const layout = select('network-layout').value as Layout, a = select('network-arms').value; const arms = layout === 'round' ? Array.from({ length: Number(a) || 4 }, (_, i) => i) : [0, 1, 2, 3].filter(d => a !== 't' + d); s = createExercise(layout, arms, select('network-lanes').value === '2' ? 2 : 1); render(); }
+    function changeGeometry(next:NetworkExercise){const previous=clone(s);s=next;render();previousGeometry=previous;el('network-undo-geometry').hidden=false;el('network-edit-status').textContent='Se ha reiniciado la configuración de la vía. Puedes recuperar el escenario anterior.';}
+    el('network-undo-geometry').onclick=()=>{if(previousGeometry){s=previousGeometry;render();el('network-edit-status').textContent='Situación anterior recuperada.';}};
+    function configure() { const layout = select('network-layout').value as Layout, a = select('network-arms').value; const arms = layout === 'round' ? Array.from({ length: Number(a) || 4 }, (_, i) => i) : [0, 1, 2, 3].filter(d => a !== 't' + d); changeGeometry(createExercise(layout, arms, select('network-lanes').value === '2' ? 2 : 1)); }
     function openAdvanced() { showEditorView('advanced'); redraw(); }
     function openSimple() { showEditorView('network-simple'); redraw(); }
     function suspend() { animation++; testing=false; }
-    select('network-layout').onchange = () => { s = createExercise(select('network-layout').value as Layout); render(); };
+    select('network-layout').onchange = () => { changeGeometry(createExercise(select('network-layout').value as Layout)); };
     select('network-arms').onchange = configure;
     select('network-lanes').onchange = configure;
     (el('network-overlay') as HTMLInputElement).onchange = redraw;
@@ -240,10 +247,7 @@ export function startNetworkEditor() {
         delete s.sequence; selectedVehicle=id; s.vehicles.push({ id, movementId: m.id, ...(road?{}:{kind:'ped' as const}) });
         render();
     } };
-    el('network-random').onclick = () => { testing=false;s = s.layout==='corridor'&&(s.corridor!.condition.startsWith('rail')||s.corridor!.condition.startsWith('change'))?randomAdditionalCorridor():randomExercise(Math.random, s.layout); render(); };
-    el('network-random-regulated').onclick=()=>{testing=false;s=randomRegulatedExercise();render();};
-    el('network-random-remaining').onclick=()=>{testing=false;s=Math.random()<.5?randomAdditionalCorridor():randomExitExercise();render();};
-    el('network-random-users').onclick=()=>{testing=false;s=randomUsersExercise();render();};
+    el('network-undo').onclick=()=>{order.pop();lastValid=null;el('network-feedback').textContent='';(el('network-replay') as HTMLButtonElement).disabled=true;(el('network-next-phase') as HTMLButtonElement).disabled=true;redraw();};
     el('network-reset').onclick = () => { reset(); redraw(); };
     function checkAnswer(reveal=false) { const r = solveExercise(s); if (r.status === undefined) {
         el('network-feedback').textContent = r.error;

@@ -23,6 +23,6 @@ with sync_playwright() as p:
         page.locator('[data-move-phase="2"][data-delta="-1"]').click();page.locator('[data-remove-phase="1"]').click();expect(page.locator('#temporal-custom-rows fieldset')).to_have_count(2)
         check=page.locator('[data-phase="0"][data-dir="1"][data-lane="0"]');check.check();expect(page.locator('#temporal-step')).to_be_disabled();check.uncheck();expect(page.locator('#temporal-step')).to_be_enabled()
         page.locator('#temporal-mode').select_option('sequential');expect(page.locator('#temporal-custom-panel')).to_be_hidden();expect(page.locator('#temporal-green-field')).to_be_visible();expect(page.locator('#temporal-step')).to_be_enabled()
-        page.locator('#temporal-example-round').click();expect(page.locator('#temporal-mode')).to_be_disabled();expect(page.locator('#temporal-custom-panel')).to_be_hidden();assert not errors,errors;page.close()
+        page.locator('#temporal-examples').select_option('temporal-example-round');expect(page.locator('#temporal-mode')).to_be_disabled();expect(page.locator('#temporal-custom-panel')).to_be_hidden();assert not errors,errors;page.close()
     browser.close()
 print('Custom phases: desktop/mobile, timing, replay, adding/reordering/removing phases, invalid phase and legacy mode OK')

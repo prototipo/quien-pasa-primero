@@ -169,7 +169,7 @@ with sync_playwright() as p:
     page.locator('#editor-import').set_input_files(saved_corridor)
     expect(page.locator('#corridor-condition')).to_have_value('work1')
     expect(page.locator('#corridor-orientation')).to_have_value('2')
-    control(page,'#network-random').click();expect(page.locator('#network-layout')).to_have_value('corridor')
+    page.locator('#network-preset').select_option('random');expect(page.locator('#network-layout')).to_have_value('corridor')
     control(page,'#network-layout').select_option('cross')
     # New corridor and crossing controls, including drawing and serialization.
     page.locator('#network-preset').select_option('48')
@@ -192,7 +192,7 @@ with sync_playwright() as p:
     page.locator('#editor-import').set_input_files(saved_exit)
     expect(page.locator('[data-net-jam="3"]')).to_be_checked()
     expect(page.locator('[data-net-light="0"]')).to_have_value('redRight')
-    control(page,'#network-random-remaining').click()
+    page.locator('#network-preset').select_option('remaining')
     expect(page.locator('#network-drawing svg')).to_be_visible()
     # Officer, temporary barrier and road surface, including JSON roundtrip.
     page.locator('#network-preset').select_option('29')
@@ -211,7 +211,7 @@ with sync_playwright() as p:
     expect(page.locator('[data-net-closed="0"]')).to_be_checked()
     expect(page.locator('[data-net-surface="3"]')).to_be_checked()
     expect(page.locator('[data-net-light="3"]')).to_have_value('flash')
-    control(page,'#network-random-regulated').click()
+    page.locator('#network-preset').select_option('regulated')
     expect(page.locator('#network-drawing svg')).to_be_visible()
     # Mixed participant types, symbols, and JSON roundtrip.
     page.locator('#network-preset').select_option('18')
@@ -262,7 +262,7 @@ with sync_playwright() as p:
     page.locator('#editor-import').set_input_files(saved)
     expect(page.locator('#network-layout')).to_have_value('round');expect(page.locator('#network-arms')).to_have_value('6');expect(page.locator('#network-lanes')).to_have_value('2')
     assert page.locator('[data-net-vehicle]').count()==2
-    control(page,'#network-random').click();expect(page.locator('#network-drawing svg')).to_be_visible()
+    page.locator('#network-preset').select_option('random');expect(page.locator('#network-drawing svg')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     # Old JSON opens the unified editor directly.
     page.locator('#editor-import').set_input_files(rail_file)

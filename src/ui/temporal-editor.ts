@@ -182,6 +182,7 @@ export function startTemporalEditor(getScene:()=>NetworkExercise, importStatic:(
         if(file.size>256000)throw Error('Archivo demasiado grande.');const raw=await file.text();const data=JSON.parse(raw);
         if(data?.format==='qpp-temporal')openImported(raw);else {importStatic(raw);dialog.close();}
     }catch(e){el('temporal-file-status').textContent='No se ha cambiado la simulación: '+(e instanceof Error?e.message:'archivo no válido');}};
+    select('temporal-examples').onchange=()=>{const v=select('temporal-examples').value;if(v)el(v).click();select('temporal-examples').value='';};
     el('temporal-reset').onclick=reset;el('temporal-step').onclick=()=>{pause();step();};
     el('temporal-play').onclick=()=>{if(timer!==undefined){pause();return;}if(validateTemporal(c))return;timer=window.setInterval(step,500);el('temporal-play').textContent='Pausar';step();};
     return {pause,openImported};

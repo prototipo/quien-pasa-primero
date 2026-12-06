@@ -9,7 +9,7 @@ with sync_playwright() as p:
         page.set_content((root/'.build'/'standalone.html').read_text(encoding='utf-8'))
         page.locator('[data-mode=editor]').click(); original=page.locator('#network-drawing').inner_html()
         page.locator('#network-menu summary').click();page.locator('#network-temporal').click()
-        page.locator('#temporal-example-round-inner').click()
+        page.locator('#temporal-examples').select_option('temporal-example-round-inner')
         ring=page.locator('[data-arrival=A][data-field=ringLane]')
         expect(page.locator('#temporal-ring-heading')).to_be_visible();expect(ring).to_have_value('inner')
         page.locator('[data-arrival=A][data-field=exit]').select_option('5')

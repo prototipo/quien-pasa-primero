@@ -23,10 +23,10 @@ with sync_playwright() as p:
         page.locator('#temporal-mode').select_option('alternating');expect(page.locator('#temporal-error')).to_contain_text('sin semáforos');expect(page.locator('#temporal-step')).to_be_disabled()
         page.locator('#temporal-mode').select_option('fixed');expect(page.locator('#temporal-step')).to_be_enabled()
         page.locator('[data-arrival=B][data-field=kind]').select_option('moto');expect(page.locator('#temporal-drawing [data-crossing]')).to_have_count(1)
-        page.locator('#temporal-example-users').click();expect(page.locator('[data-arrival=B][data-field=kind]')).to_have_value('ped')
+        page.locator('#temporal-examples').select_option('temporal-example-users');expect(page.locator('[data-arrival=B][data-field=kind]')).to_have_value('ped')
         # Regression: selecting a road type keeps the matching list of users.
-        page.locator('#temporal-example-corridor').click();assert page.locator('[data-arrival=A][data-field=kind] option').count()==3
-        page.locator('#temporal-example-round').click();assert page.locator('[data-arrival=A][data-field=kind] option').count()==4
+        page.locator('#temporal-examples').select_option('temporal-example-corridor');assert page.locator('[data-arrival=A][data-field=kind] option').count()==3
+        page.locator('#temporal-examples').select_option('temporal-example-round');assert page.locator('[data-arrival=A][data-field=kind] option').count()==4
         assert not errors,errors;page.close()
     browser.close()
 print('Mixed temporal participants: desktop/mobile, rendering, selector, replay and restrictions OK')

@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.8.10
+
+- Cabecera compacta, navegación agrupada, búsqueda de casos, traslado de ejercicios al editor y selección reversible.
+- Selector único para crear, generar y cargar escenarios; ejemplos temporales en un selector y controles de archivo agrupados.
+- Desafío sin pistas ni revelación antes de responder, conservación al cambiar de modo y revisión de cinco preguntas.
+- Estadísticas por modo, tema y caso, conservando el total histórico. Ajustes de presentación móvil y ayudas plegables.
+- Motores y formatos JSON sin modificaciones; adaptación de pruebas de interfaz a los nuevos controles.
+
 ## 0.8.9
 
 - Programa semafórico cíclico de 1–8 fases para cruces, selección por carril de un mismo eje, verde y despeje independientes y edición del orden.

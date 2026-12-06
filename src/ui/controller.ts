@@ -1,3 +1,4 @@
+import { groupedOptions, caseGroup } from './case-groups';
 import { solveForPlay } from './play-engine';
 import { projectScenario as copyBasicScenario } from './scenario-projection';
 import { buildExercise } from '../network/configurable';
@@ -17,31 +18,52 @@ function message(error: unknown): string { return error instanceof Error ? error
 export function start() {
     let mode: Mode = 'classic', idx = 0, level = 'mixed', scenario = clone(E.classics[0]), custom = E.make({ cars: [[0], [3]] }), order: string[] = [], answered = false, choice = false, revealedEmpty = false, animation = 0, challenge = { n: 1, correct: 0, done: false };
     let stats = readStats();
-    const levels = { mixed: 'Todos los niveles', basic: 'Básico · sin señales', signs: 'Señales verticales', lights: 'Semáforos', complex: 'Avanzado', round: 'Glorietas', users: 'Peatones, ciclistas y urgencias', surface: 'Superficie y geometría', agent: 'Agentes', arrow: 'Flechas semafóricas', lanes: 'Dos carriles', roundMulti: 'Glorietas con tres coches', phases: 'Fases sucesivas', jam: 'Retenciones', special: 'Tranvías, grupos y peatones', ...Object.fromEntries(Object.entries(E.EXTENSIONS).map(([k, v]) => [k, v.label])) };
-    function save() { writeStats(stats); $('score').textContent = `${stats.correct} / ${stats.total}`; }
+    let challengeResults: {title:string;good:boolean;scenario:Scenario;order:string[];choice:boolean}[]=[];
+    let challengeDraft: {scenario:Scenario;order:string[];answered:boolean;choice:boolean;feedback:string;replayDisabled:boolean}|null=null;
+    let randomDraft: Scenario|null=null;
+    const ui=(id:string)=>document.getElementById(id)!;
+    const progressDialog=ui('progress-dialog') as HTMLDialogElement;
+    const counts=(table: 'modes'|'cases'|'topics', key:string, good:boolean)=>{const t=stats[table]??(stats[table]={});const c=t[key]??(t[key]={correct:0,total:0});c.total++;if(good)c.correct++;};
+    function progress(){const labels:Record<string,string>={classic:'Casos clásicos',random:'Aleatorio',challenge:'Desafío'};const rows=(data:typeof stats.modes, names:Record<string,string>={})=>Object.entries(data??{}).map(([k,v])=>`<li>${esc(names[k]??k)}: ${v.correct} / ${v.total} (${v.total?Math.round(v.correct/v.total*100):0} %)</li>`).join('')||'<li>Sin intentos registrados</li>';ui('progress-summary').innerHTML=`<p><strong>${stats.correct} / ${stats.total}</strong> aciertos · ${stats.total?Math.round(stats.correct/stats.total*100):0} %</p><p>Casos clásicos superados: ${Object.values(stats.cases??{}).filter(c=>c.correct>0).length} / ${E.classics.length}</p><h3>Por modo</h3><ul>${rows(stats.modes,labels)}</ul><h3>Por tema</h3><ul>${rows(stats.topics)}</ul><p class="muted small">Los totales conservan el historial anterior. El desglose empieza con la versión 0.8.10.</p>`;}
+    ui('progress-open').onclick=()=>{progress();progressDialog.showModal();};ui('progress-close').onclick=()=>progressDialog.close();
+    ui('undo-pick').onclick=()=>{if(!answered&&!choice){order.pop();renderAnswer();}};
+    function challengeTrack(){const el=ui('challenge-track');el.hidden=mode!=='challenge';el.innerHTML=mode==='challenge'?Array.from({length:5},(_,i)=>{const r=challengeResults[i];return `<span class="challenge-dot ${r?(r.good?'correct':'incorrect'):i===challenge.n-1?'current':''}" aria-label="Pregunta ${i+1}: ${r?(r.good?'correcta':'incorrecta'):i===challenge.n-1?'actual':'pendiente'}">${i+1}${r?(r.good?' ✓':' ×'):''}</span>`;}).join(''):'';}
+
+    const levels = { mixed: 'Cualquier situación', basic: 'Básico · sin señales', signs: 'Señales verticales', lights: 'Semáforos', complex: 'Avanzado', round: 'Glorietas', users: 'Peatones, ciclistas y urgencias', surface: 'Superficie y geometría', agent: 'Agentes', arrow: 'Flechas semafóricas', lanes: 'Dos carriles', roundMulti: 'Glorietas con tres coches', phases: 'Fases sucesivas', jam: 'Retenciones', special: 'Tranvías, grupos y peatones', ...Object.fromEntries(Object.entries(E.EXTENSIONS).map(([k, v]) => [k, v.label])) };
+    function save() { writeStats(stats); $('score').textContent = `${stats.correct} / ${stats.total}`; if(progressDialog.open)progress(); }
     let timerId: number | null = null, timerRemaining = 0;
     function resetTimer() { if (timerId !== null)
         clearInterval(timerId); timerId = null; timerRemaining = scenario.extension?.type === 'timed' ? scenario.extension.seconds : 0; $('phase-clock').hidden = !timerRemaining; $('clock-value').textContent = timerRemaining + ' s'; $('clock-toggle').textContent = 'Iniciar cuenta'; $('clock-toggle').disabled = false; }
     function clearAnswer() { animation++; order = []; answered = false; choice = false; revealedEmpty = false; $('uncertain').checked = false; $('feedback').innerHTML = ''; $('replay').disabled = true; }
     function load(s: Scenario) { scenario = clone(s); clearAnswer(); resetTimer(); render(); }
-    function setMode(m: Mode) { mode = m; showEditorView(m === 'editor' ? 'basic' : m); if (m === 'classic')
-        load(E.classics[idx]); if (m === 'random')
-        load(E.random(level)); if (m === 'challenge') {
-        challenge = { n: 1, correct: 0, done: false };
-        load(E.random('basic'));
-    } if (m === 'editor')
-        load(custom); }
+    function setMode(m: Mode, restart=false) {
+        if(m==='challenge'&&mode===m&&!restart)return;
+        if(mode==='challenge' && m!=='challenge')challengeDraft={scenario:clone(scenario),order:[...order],answered,choice,feedback:$('feedback').innerHTML,replayDisabled:$('replay').disabled};
+        if(mode==='random' && m!=='random')randomDraft=clone(scenario);
+        mode=m;showEditorView(m==='editor'?'basic':m);
+        if(m==='classic')load(E.classics[idx]);
+        if(m==='random')load(randomDraft??E.random(level));
+        if(m==='challenge'){
+            if(restart){challengeDraft=null;challengeResults=[];challenge={n:1,correct:0,done:false};}
+            if(challengeDraft){const draft=challengeDraft;challengeDraft=null;load(draft.scenario);order=draft.order;answered=draft.answered;choice=draft.choice;$('uncertain').checked=choice;$('feedback').innerHTML=draft.feedback;$('replay').disabled=draft.replayDisabled;renderAnswer();const next=optional<HTMLButtonElement>('next-challenge');if(next)next.disabled=!answered&&!challenge.done;}
+            else load(E.random('basic'));
+        }
+        if(m==='editor')load(custom);
+    }
     function render() { const err = E.validate(scenario) ?? (copyBasicScenario(scenario) ? null : "Configuración no representable en el motor de carriles."); $('editor').hidden = mode !== 'editor'; $('kicker').textContent = mode === 'classic' ? `CASO ${String(idx + 1).padStart(2, '0')} / ${E.classics.length}` : mode === 'random' ? 'ENTRENAMIENTO ALEATORIO' : mode === 'challenge' ? `DESAFÍO · ${challenge.n} / 5` : 'EDITOR DE CRUCES'; $('title').textContent = scenario.title; $('description').textContent = scenario.description || 'Configura los accesos y comprueba la solución.'; let nav = ''; if (mode === 'classic')
-        nav = `<button class="secondary" id="prev" ${idx === 0 ? 'disabled' : ''} aria-label="Caso anterior">←</button><select id="case-select" aria-label="Elegir caso">${E.classics.map((s, i) => `<option value="${i}" ${i === idx ? 'selected' : ''}>${i + 1}. ${esc(s.title)}</option>`).join('')}</select><button class="secondary" id="next" ${idx === E.classics.length - 1 ? 'disabled' : ''} aria-label="Caso siguiente">→</button>`; if (mode === 'random')
-        nav = `<select id="level" aria-label="Dificultad">${options(levels, level)}</select><button class="primary" id="new">Nuevo cruce ↻</button>`; if (mode === 'challenge')
-        nav = `<button class="primary" id="next-challenge" ${!answered && !challenge.done ? 'disabled' : ''}>${challenge.done ? 'Otro desafío' : 'Siguiente →'}</button>`; $('navigation').innerHTML = nav; if (optional<HTMLButtonElement>('prev'))
+        nav = `<button class="secondary" id="prev" ${idx === 0 ? 'disabled' : ''} aria-label="Caso anterior">←</button><select id="case-select" aria-label="Elegir caso">${groupedOptions(E.classics,s=>caseGroup(s),(s,i)=>`${i+1}. ${s.title}${stats.cases?.[i]?.correct?' ✓':stats.cases?.[i]?.total?' ·':''}`,idx)}</select><button class="secondary" id="next" ${idx === E.classics.length - 1 ? 'disabled' : ''} aria-label="Caso siguiente">→</button><input id="case-search" type="search" aria-label="Buscar caso" placeholder="Buscar caso…"><button class="quiet" id="edit-case">Editar caso</button>`; if (mode === 'random')
+        nav = `<select id="level" aria-label="Tipo de situación">${'<optgroup label="Selección general">'+options(Object.fromEntries(Object.entries(levels).filter(([k])=>['mixed','basic','complex'].includes(k))),level)+'</optgroup><optgroup label="Por tipo de situación">'+options(Object.fromEntries(Object.entries(levels).filter(([k])=>!['mixed','basic','complex'].includes(k))),level)+'</optgroup>'}</select><button class="primary" id="new">Nueva situación ↻</button><button class="quiet" id="edit-case">Editar situación</button>`; if (mode === 'challenge')
+        nav = `<button class="primary" id="next-challenge" ${!answered && !challenge.done ? 'disabled' : ''}>${challenge.done ? 'Otro desafío' : 'Siguiente →'}</button>`; $('navigation').innerHTML = nav;
+        const search=optional<HTMLInputElement>('case-search');if(search)search.oninput=()=>{const q=search.value.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const sel=optional<HTMLSelectElement>('case-select')!;for(const opt of Array.from(sel.options))opt.hidden=opt.value!==String(idx)&&!opt.textContent!.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q);for(const g of Array.from(sel.querySelectorAll('optgroup')))g.hidden=Array.from(g.querySelectorAll('option')).every(o=>o.hidden);};
+        const edit=optional<HTMLButtonElement>('edit-case');if(edit){edit.disabled=!copyBasicScenario(scenario);edit.onclick=()=>window.dispatchEvent(new CustomEvent('qpp-edit-case',{detail:clone(scenario)}));}
+        $('hint').hidden=mode==='challenge';$('reveal').hidden=mode==='challenge';challengeTrack(); if (optional<HTMLButtonElement>('prev'))
         optional<HTMLButtonElement>('prev')!.onclick = () => { idx--; load(E.classics[idx]); }; if (optional<HTMLButtonElement>('next'))
         optional<HTMLButtonElement>('next')!.onclick = () => { idx++; load(E.classics[idx]); }; if (optional<HTMLSelectElement>('case-select'))
         optional<HTMLSelectElement>('case-select')!.onchange = e => { idx = Number((e.currentTarget as HTMLInputElement | HTMLSelectElement).value); load(E.classics[idx]); }; if (optional<HTMLButtonElement>('new'))
         optional<HTMLButtonElement>('new')!.onclick = () => load(E.random(level)); if (optional<HTMLSelectElement>('level'))
         optional<HTMLSelectElement>('level')!.onchange = e => { level = (e.currentTarget as HTMLInputElement | HTMLSelectElement).value; load(E.random(level)); }; if (optional<HTMLButtonElement>('next-challenge'))
         optional<HTMLButtonElement>('next-challenge')!.onclick = () => { if (challenge.done)
-            return setMode('challenge'); if (challenge.n < 5) {
+            return setMode('challenge',true); if (challenge.n < 5) {
             challenge.n++;
             load(E.random(['basic', 'signs', 'lights', 'users', 'mixed'][challenge.n - 1]));
         } }; $('challenge-status').textContent = mode === 'challenge' ? `${challenge.correct} aciertos` : ''; $('advance-phase').hidden = !(scenario.phasePlan || E.nextPhase(scenario)) || mode === 'challenge'; $('advance-phase').textContent = scenario.extension?.type === 'arrival' ? 'Continuar cuando A despeje el cruce' : 'Siguiente fase (tras despejar el cruce)'; $('advance-phase').disabled = true; draw(); renderAnswer(); renderNetwork(); if (mode === 'editor')
@@ -74,20 +96,23 @@ export function start() {
         order = order.filter(x => x !== id);
     else
         order.push(id); renderAnswer(); }
-    function renderAnswer() { const err = E.validate(scenario) ?? (copyBasicScenario(scenario) ? null : "Configuración no representable en el motor de carriles."); $('cars').innerHTML = scenario.cars.map(c => { const desc = description(c, scenario); return `<button class="carbtn ${order.includes(c.id) ? 'selected' : ''}" data-pick="${c.id}" ${answered || choice || err ? 'disabled' : ''} aria-pressed="${order.includes(c.id)}"><span class="car-letter" style="background:${E.COLORS[c.id.charCodeAt(0) - 65]};color:${c.id === 'C' ? '#272f2e' : 'white'}">${c.id}</span><span class="car-info">${esc(participant(c))} ${c.id}<small>${esc(desc)}</small></span><span class="car-position">${order.includes(c.id) ? (order.indexOf(c.id) + 1) + 'º · ×' : '+'}</span></button>`; }).join(''); $('cars').querySelectorAll<HTMLButtonElement>('[data-pick]').forEach(b => b.onclick = () => selectCar(b.dataset.pick)); $('order').innerHTML = choice ? '<span class="placeholder">Sin orden completo</span>' : order.length ? order.map(c => `<span class="token">${c}</span>`).join('<span aria-hidden="true">→</span>') : `<span class="placeholder">${revealedEmpty?'Ningún participante puede pasar':'Ningún participante seleccionado'}</span>`; $('uncertain').disabled = answered || !!err; $('check').disabled = answered || !!err; $('reveal').disabled = !!err; $('hint').disabled = answered || !!err; $('reset').disabled = mode === 'challenge' && answered; $('scene').querySelectorAll<SVGGElement>('[data-car]').forEach(g => g.classList.toggle('selected-car', order.includes(g.dataset.car ?? ""))); }
-    function submit(showOnly = false) { if (answered && !showOnly)
+    function renderAnswer() { const err = E.validate(scenario) ?? (copyBasicScenario(scenario) ? null : "Configuración no representable en el motor de carriles."); $('cars').innerHTML = scenario.cars.map(c => { const desc = description(c, scenario); return `<button class="carbtn ${order.includes(c.id) ? 'selected' : ''}" data-pick="${c.id}" ${answered || choice || err ? 'disabled' : ''} aria-pressed="${order.includes(c.id)}"><span class="car-letter" style="background:${E.COLORS[c.id.charCodeAt(0) - 65]};color:${c.id === 'C' ? '#272f2e' : 'white'}">${c.id}</span><span class="car-info">${esc(participant(c))} ${c.id}<small>${esc(desc)}</small></span><span class="car-position">${order.includes(c.id) ? (order.indexOf(c.id) + 1) + 'º · ×' : '+'}</span></button>`; }).join(''); $('cars').querySelectorAll<HTMLButtonElement>('[data-pick]').forEach(b => b.onclick = () => selectCar(b.dataset.pick)); $('order').innerHTML = choice ? '<span class="placeholder">Sin orden completo</span>' : order.length ? order.map(c => answered?`<span class="token">${c}</span>`:`<button type="button" class="token" data-remove-pick="${c}" aria-label="Retirar ${c}">${c}</button>`).join('<span aria-hidden="true">→</span>') : `<span class="placeholder">${revealedEmpty?'Ningún participante puede pasar':'Ningún participante seleccionado'}</span>`; (ui('undo-pick') as HTMLButtonElement).disabled=answered||choice||!order.length; $('uncertain').disabled = answered || !!err; $('check').disabled = answered || !!err; $('reveal').disabled = !!err; $('hint').disabled = answered || !!err; $('reset').disabled = mode === 'challenge' && answered; $('order').querySelectorAll<HTMLButtonElement>('[data-remove-pick]').forEach(b=>b.onclick=()=>selectCar(b.dataset.removePick)); $('scene').querySelectorAll<SVGGElement>('[data-car]').forEach(g => g.classList.toggle('selected-car', order.includes(g.dataset.car ?? ""))); }
+    function submit(showOnly = false) { if (showOnly && mode==='challenge')return; if (answered && !showOnly)
         return; const r = solveForPlay(scenario); if (r.error !== undefined) {
         $('feedback').innerHTML = `<div class="feedback"><p class="bad">${esc(r.error)}</p></div>`;
         return;
-    } if (showOnly) { animation++; draw(); choice = r.status !== 'solved'; order = choice ? [] : [...(r.orders[0] ?? [])]; revealedEmpty = !choice && !order.length; $('uncertain').checked = choice; } const good = E.check(r, order, choice ? 'uncertain' : 'order'); answered = true; if (!showOnly && mode !== 'editor') {
+    } if (showOnly && !answered) { animation++; draw(); choice = r.status !== 'solved'; order = choice ? [] : [...(r.orders[0] ?? [])]; revealedEmpty = !choice && !order.length; $('uncertain').checked = choice; } const good = E.check(r, order, choice ? 'uncertain' : 'order'); answered = true; if (!showOnly && mode !== 'editor') {
         stats.total++;
         if (good)
             stats.correct++;
+        counts('modes',mode,good);counts('topics',caseGroup(scenario),good);if(mode==='classic')counts('cases',String(idx),good);
+        if(mode==='challenge')challengeResults.push({title:scenario.title,good,scenario:clone(scenario),order:[...order],choice});
         save();
+        if(mode==='classic'){const sel=optional<HTMLSelectElement>('case-select');const opt=sel?.querySelector(`option[value="${idx}"]`);if(opt)opt.textContent=`${idx+1}. ${E.classics[idx].title}${stats.cases?.[idx]?.correct?' ✓':' ·'}`;}
         if (mode === 'challenge' && good)
             challenge.correct++;
     } if (mode === 'challenge' && challenge.n === 5) challenge.done = true; let html = `<div class="feedback"><h4 class="${showOnly ? '' : good ? 'good' : 'bad'}">${showOnly ? 'Solución del cruce' : good ? '✓ Respuesta correcta' : '✕ Revisa tu respuesta'}</h4>${explain(r)}`; if (mode === 'challenge' && challenge.done)
-        html += `<p><b>Desafío terminado: ${challenge.correct} / 5 aciertos.</b></p>`; html += '</div>'; $('feedback').innerHTML = html; $('replay').disabled = r.status !== 'solved' || !r.allowed.length || scenario.extension?.type==='narrow'&&scenario.extension.variant==='truck'; $('advance-phase').disabled = mode === 'challenge' || !E.nextPhase(scenario); renderAnswer(); $('challenge-status').textContent = mode === 'challenge' ? `${challenge.correct} aciertos` : ''; if (optional<HTMLButtonElement>('next-challenge')) {
+        html += `<p><b>Desafío terminado: ${challenge.correct} / 5 aciertos.</b></p><ol class="challenge-review">${challengeResults.map((a,i)=>`<li><details><summary>${a.good?'✓':'×'} ${esc(a.title)}</summary><p>Tu respuesta: ${a.choice?'Sin orden completo':esc(a.order.join(' → ')||'Nadie')}</p>${explain(solveForPlay(a.scenario))}</details></li>`).join('')}</ol>`; html += '</div>'; $('feedback').innerHTML = html; challengeTrack(); $('replay').disabled = r.status !== 'solved' || !r.allowed.length || scenario.extension?.type==='narrow'&&scenario.extension.variant==='truck'; $('advance-phase').disabled = mode === 'challenge' || !E.nextPhase(scenario); renderAnswer(); $('challenge-status').textContent = mode === 'challenge' ? `${challenge.correct} aciertos` : ''; if (optional<HTMLButtonElement>('next-challenge')) {
         optional<HTMLButtonElement>('next-challenge')!.disabled = false;
         if (challenge.done)
             optional<HTMLButtonElement>('next-challenge')!.textContent = 'Otro desafío';
@@ -271,5 +296,5 @@ export function start() {
             console.error('Service worker registration failed:', error);
         });
     }
-    return { openBasic: () => setMode('editor'), importScenario, getDraft: () => clone(custom), suspend };
+    return { openBasic: () => setMode('editor'), importScenario, getDraft: () => clone(custom), suspend, leavePractice:()=>{if(mode==='challenge')challengeDraft={scenario:clone(scenario),order:[...order],answered,choice,feedback:$('feedback').innerHTML,replayDisabled:$('replay').disabled};if(mode==='random')randomDraft=clone(scenario);mode='editor';suspend();} };
 }

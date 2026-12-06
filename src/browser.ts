@@ -22,8 +22,9 @@ toggle.onchange = () => {
 };
 document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(button => button.addEventListener('click',()=>{
     advanced.suspend();
-    if(button.dataset.mode==='editor'){basic.suspend(); advanced.openSimple();}
+    if(button.dataset.mode==='editor'){basic.leavePractice(); advanced.openSimple();}
 }));
+window.addEventListener('qpp-edit-case',event=>{const converted=copyBasicScenario((event as CustomEvent<Scenario>).detail);if(converted){basic.leavePractice();advanced.importNetwork(converted);report('Situación copiada al editor.');}});
 function importStatic(raw:string){
     const data:unknown=JSON.parse(raw);
     if(raw.length>100000)throw Error('Archivo demasiado grande.');

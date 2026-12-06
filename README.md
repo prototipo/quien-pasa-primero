@@ -1,10 +1,14 @@
-# ¿Quién pasa primero? — v0.8.9
+# ¿Quién pasa primero? — v0.8.10
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.8.9
+## Versión 0.8.10
+
+Reorganización de los cuatro modos y de la simulación temporal. Barra de navegación y respuestas compactas; casos clásicos agrupados y buscables; selector único de escenarios del editor; ejemplos temporales agrupados; desafío sin solución anticipada, con progreso y revisión final; estadísticas locales por modo, tema y caso. Se conservan los motores, los 59 casos de cada catálogo y los formatos JSON. La edición detallada por carril sigue siendo una vista del mismo borrador. El diálogo temporal permanece independiente. Véase [revisión de interfaz](docs/interface-v0.8.10.md).
+
+## Versión 0.8.9 (histórica)
 
 Programa semafórico cíclico configurable para cruces: hasta ocho fases, selección individual de carriles de un mismo eje, verde y despeje por fase. Se mantiene el rojo hasta que finalicen todas las maniobras activas y transcurra el despeje configurado. Compatible con cinemática y retenciones; JSON temporal v9. El número de versión de los HTML se obtiene de `package.json` durante la compilación. Véanse [programa semafórico](docs/temporal-v0.8.9.md) y [ejemplo](content/examples/temporal-custom.json).
 

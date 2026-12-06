@@ -7,13 +7,14 @@ export function showEditorView(view: View): void {
     el('editor-options').hidden = !editing;
     el('legacy-workspace').hidden = network;
     el('network-editor').hidden = !network;
+    el('network-preset').closest('label')!.hidden=legacy;
     el('network-editor').classList.toggle('network-simple',view === 'network-simple');
     (el('network-open') as HTMLInputElement).checked = advanced;
     (el('network-open') as HTMLInputElement).disabled = legacy;
     el('editor-mode-description').textContent = legacy ? 'Editor de plantillas anteriores. Se conserva para importar y editar situaciones antiguas.' : advanced ? 'Configura los detalles de la geometría, señalización, participantes, estado de la vía y visualización.' : 'Elige una geometría, añade participantes y configura sus señales. Puedes ampliar las opciones sin cambiar de situación.';
     el('editor-mode-note').hidden = !editing;
     el('editor-mode-note').textContent = legacy ? 'El borrador de compatibilidad es independiente. Puedes trasladarlo a la red si se conservan las decisiones.' : 'Las opciones avanzadas muestran controles adicionales del mismo escenario. No se crea otro borrador.';
-    for (const id of ['network-temporal','network-export','network-random','network-random-users','network-random-regulated','network-random-remaining']) el(id).hidden=legacy;
+    for (const id of ['network-temporal','network-export']) el(id).hidden=legacy;
     el('editor-status').textContent = '';
     delete el('editor-status').dataset.error;
     document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(button => {

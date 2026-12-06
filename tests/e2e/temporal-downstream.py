@@ -22,6 +22,6 @@ with sync_playwright() as p:
         fin=page.locator('[data-block="1"][data-field="until"]');fin.fill('0');fin.dispatch_event('change');expect(page.locator('#temporal-step')).to_be_disabled();fin.fill('21');fin.dispatch_event('change');expect(page.locator('#temporal-step')).to_be_enabled()
         page.locator('[data-remove-block="1"]').click();expect(page.locator('#temporal-downstream-blocks tr')).to_have_count(1)
         page.locator('#temporal-downstream-enabled').uncheck();expect(page.locator('#temporal-downstream-status')).to_be_hidden();expect(page.locator('#temporal-downstream-fields')).to_be_hidden();page.locator('#temporal-step').click();expect(page.locator('[data-temporal-exit]')).to_have_count(0)
-        page.locator('#temporal-example-corridor').click();expect(page.locator('#temporal-downstream-panel')).to_be_hidden();assert not errors,errors;page.close()
+        page.locator('#temporal-examples').select_option('temporal-example-corridor');expect(page.locator('#temporal-downstream-panel')).to_be_hidden();assert not errors,errors;page.close()
     browser.close()
 print('Downstream: desktop/mobile, wait, release, visual markers, editable intervals, replay and opt-out OK')

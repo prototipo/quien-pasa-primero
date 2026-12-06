@@ -1,0 +1,124 @@
+{
+  "format": "qpp-temporal",
+  "schemaVersion": 5,
+  "config": {
+    "scene": {
+      "schemaVersion": 1,
+      "layout": "corridor",
+      "arms": [
+        0,
+        2
+      ],
+      "laneCount": 1,
+      "entries": [],
+      "vehicles": [],
+      "corridor": {
+        "condition": "railClosed",
+        "orientation": 0
+      }
+    },
+    "arrivals": [
+      {
+        "id": "A",
+        "dir": 0,
+        "turn": "straight",
+        "at": 0
+      },
+      {
+        "id": "B",
+        "dir": 2,
+        "turn": "straight",
+        "at": 0
+      },
+      {
+        "id": "C",
+        "dir": 0,
+        "turn": "straight",
+        "at": 2
+      },
+      {
+        "id": "D",
+        "dir": 2,
+        "turn": "straight",
+        "at": 2
+      },
+      {
+        "id": "E",
+        "dir": 0,
+        "turn": "straight",
+        "at": 4
+      },
+      {
+        "id": "F",
+        "dir": 2,
+        "turn": "straight",
+        "at": 4
+      },
+      {
+        "id": "G",
+        "dir": 0,
+        "turn": "straight",
+        "at": 6
+      },
+      {
+        "id": "H",
+        "dir": 2,
+        "turn": "straight",
+        "at": 6
+      },
+      {
+        "id": "I",
+        "dir": 0,
+        "turn": "straight",
+        "at": 8
+      },
+      {
+        "id": "J",
+        "dir": 2,
+        "turn": "straight",
+        "at": 8
+      },
+      {
+        "id": "K",
+        "dir": 0,
+        "turn": "straight",
+        "at": 10
+      },
+      {
+        "id": "L",
+        "dir": 2,
+        "turn": "straight",
+        "at": 10
+      },
+      {
+        "id": "M",
+        "dir": 0,
+        "turn": "straight",
+        "at": 12
+      },
+      {
+        "id": "N",
+        "dir": 2,
+        "turn": "straight",
+        "at": 12
+      },
+      {
+        "id": "O",
+        "dir": 0,
+        "turn": "straight",
+        "at": 14
+      },
+      {
+        "id": "P",
+        "dir": 2,
+        "turn": "straight",
+        "at": 14
+      }
+    ],
+    "speed": 40,
+    "greenSeconds": 8,
+    "signalMode": "fixed",
+    "corridorOpenAt": 12
+  },
+  "time": -1
+}

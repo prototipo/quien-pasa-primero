@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.8.5
+
+- Retirada del acceso al editor de plantillas antiguas. Conversión directa de JSON y enlaces antiguos compatibles al editor actual, sin sustituir el borrador cuando la conversión falla.
+- Colas temporales por trayectoria en tramos especiales: obras, pendientes, incorporación, cambio de carril y paso a nivel. Obras alternas con despeje, apertura programada de barrera, formato temporal v5 y dos ejemplos de 16 vehículos.
+- Se excluyen los encuentros que necesitan ocupación inicial dentro del estrechamiento o marcha atrás; se mantienen en el modo estático. Sin cambios en las reglas ni los dibujos estáticos.
+- Pruebas de simulación, recuperación del reloj, compatibilidad de formatos y navegador.
+
 ## 0.8.4
 
 - Recorridos interiores optativos en glorietas de dos carriles, de tres o más sectores, con entrada y salida por el exterior.

@@ -1,5 +1,6 @@
+import { corridorLabel, allCorridorConditions } from '../network/corridor';
 import { buildExercise, createExercise, entryCount, type NetworkExercise } from '../network/configurable';
-import { temporalDefault, temporalRoundDefault, initialTemporal, stepTemporal, temporalScene, temporalFinished, validateTemporal, exportTemporal, importTemporal, arrivalLane, canUseInner, temporalQueueCount, temporalQueueIndex, type Arrival, type TemporalConfig, type TemporalState } from '../network/temporal';
+import { temporalDefault, temporalRoundDefault, temporalCorridorDefault, initialTemporal, stepTemporal, temporalScene, temporalFinished, validateTemporal, exportTemporal, importTemporal, arrivalLane, canUseInner, temporalQueueCount, temporalQueueIndex, type Arrival, type TemporalConfig, type TemporalState } from '../network/temporal';
 import { drawing, poseAt } from './network-scene';
 import { pathLength } from './route-graphics';
 import { DIRNAME, TURNS } from '../domain/constants';
@@ -13,39 +14,41 @@ export function startTemporalEditor(getScene:()=>NetworkExercise, importStatic:(
     let c=temporalDefault(), state:TemporalState|null=null, timer:number|undefined;
     function pause(){if(timer!==undefined)window.clearInterval(timer);timer=undefined;el('temporal-play').textContent='Reproducir';}
     function reset(){pause();state=null;el('temporal-file-status').textContent='';render();}
-    function settings(){select('temporal-mode').value=c.signalMode;select('temporal-mode').disabled=c.scene.layout==='round';input('temporal-green').value=String(c.greenSeconds);input('temporal-speed').value=String(c.speed);}
-    const armLabel=(dir:number)=>c.scene.layout==='round'?`Acceso ${dir+1}`:DIRNAME[dir];
+    function settings(){const corridor=c.scene.layout==='corridor',works=corridor&&c.scene.corridor!.condition.startsWith('work'); el('temporal-mode-label').textContent=corridor?'Regulación':'Semáforos';el('temporal-green-label').textContent=works?'Duración del paso autorizado (s simulados)':'Verde (s simulados)';const mode=select('temporal-mode');mode.value=c.signalMode;mode.disabled=c.scene.layout==='round'||corridor&&!works;for(const opt of Array.from(mode.options)){opt.disabled=corridor&&opt.value==='sequential';if(opt.value==='alternating')opt.textContent=works?'Sentidos alternos (obras)':'Dos fases alternas';}input('temporal-corridor-open').value=c.corridorOpenAt===undefined?'':String(c.corridorOpenAt);input('temporal-green').value=String(c.greenSeconds);input('temporal-speed').value=String(c.speed);}
+    const armLabel=(dir:number)=>c.scene.layout==='corridor'?corridorLabel(c.scene,dir/2):c.scene.layout==='round'?`Acceso ${dir+1}`:DIRNAME[dir];
     const laneLabel=(dir:number,lane:number)=>entryCount(c.scene,dir)===1?'Único':lane===0?'Derecho':'Izquierdo';
     const entryFor=(a:Arrival)=>c.scene.entries.find(e=>e.dir===a.dir&&e.lane===arrivalLane(a))!;
     function normalizeArrival(a:Arrival){
+        if(c.scene.layout==='corridor'){a.turn='straight';return;}
         if(arrivalLane(a)>=entryCount(c.scene,a.dir))a.lane=0;
         if(!entryFor(a).turns.includes(a.turn))a.turn=entryFor(a).turns[0];
         if(a.ringLane&&!canUseInner(c.scene,a))delete a.ringLane;
     }
     function renderRows(){
-        const round=c.scene.layout==='round', multi=!round&&c.scene.laneCount===2;
+        const corridor=c.scene.layout==='corridor',round=c.scene.layout==='round', multi=!round&&!corridor&&c.scene.laneCount===2;
         el('temporal-turn-heading').textContent=round?'Salida':'Maniobra';
         const ringChoice=round&&c.scene.laneCount===2;
         el('temporal-ring-heading').hidden=!ringChoice;
         el('temporal-lane-heading').hidden=!multi;
-        el('temporal-arrivals').innerHTML=c.arrivals.map(a=>`<tr><th scope="row">${a.id}</th><td><select aria-label="Acceso de ${a.id}" data-arrival="${a.id}" data-field="dir">${c.scene.arms.map(i=>`<option value="${i}" ${a.dir===i?'selected':''}>${armLabel(i)}</option>`).join('')}</select></td><td ${multi?'':'hidden'}><select aria-label="Carril de ${a.id}" data-arrival="${a.id}" data-field="lane">${c.scene.entries.filter(e=>e.dir===a.dir).sort((a,b)=>a.lane-b.lane).map(e=>`<option value="${e.lane}" ${arrivalLane(a)===e.lane?'selected':''}>${laneLabel(a.dir,e.lane)}</option>`).join('')}</select></td><td><select aria-label="${round?'Salida':'Maniobra'} de ${a.id}" data-arrival="${a.id}" data-field="${round?'exit':'turn'}">${round?c.scene.arms.map(d=>`<option value="${d}" ${d===a.exit?'selected':''}>Salida ${d+1}${d===a.dir?' (vuelta completa)':''}</option>`).join(''):entryFor(a).turns.map(t=>`<option value="${t}" ${t===a.turn?'selected':''}>${TURNS[t]}</option>`).join('')}</select></td><td ${ringChoice?'':'hidden'}><select aria-label="Recorrido de ${a.id}" data-arrival="${a.id}" data-field="ringLane" ${canUseInner(c.scene,a)?'':'disabled'}><option value="outer" ${a.ringLane!=='inner'?'selected':''}>Exterior</option><option value="inner" ${a.ringLane==='inner'?'selected':''}>Interior y exterior</option></select></td><td><input aria-label="Llegada de ${a.id}" data-arrival="${a.id}" data-field="at" type="number" min="0" max="120" step="1" value="${a.at}"></td><td><button type="button" class="quiet" data-remove-arrival="${a.id}" aria-label="Eliminar ${a.id}">×</button></td></tr>`).join('');
+        el('temporal-arrivals').innerHTML=c.arrivals.map(a=>`<tr><th scope="row">${a.id}</th><td><select aria-label="Acceso de ${a.id}" data-arrival="${a.id}" data-field="dir">${c.scene.arms.map(i=>`<option value="${i}" ${a.dir===i?'selected':''}>${armLabel(i)}</option>`).join('')}</select></td><td ${multi?'':'hidden'}><select aria-label="Carril de ${a.id}" data-arrival="${a.id}" data-field="lane">${c.scene.entries.filter(e=>e.dir===a.dir).sort((a,b)=>a.lane-b.lane).map(e=>`<option value="${e.lane}" ${arrivalLane(a)===e.lane?'selected':''}>${laneLabel(a.dir,e.lane)}</option>`).join('')}</select></td><td><select aria-label="${round?'Salida':'Maniobra'} de ${a.id}" data-arrival="${a.id}" data-field="${round?'exit':'turn'}">${round?c.scene.arms.map(d=>`<option value="${d}" ${d===a.exit?'selected':''}>Salida ${d+1}${d===a.dir?' (vuelta completa)':''}</option>`).join(''):corridor?'<option value="straight">Recorrer tramo</option>':entryFor(a).turns.map(t=>`<option value="${t}" ${t===a.turn?'selected':''}>${TURNS[t]}</option>`).join('')}</select></td><td ${ringChoice?'':'hidden'}><select aria-label="Recorrido de ${a.id}" data-arrival="${a.id}" data-field="ringLane" ${canUseInner(c.scene,a)?'':'disabled'}><option value="outer" ${a.ringLane!=='inner'?'selected':''}>Exterior</option><option value="inner" ${a.ringLane==='inner'?'selected':''}>Interior y exterior</option></select></td><td><input aria-label="Llegada de ${a.id}" data-arrival="${a.id}" data-field="at" type="number" min="0" max="120" step="1" value="${a.at}"></td><td><button type="button" class="quiet" data-remove-arrival="${a.id}" aria-label="Eliminar ${a.id}">×</button></td></tr>`).join('');
         (el('temporal-add') as HTMLButtonElement).disabled=c.arrivals.length>=16;
     }
     function render(){
         el('temporal-green-field').hidden=c.signalMode==='fixed';
+        el('temporal-corridor-open-field').hidden=!(c.scene.layout==='corridor'&&['railClosed','railMoving'].includes(c.scene.corridor!.condition));
         const s=state??{time:-1,queues:Array.from({length:temporalQueueCount(c.scene)},()=>[] ),active:[],completed:[],phase:0,phaseSince:0,clearanceSince:null,note:'',waiting:{},lastProgress:-1,stalled:false};
         let markup=drawing(temporalScene(c,s),false,[]);
         const car=(id:string,x:number,y:number,angle:number)=>{const color=colors[(id.charCodeAt(0)-65)%colors.length];return `<g data-temporal-car="${id}" transform="translate(${x} ${y})"><g transform="rotate(${angle})"><rect x="-10" y="-20" width="20" height="40" rx="5" fill="${color}" stroke="#24383a" stroke-width="1.5"/><path d="M-7 -11H7L6 -4H-6Z M-6 7H6L7 12H-7Z" fill="#263a43"/></g><circle r="9" fill="${color}" stroke="white"/><text y="4" text-anchor="middle" fill="${id==='C'?'#222':'white'}" font-size="11" font-weight="bold">${id}</text></g>`;};
         let overlay='';
         const lanes=new Map(buildExercise(c.scene).network.lanes.map(l=>[l.id,l]));
         for(const [k,q] of s.queues.entries()){
-            const round=c.scene.layout==='round',d=round?k:k%4,l=round?0:Math.floor(k/4),lane=lanes.get(`in-${d}-${l}`);
+            const corridor=c.scene.layout==='corridor',round=c.scene.layout==='round',d=round?k:k%4,l=round?0:Math.floor(k/4),lane=lanes.get(corridor?`corridor-in-${k}`:`in-${d}-${l}`);
             if(!lane)continue;
-            const reserved=s.active.some(p=>p.movementId.startsWith(round?`round-route-${d}-`:`move-${d}-${l}-`)&&pathLength(p.path)*(s.time-p.start)/(p.end-p.start)<44);
+            const reserved=s.active.some(p=>p.movementId.startsWith(corridor?`corridor-${k}`:round?`round-route-${d}-`:`move-${d}-${l}-`)&&pathLength(p.path)*(s.time-p.start)/(p.end-p.start)<44);
             const total=pathLength(lane.points);
             for(const [i,id] of q.slice(0,reserved?2:3).entries()){
                 const distance=24+44*(i+(reserved?1:0));
-                if(round&&distance>total)break;
+                if((round||corridor)&&distance>total)break;
                 const pose=poseAt(lane.points,Math.max(0,1-distance/total));
                 overlay+=car(id,pose.x,pose.y,pose.angle);
             }
@@ -53,11 +56,11 @@ export function startTemporalEditor(getScene:()=>NetworkExercise, importStatic:(
         for(const p of s.active){const pose=poseAt(p.path,(s.time-p.start)/(p.end-p.start));overlay+=car(p.id,pose.x,pose.y,pose.angle);}
         el('temporal-drawing').innerHTML=markup.replace(/<\/svg>$/,overlay+'</svg>');
         el('temporal-clock').textContent=state?`${state.time} s`:'Sin iniciar';
-        el('temporal-queues').textContent=c.scene.entries.map(e=>`${armLabel(e.dir)}${entryCount(c.scene,e.dir)>1?' ('+laneLabel(e.dir,e.lane).toLowerCase()+')':''}: ${s.queues[temporalQueueIndex(e.dir,e.lane)].join(', ')||'—'}`).join(' · ');
+        el('temporal-queues').textContent=c.scene.layout==='corridor'?s.queues.map((q,k)=>`${corridorLabel(c.scene,k)}: ${q.join(', ')||'—'}`).join(' · '):c.scene.entries.map(e=>`${armLabel(e.dir)}${entryCount(c.scene,e.dir)>1?' ('+laneLabel(e.dir,e.lane).toLowerCase()+')':''}: ${s.queues[temporalQueueIndex(e.dir,e.lane)].join(', ')||'—'}`).join(' · ');
         el('temporal-status').textContent=`Pendientes de llegar: ${c.arrivals.filter(a=>a.at>s.time).length} · En cola: ${s.queues.flat().length} · En movimiento: ${s.active.length} · Han pasado: ${s.completed.length}. ${s.note}`;
         el('temporal-history').textContent=s.completed.map(p=>`${p.id}: ${p.start}–${p.end} s (espera: ${p.start-c.arrivals.find(a=>a.id===p.id)!.at} s)`).join(' · ')||'Todavía no ha terminado ninguna maniobra.';
         el('temporal-waiting').textContent=s.queues.flat().map(id=>`${id}: ${s.time-c.arrivals.find(a=>a.id===id)!.at} s · ${s.waiting[id]??'En cola'}`).join('\n')||'No hay vehículos esperando.';
-        el('temporal-phase').textContent=c.scene.layout==='round'?(c.scene.laneCount===2?'Glorieta · recorridos exterior e interior':'Glorieta · carril exterior'):c.signalMode==='fixed'?'Señalización fija':s.clearanceSince!==null?'Despeje (todos en rojo)':`Verde: ${c.signalMode==='sequential'?DIRNAME[c.scene.arms[s.phase]]:s.phase===0?'Norte y sur':'Este y oeste'}`;
+        el('temporal-phase').textContent=c.scene.layout==='corridor'?allCorridorConditions[temporalScene(c,s).corridor!.condition]:c.scene.layout==='round'?(c.scene.laneCount===2?'Glorieta · recorridos exterior e interior':'Glorieta · carril exterior'):c.signalMode==='fixed'?'Señalización fija':s.clearanceSince!==null?'Despeje (todos en rojo)':`Verde: ${c.signalMode==='sequential'?DIRNAME[c.scene.arms[s.phase]]:s.phase===0?'Norte y sur':'Este y oeste'}`;
         const error=validateTemporal(c);el('temporal-error').textContent=error??'';
         const finished=!!state&&(temporalFinished(c,state)||state.time>=300||state.stalled);
         if(finished)pause();
@@ -68,6 +71,14 @@ export function startTemporalEditor(getScene:()=>NetworkExercise, importStatic:(
     function step(){if(!state)state=initialTemporal(c);state=stepTemporal(c,state);render();}
     function loadCurrent(){
         const source=getScene();
+        if(source.layout==='corridor'){
+            const scene=structuredClone(source);scene.vehicles=[];
+            const arrivals:Arrival[]=source.vehicles.map(v=>({id:v.id,dir:Number(v.movementId.at(-1))*2,turn:'straight',at:0}));
+            const candidate:TemporalConfig={...temporalDefault(),scene,arrivals:arrivals.length?arrivals:[{id:'A',dir:0,turn:'straight',at:0},{id:'B',dir:2,turn:'straight',at:0}]};
+            if(source.vehicles.some(v=>v.kind&&v.kind!=='car')||validateTemporal(candidate)){c=temporalCorridorDefault();el('temporal-source').textContent='El tramo actual requiere participantes o maniobras aún no admitidos. Ejemplo independiente de obras.';}
+            else{c=candidate;el('temporal-source').textContent='Copia independiente del tramo especial. Las llegadas no modifican el ejercicio estático.';}
+            settings();renderRows();reset();return;
+        }
         if(source.layout==='round'){
             const scene=structuredClone(source);scene.vehicles=[];
             const arrivals:Arrival[]=source.vehicles.filter(v=>/^round-\d+-enter$/.test(v.movementId)).map(v=>{const dir=Number(v.movementId.split('-')[1]);return {id:v.id,dir,turn:'right',exit:(dir+scene.arms.length-1)%scene.arms.length,at:0};});
@@ -94,6 +105,8 @@ export function startTemporalEditor(getScene:()=>NetworkExercise, importStatic:(
         c.arrivals=c.arrivals.map((a,i)=>({...a,exit:(a.dir+3)%6,...(i%2===0?{ringLane:'inner' as const}:{})}));
         el('temporal-source').textContent='Ejemplo independiente: glorieta de dos carriles. El recorrido interior requiere al menos tres sectores; se entra y sale por el exterior.';settings();renderRows();reset();
     };
+    el('temporal-example-corridor').onclick=()=>{c=temporalCorridorDefault();el('temporal-source').textContent='Ejemplo independiente de obras con circulación alterna.';settings();renderRows();reset();};
+    input('temporal-corridor-open').onchange=()=>{const v=input('temporal-corridor-open').value;if(v==='')delete c.corridorOpenAt;else c.corridorOpenAt=Number(v);reset();};
     el('temporal-example-multi').onclick=()=>{
         const scene=createExercise('cross',[0,1,2,3],2,[2,1,2,1]);
         c={...temporalDefault(),scene,signalMode:'sequential',arrivals:[
@@ -106,7 +119,7 @@ export function startTemporalEditor(getScene:()=>NetworkExercise, importStatic:(
     for(const id of ['temporal-mode','temporal-green','temporal-speed'])el(id).addEventListener('change',()=>{c.signalMode=select('temporal-mode').value as TemporalConfig['signalMode'];c.greenSeconds=Number(input('temporal-green').value);c.speed=Number(input('temporal-speed').value);reset();});
     el('temporal-arrivals').addEventListener('change',ev=>{const t=ev.target as HTMLInputElement;const a=c.arrivals.find(a=>a.id===t.dataset.arrival);if(!a)return;if(t.dataset.field==='dir'||t.dataset.field==='lane'){if(t.dataset.field==='dir')a.dir=Number(t.value);else a.lane=Number(t.value);normalizeArrival(a);renderRows();}if(t.dataset.field==='turn')a.turn=t.value as Turn;if(t.dataset.field==='exit'){a.exit=Number(t.value);normalizeArrival(a);renderRows();}if(t.dataset.field==='ringLane'){if(t.value==='inner'&&canUseInner(c.scene,a))a.ringLane='inner';else delete a.ringLane;}if(t.dataset.field==='at')a.at=t.value===''?NaN:Number(t.value);reset();});
     el('temporal-arrivals').addEventListener('click',ev=>{const t=(ev.target as Element).closest<HTMLElement>('[data-remove-arrival]');if(!t)return;c.arrivals=c.arrivals.filter(a=>a.id!==t.dataset.removeArrival);renderRows();reset();});
-    el('temporal-add').onclick=()=>{const id=[...'ABCDEFGHIJKLMNOP'].find(id=>!c.arrivals.some(a=>a.id===id));if(id){const e=c.scene.entries[0];c.arrivals.push({id,dir:e.dir,lane:e.lane,turn:e.turns[0],at:0,...(c.scene.layout==='round'?{exit:(e.dir+c.scene.arms.length-1)%c.scene.arms.length}:{})});renderRows();reset();}};
+    el('temporal-add').onclick=()=>{const id=[...'ABCDEFGHIJKLMNOP'].find(id=>!c.arrivals.some(a=>a.id===id));if(id){if(c.scene.layout==='corridor'){c.arrivals.push({id,dir:0,turn:'straight',at:0});renderRows();reset();return;}const e=c.scene.entries[0];c.arrivals.push({id,dir:e.dir,lane:e.lane,turn:e.turns[0],at:0,...(c.scene.layout==='round'?{exit:(e.dir+c.scene.arms.length-1)%c.scene.arms.length}:{})});renderRows();reset();}};
     el('temporal-export').onclick=()=>{
         pause();try{const url=URL.createObjectURL(new Blob([exportTemporal(c,state)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='simulacion-temporal.json';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);el('temporal-file-status').textContent='Simulación exportada.';}catch(e){el('temporal-file-status').textContent=e instanceof Error?e.message:'No se pudo exportar.';}
     };

@@ -1,0 +1,16 @@
+# Simulación temporal de tramos especiales (0.8.5)
+
+Los tramos especiales reutilizan `buildCorridor` y `solveCorridor`. Cada llegada se asigna a una de las dos trayectorias (`dir` 0 o 2, roles 0 y 1, giro `straight`). Los roles se orientan con el parámetro `orientation`; en incorporaciones y cambios de carril no representan sentidos opuestos. Cada cola es FIFO. Se evalúan sus dos cabeceras; se respetan bloqueos, precedencias y las reservas completas de trayectoria de los vehículos en movimiento. No se asigna una prioridad ficticia. Las velocidades siguen expresadas en unidades gráficas por segundo simulado. No hay aceleración ni frenado.
+
+- Obras: estado fijo o paso alterno (`signalMode: alternating`); la duración nominal se mide desde el inicio de cada fase. En el despeje se impide toda entrada nueva hasta que termine el último movimiento y transcurra un paso adicional. La programación es una abstracción educativa, no instrucciones para personal de obras.
+- Pasos a nivel: barrera abierta, cerrada, en movimiento o salida ocupada. Una barrera cerrada o en movimiento puede abrirse en `corridorOpenAt` (0–120 s). Se presupone que el paso está libre y que no existe tren próximo cuando se abre; no se modela un tren ni cierres dinámicos.
+- Incorporaciones, cambios de carril y pendientes: se conserva la geometría y la prioridad del modelo estático. Las reservas impiden movimientos incompatibles. No se simulan cambios espontáneos, búsqueda de huecos ni encuentros con marcha atrás.
+- `first0`, `first1` y `unknown` quedan en estático: representan ocupación inicial o encuentros que pueden requerir retroceder.
+
+Formato temporal v5, con `scene.layout: corridor`, `scene.arms: [0,2]`, `scene.entries: []`, `scene.vehicles: []`, `scene.corridor` y 1–16 llegadas. Se conserva la reconstrucción del estado a partir de la configuración y del reloj. Los formatos v1–v4 mantienen sus contratos anteriores. Los ejemplos `content/examples/temporal-works-16.json` y `content/examples/temporal-rail-16.json` se importan desde cualquiera de los selectores JSON.
+
+El límite de 300 s es el mismo que antes. Se conservan los escenarios bloqueados, y los vehículos pueden quedar pendientes por una señal fija, una salida ocupada o el límite de tiempo. El dibujo de las colas muestra solo los vehículos que caben en la aproximación; la lista de colas conserva todos.
+
+El editor de plantillas antiguas no tiene acceso en la interfaz. Los archivos antiguos compatibles y los enlaces compartidos se convierten al borrador de red; los archivos que no se pueden convertir se rechazan. El código de presentación antiguo aún sirve al controlador de juegos y las referencias históricas. No se han retirado físicamente todos los componentes de compatibilidad.
+
+La prueba `tests/unit/temporal-corridor.cjs` cubre 52 combinaciones de condiciones y orientaciones, cinco casos fijos adicionales y 60 simulaciones con llegadas aleatorias. Comprueba conservación, FIFO, bloqueo por señal, incompatibilidad de reservas y reproducción exacta de 20 estados. La prueba `tests/e2e/temporal-corridor.py` cubre importación, selección de regulación, reloj, apertura y edición en escritorio y móvil. El esquema JSON cubre 42 instantáneas nuevas.

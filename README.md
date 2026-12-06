@@ -1,10 +1,16 @@
-# ¿Quién pasa primero? — v0.8.4
+# ¿Quién pasa primero? — v0.8.5
 
 Simulador educativo de prioridades de circulación en España, íntegramente en el navegador, sin cuentas, servidor de aplicación ni recopilación de datos. [Aplicación publicada](https://prototipo.github.io/quien-pasa-primero/).
 
 **Proyecto educativo independiente.** No está avalado, homologado ni certificado por la DGT ni por ninguna otra entidad oficial. No sustituye la formación vial ni el Reglamento General de Circulación. No debe utilizarse mientras se conduce ni para tomar decisiones en tráfico real. Sus soluciones simplificadas pueden contener errores.
 
-## Versión 0.8.4
+## Versión 0.8.5
+
+Un único editor visible: los JSON estáticos antiguos y los enlaces `#cruce=` compatibles se convierten directamente al modelo de red. Las plantillas se conservan como infraestructura de compatibilidad; la interfaz antigua ya no se ofrece.
+
+Simulación temporal de obras (incluido paso alterno), estrechamientos en pendiente, incorporaciones, cambios de carril y pasos a nivel, con apertura de barrera programable. Se conservan las prioridades del modelo estático, con colas por trayectoria y reservas conservadoras. Nuevo formato temporal v5; formatos v1–v4 compatibles. Véase [tramos especiales](docs/temporal-v0.8.5.md).
+
+## Versión 0.8.4 (histórica)
 
 En las glorietas de dos carriles se puede elegir un recorrido por el interior cuando comprende al menos tres sectores. Se entra por el exterior, se cambia al interior y se vuelve al exterior antes de abandonar la glorieta. La reserva anticipada de trayectorias se mantiene; no se simula la búsqueda dinámica de huecos dentro del anillo. Nuevo ejemplo de dos carriles y formato JSON temporal v4; los formatos v1–v3 se mantienen. Véase [recorridos interiores y cambios de carril](docs/temporal-v0.8.4.md).
 
@@ -74,7 +80,7 @@ Identidad visual: logotipo SVG con fondo verde lima, flecha y tres marcas por br
 
 Glorietas de tres a seis accesos en la red: una calzada de dos sentidos por acceso, carriles paralelos contiguos y bordes de unión redondeados. Las trayectorias de entrada y salida se han ajustado a sus carriles. Las glorietas de plantillas anteriores comparten el mismo dibujo de carretera, con sus dimensiones y trayectorias históricas. Se mantienen uno o dos carriles circulares y un carril por sentido en cada acceso; no se admiten accesos multicarril. Se añade un recorrido acotado por varios sectores en el carril exterior y la geometría oblicua histórica (cizallamiento de 0,30, no ángulos arbitrarios).
 
-El editor normal trabaja sobre un único borrador de red: el interruptor de opciones avanzadas muestra controles adicionales sin cambiar la situación. El editor de plantillas antiguas sigue disponible expresamente para conservar la compatibilidad con los formatos y controles originales. La transferencia al editor de red requiere confirmación. Los JSON de red se abren en el editor avanzado; los JSON antiguos, en el editor de compatibilidad.
+El editor normal trabaja sobre un único borrador de red: el interruptor de opciones avanzadas muestra controles adicionales sin cambiar la situación. Desde 0.8.5 los JSON antiguos compatibles se convierten automáticamente al editor de red; los archivos no representables no sustituyen el borrador. Ya no hay un acceso al editor de plantillas.
 
 Se convierten los 59 casos clásicos y los 1.359 escenarios de la auditoría histórica, incluidos los 45 pendientes. La resolución durante el juego todavía compara ambas decisiones y conserva la alternativa original si la conversión no es admisible. No se ha eliminado el motor original ni se ha probado equivalencia universal. No hay simulación temporal continua ni rutas circulares arbitrarias. Véase [verificación de v0.7.10](docs/verification-v0.7.10.md).
 
@@ -164,10 +170,10 @@ Si ya se migró a v0.5.0 o v0.5.1, basta con extraer esta distribución en la ra
 - [Modelo de redes](docs/network-model.md)
 - [Resultados de verificación](docs/verification-v0.7.15.md)
 
-### Simulación temporal experimental (0.8.4)
+### Simulación temporal experimental (0.8.5)
 
 En Editor → Acciones del escenario → Simulación temporal se abre una copia independiente de un cruce compatible. También se ofrecen un ejemplo sencillo, uno asimétrico y dos ejemplos de glorieta. Configura los instantes de llegada de los coches, sus accesos, carriles y maniobras; puedes avanzar un segundo o reproducir los estados. Las fases alternas utilizan segundos simulados, no tiempos de seguridad reales. El reloj comienza en 0 al avanzar por primera vez. Las colas se mantienen en orden de llegada (en empates del mismo carril, orden de la tabla). Se reserva el movimiento hasta terminar el recorrido de salida y no se autoriza otro incompatible.
 
-Límites: cruces rectos de tres o cuatro accesos, uno o dos carriles por sentido, y glorietas de tres a seis accesos (circulación exterior e interior planificada, sin semáforos ni ocupación inicial), solo coches, 1–16 llegadas entre 0 y 120 s; hasta 300 s de simulación. No se simulan aproximación, frenado, marcha atrás, búsqueda dinámica de huecos para cambios de carril ni colas de salida. El experimento se puede importar y exportar en JSON, con reconstrucción del reloj. Los archivos JSON estáticos no cambian. Las prioridades indeterminadas no se resuelven arbitrariamente. Véase `docs/temporal-v0.8.4.md`.
+Límites: cruces rectos de tres o cuatro accesos, uno o dos carriles por sentido, y glorietas de tres a seis accesos (circulación exterior e interior planificada, sin semáforos ni ocupación inicial), tramos especiales compatibles, solo coches, 1–16 llegadas entre 0 y 120 s; hasta 300 s de simulación. No se simulan aproximación, frenado, marcha atrás, búsqueda dinámica de huecos para cambios de carril ni colas de salida. El experimento se puede importar y exportar en JSON, con reconstrucción del reloj. Los archivos JSON estáticos no cambian. Las prioridades indeterminadas no se resuelven arbitrariamente. Véase `docs/temporal-v0.8.4.md`.
 
 El versionado seguirá con 0.10.0, 0.11.0 y las versiones necesarias tras 0.9.0. La versión 1.0.0 se reserva para la entrega definitiva tras revisión técnica, visual, de accesibilidad y normativa.

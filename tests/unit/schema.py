@@ -25,3 +25,9 @@ temporal_schema=json.loads((root/'content/schemas/temporal.schema.json').read_te
 Draft202012Validator.check_schema(temporal_schema)
 for s in temporal_cases: Draft202012Validator(temporal_schema).validate(s)
 print(f'Temporal JSON Schema: {len(temporal_cases)} snapshots conform')
+
+# Version 5 corridor snapshots and both bundled examples.
+corridor_code="""const T=require('./.build/network/temporal');const fs=require('fs');const cases=[];for(const name of ['temporal-works-16','temporal-rail-16']){const c=T.importTemporal(fs.readFileSync('content/examples/'+name+'.json','utf8')).config;let s=T.initialTemporal(c);cases.push(JSON.parse(T.exportTemporal(c,null)));for(let i=0;i<20;i++){s=T.stepTemporal(c,s);cases.push(JSON.parse(T.exportTemporal(c,s)));}}console.log(JSON.stringify(cases));"""
+corridor_cases=json.loads(subprocess.check_output(['node','-e',corridor_code],cwd=root))
+for s in corridor_cases: Draft202012Validator(temporal_schema).validate(s)
+print(f'Corridor temporal JSON Schema: {len(corridor_cases)} snapshots conform')

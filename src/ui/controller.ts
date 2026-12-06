@@ -261,17 +261,9 @@ export function start() {
         stats = { correct: 0, total: 0 };
         save();
     } };
-    document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode as Mode));
+    document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b => b.onclick = () => { if(b.dataset.mode!=='editor')setMode(b.dataset.mode as Mode); });
     save();
     setMode('classic');
-    if (location.hash.startsWith('#cruce='))
-        try {
-            importScenario(JSON.parse(decodeURIComponent(location.hash.slice(7))));
-        }
-        catch (err) {
-            setMode('editor');
-            $('editor-error').textContent = 'Enlace no válido: ' + message(err);
-        }
     function suspend() { animation++; if (timerId !== null) { clearInterval(timerId); timerId = null; } }
     if ('serviceWorker' in navigator && location.protocol.startsWith('http') && document.querySelector('link[rel=manifest]')) {
         // A registration failure must be observable, not silently swallowed.

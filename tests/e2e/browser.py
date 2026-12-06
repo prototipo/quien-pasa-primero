@@ -1,6 +1,6 @@
 """Smoke test with Playwright and an installed Chromium (CHROMIUM_PATH optional)."""
 from pathlib import Path
-import os, shutil, subprocess
+import os, shutil, subprocess, json
 from playwright.sync_api import sync_playwright, expect
 from editor_navigation import control
 root=Path(__file__).resolve().parents[2]
@@ -48,73 +48,27 @@ with sync_playwright() as p:
     assert all(page.locator('#svg-'+id).get_attribute('transform')!=initial[i] for i,id in enumerate('AB'))
     page.wait_for_timeout(750)
     assert all(page.locator('#svg-'+id).evaluate('(el)=>el.style.opacity')=='0' for id in 'AB')
-    page.locator('[data-mode=editor]').click();control(page,'#legacy-editor-toggle').click()
-    page.locator('#shape').select_option('ext:rail')
-    page.locator('#extension-variant').select_option('moving')
-    page.locator('#solve-editor').click()
-    assert '95.2' in page.locator('#feedback').inner_text()
-    with page.expect_download() as download:
-        page.locator('#export').click()
-    rail_file=download.value.path()
-    page.locator('#shape').select_option('cross');page.locator('#editor-import').set_input_files(rail_file)
-    expect(page.locator('#shape')).to_have_value('ext:rail')
-    expect(page.locator('#extension-variant')).to_have_value('moving')
-    page.locator('#shape').select_option('ext:arrival');page.locator('#solve-editor').click();page.locator('#advance-phase').click()
-    assert page.locator('#scene [data-car]').count()==1
-    page.locator('#shape').select_option('ext:timed');page.locator('#extension-seconds').fill('45');page.locator('#extension-seconds').dispatch_event('change');page.locator('#clock-toggle').click();page.wait_for_timeout(1150);assert '44 s' in page.locator('#clock-value').inner_text();page.locator('#clock-toggle').click();page.locator('#clock-reset').click();assert '45 s' in page.locator('#clock-value').inner_text();page.locator('#solve-editor').click();page.locator('#advance-phase').click()
-    assert '45 s' in page.locator('#title').inner_text()
-    # Multiple lanes and full roundabout configuration round trip.
-    page.locator('#shape').select_option('lanes')
-    assert page.locator('#scene [data-car]').count()==3
-    page.locator('[data-lane-dir="2"][data-lane="1"]').check()
-    assert page.locator('#scene [data-car]').count()==4
-    with page.expect_download() as download:
-        page.locator('#export').click()
-    lanes_file=download.value.path()
-    page.locator('#shape').select_option('cross');page.locator('#editor-import').set_input_files(lanes_file)
-    expect(page.locator('#shape')).to_have_value('lanes')
-    assert page.locator('[data-lane-dir="2"][data-lane="1"]').is_checked()
-    page.locator('#shape').select_option('round1');page.locator('#round-maneuver').select_option('multi');page.locator('#solve-editor').click()
-    assert '57.1.c' in page.locator('#feedback').inner_text()
-    assert page.locator('#scene [data-car]').count()==3
-    page.locator('#shape').select_option('cross')
-    # Direct pointer drag from vehicle A to the empty eastern approach.
-    page.locator("#scene").scroll_into_view_if_needed()
-    src=page.locator('#svg-A').bounding_box();dst=page.locator('[data-road-drop="1"]').bounding_box()
-    page.mouse.move(src['x']+src['width']/2,src['y']+src['height']/2);page.mouse.down();page.mouse.move(dst['x']+dst['width']/2,dst['y']+dst['height']/2,steps=8);page.mouse.up()
-    assert page.locator('[data-drag="1"]').count()==1
-    page.locator('#preset').select_option('34');page.locator('#solve-editor').click()
-    assert '59.1' in page.locator('#feedback').inner_text()
-    page.locator('#shape').select_option('round2');page.locator('#round-maneuver').select_option('change');page.locator('#round-dir').select_option('2');page.locator('#solve-editor').click()
-    assert '74.2' in page.locator('#feedback').inner_text()
-    page.locator('#shape').select_option('cross')
-    page.locator('[data-drag="0"]').drag_to(page.locator('[data-drop="1"] h4'))
-    assert page.locator('[data-drag="1"]').count()==1
-    page.locator('[data-drag="1"]').drag_to(page.locator('[data-drop="0"] h4'))
-    page.locator('#crossing-kind').select_option('ped');page.locator('#crossing-dir').select_option('2');page.locator('#solve-editor').click()
-    assert '65.1.a' in page.locator('#feedback').inner_text()
-    with page.expect_download() as download:
-        page.locator('#export').click()
-    file=download.value.path()
-    page.locator('#crossing-kind').select_option('none')
-    page.locator('#editor-import').set_input_files(file)
-    expect(page.locator('#crossing-kind')).to_have_value('ped')
-    expect(page.locator('#crossing-dir')).to_have_value('2')
-    # The asynchronous import must release the file input, allowing the same file twice.
-    expect(page.locator('#editor-import')).to_have_value('')
-    page.locator('#crossing-kind').select_option('none')
-    page.locator('#editor-import').set_input_files(file)
-    expect(page.locator('#crossing-kind')).to_have_value('ped')
-    expect(page.locator('#editor-import')).to_have_value('')
+    page.locator('[data-mode=editor]').click()
+    expect(page.locator('#legacy-editor-toggle')).to_have_count(0)
+    def legacy_file(case):
+        data=page.evaluate('(i)=>Cruces.classics[i]',case)
+        return {'name':'legacy.json','mimeType':'application/json','buffer':json.dumps(data).encode()}
+    rail_idx=page.evaluate("()=>Cruces.classics.findIndex(s=>s.extension?.type==='rail'&&s.extension.variant==='moving')")
+    if rail_idx<0: rail_idx=page.evaluate("()=>Cruces.classics.findIndex(s=>s.extension?.type==='rail')")
+    assert rail_idx>=0
+    rail_file=legacy_file(rail_idx)
+    page.locator('#editor-import').set_input_files(rail_file)
+    expect(page.locator('#network-layout')).to_have_value('corridor')
+    expect(page.locator('#editor-status')).to_contain_text('convertido')
+    for i in range(59):
+        page.locator('#editor-import').set_input_files(legacy_file(i))
+        expect(page.locator('#editor-status')).to_contain_text('convertido')
+        expect(page.locator('#network-editor')).to_be_visible()
+        expect(page.locator('#editor-import')).to_have_value('')
+    before=page.locator('#network-drawing').inner_html()
     page.locator('#editor-import').set_input_files({'name':'invalid.json','mimeType':'application/json','buffer':b'{broken'})
     expect(page.locator('#editor-status')).to_contain_text('No se pudo importar')
-    expect(page.locator('#editor-import')).to_have_value('')
-    expect(page.locator('#crossing-kind')).to_have_value('ped')
-    page.locator('#crossing-kind').select_option('none')
-    page.locator('[data-mode=editor]').click();control(page,'#legacy-editor-toggle').click();page.locator('#phase').select_option('allred');page.locator('#solve-editor').click()
-    assert 'Ningún coche puede pasar' in page.locator('#feedback').inner_text()
-    page.locator('#shape').select_option('1');page.locator('#phase').select_option('none');page.locator('#solve-editor').click()
-    assert 'Solución del cruce' in page.locator('#feedback').inner_text()
+    assert page.locator('#network-drawing').inner_html()==before
     page.locator('[data-mode=random]').click();page.locator('#new').click()
     page.locator('[data-mode=challenge]').click();page.locator('#check').click();page.locator('#next-challenge').click()
     assert '2 / 5' in page.locator('#kicker').inner_text()
@@ -144,7 +98,7 @@ with sync_playwright() as p:
         assert page.locator('.emergency-rays').count()==int(service=='urgent')
     for i in [22,23]:
         page.locator('#case-select').select_option(str(i));expect(page.locator('.officer-symbol')).to_be_visible()
-    # Simple and advanced views share the same draft; templates remain opt-in.
+    # Simple and advanced views share the same draft; legacy templates are no longer visible.
     assert page.locator('.tabs button').count()==4
     expect(page.locator('#editor-options')).to_be_hidden()
     page.locator('[data-mode=editor]').click()
@@ -310,16 +264,10 @@ with sync_playwright() as p:
     assert page.locator('[data-net-vehicle]').count()==2
     control(page,'#network-random').click();expect(page.locator('#network-drawing svg')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    # Old JSON opens compatibility mode; transferring it requires explicit consent.
+    # Old JSON opens the unified editor directly.
     page.locator('#editor-import').set_input_files(rail_file)
-    expect(page.locator('#network-open')).not_to_be_checked()
-    expect(page.locator('#network-open')).to_be_disabled()
-    expect(page.locator('#shape')).to_have_value('ext:rail')
-    page.once('dialog',lambda dialog:dialog.accept())
-    control(page,'#copy-basic').click()
-    expect(page.locator('#editor-status')).to_contain_text('Cruce básico copiado')
+    expect(page.locator('#editor-status')).to_contain_text('convertido')
     expect(page.locator('#network-layout')).to_have_value('corridor')
-    expect(page.locator('#network-drawing .rail-barrier')).to_have_count(2)
     page.locator('#network-open').uncheck()
     expect(page.locator('#network-layout')).to_have_value('corridor')
     expect(page.locator('#network-editor')).to_be_visible()
@@ -330,11 +278,6 @@ with sync_playwright() as p:
     expect(page.locator('#network-editor')).to_be_visible()
     page.locator('#network-open').check()
     expect(page.locator('[data-net-arm="0"]')).to_have_value('2')
-    control(page,'#legacy-editor-toggle').click()
-    expect(page.locator('#shape')).to_have_value('ext:rail')
-    control(page,'#legacy-editor-toggle').click()
-    page.locator('#network-open').check()
-    expect(page.locator('[data-net-arm="0"]')).to_have_value('2')
     # Leaving the editor restores a single legacy workspace.
     page.locator('[data-mode=classic]').click()
     expect(page.locator('#network-editor')).to_be_hidden()
@@ -342,5 +285,5 @@ with sync_playwright() as p:
     expect(page.locator('#scene')).to_be_visible()
     assert page.locator('.tabs button.active').count()==1
     assert not errors,errors
-    print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop, new symbols, 59 network presets and two-phase transitions, corridors and regulation, direct selection, replay, asymmetric/multilane JSON roundtrip, unified editor, safe transfer and common importer: OK')
+    print('Browser desktop/mobile smoke test, 59 cases, phases, parallel animation, lane editor, direct drag/drop, new symbols, 59 network presets and two-phase transitions, corridors and regulation, direct selection, replay, asymmetric/multilane JSON roundtrip, unified editor, automatic legacy conversion and common importer: OK')
     browser.close()

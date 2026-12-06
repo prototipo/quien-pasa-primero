@@ -20,18 +20,6 @@ toggle.onchange = () => {
     basic.suspend(); advanced.suspend();
     if (toggle.checked) advanced.openAdvanced(); else advanced.openSimple();
 };
-const legacyToggle = document.getElementById('legacy-editor-toggle')!;
-legacyToggle.onclick = () => {
-    if (legacyToggle.dataset.legacy === 'true') { basic.suspend(); advanced.openSimple(); }
-    else { advanced.suspend(); basic.openBasic(); }
-};
-document.getElementById('copy-basic')!.onclick = () => {
-    const copy = copyBasicScenario(basic.getDraft());
-    if (!copy) { report('Este cruce básico no se puede copiar sin perder información. Tu borrador de red no se ha modificado.', true); return; }
-    if (!confirm('¿Sustituir el borrador de red por una copia de la plantilla antigua?')) return;
-    basic.suspend(); advanced.importNetwork(copy);
-    report('Cruce básico copiado. El original se conserva.');
-};
 document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(button => button.addEventListener('click',()=>{
     advanced.suspend();
     if(button.dataset.mode==='editor'){basic.suspend(); advanced.openSimple();}
@@ -43,8 +31,9 @@ function importStatic(raw:string){
         basic.suspend();advanced.importNetwork(data);report('Situación importada en la configuración avanzada.');
     }else{
         if(raw.length>30000)throw Error('Archivo básico demasiado grande.');
-        if(!copyBasicScenario(data as Scenario))throw Error('El archivo antiguo no se puede representar en el modelo de carriles. No se ha modificado el borrador.');
-        advanced.suspend();basic.importScenario(data as Scenario);report('Situación importada en el editor de plantillas antiguas.');
+        const converted=copyBasicScenario(data as Scenario);
+        if(!converted)throw Error('El archivo antiguo no se puede representar en el modelo de carriles. No se ha modificado el borrador.');
+        basic.suspend();advanced.importNetwork(converted);report('Archivo antiguo convertido al editor actual.');
     }
 }
 const input = document.getElementById('editor-import') as HTMLInputElement;
@@ -58,3 +47,5 @@ input.onchange = async () => {
     }catch(e){report('No se pudo importar: '+(e instanceof Error?e.message:'JSON no válido.'),true);}
     finally{input.value='';}
 };
+
+if(location.hash.startsWith('#cruce=')){try{importStatic(decodeURIComponent(location.hash.slice(7)));}catch(e){basic.suspend();advanced.openSimple();report('Enlace no válido: '+(e instanceof Error?e.message:'formato no admitido'),true);}}

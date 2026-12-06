@@ -1,7 +1,7 @@
 """Drive the contextual editor through its public controls for historical E2E cases."""
 def control(page, selector):
     loc=page.locator(selector)
-    if selector in ('#network-export','#network-random','#network-random-users','#network-random-regulated','#network-random-remaining','#legacy-editor-toggle','#copy-basic'):
+    if selector in ('#network-export','#network-random','#network-random-users','#network-random-regulated','#network-random-remaining'):
         if not page.locator('#network-menu').evaluate('(e)=>e.open'):
             page.locator('#network-menu summary').click()
         return loc

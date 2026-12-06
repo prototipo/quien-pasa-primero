@@ -19,7 +19,7 @@ with sync_playwright() as p:
     def import_s(s):
         page.locator('[data-mode=editor]').click()
         page.locator('#editor-import').set_input_files({'name':'test.json','mimeType':'application/json','buffer':json.dumps(s).encode()})
-        expect(page.locator('#editor-status')).to_contain_text('Situación importada')
+        expect(page.locator('#editor-status')).to_contain_text('Situación importada' if 'schemaVersion' in s else 'convertido')
     captures=[];count=0
     def compare(s,legacy,label,template=False):
         n=page.evaluate('s=>Cruces.copyBasicScenario(s)',s);assert n
@@ -29,7 +29,7 @@ with sync_playwright() as p:
         if os.getenv('QPP_CROSS_CAPTURE'):captures.append((label,raster(legacy),raster(editor)))
         page.locator('#network-open').check();assert arrows(markup('#network-drawing'))==arrows(editor)
         if template:
-            import_s(s);compat=markup('#scene');assert arrows(compat)==arrows(editor),label+' compatibility'
+            import_s(s);compat=markup('#network-drawing');assert arrows(compat)==arrows(editor),label+' compatibility'
     # Four representative classic shapes. Determine indices from the actual catalogue.
     indices=page.evaluate('''()=>{const a=Cruces.classics;return [a.findIndex(s=>!s.skew&&!s.extension&&!s.round&&!s.lanes&&s.cars.some(c=>c.turn==='right')),a.findIndex(s=>s.skew),a.findIndex(s=>s.lanes===2&&!s.extension),a.findIndex(s=>s.extension?.type==='turn')]}''')
     for i,label in zip(indices,['Clásico · recto','Clásico · oblicuo','Clásico · dos carriles','Clásico · giro exclusivo']):
@@ -56,4 +56,4 @@ with sync_playwright() as p:
                 im=Image.open(io.BytesIO(raw)).convert('RGB');im.thumbnail((510,266));canvas.paste(im,(x+(510-im.width)//2,y+20))
         canvas.save(os.environ['QPP_CROSS_CAPTURE'])
     browser.close()
-print(f'Shared crossing browser rendering: {count} paired scenes, editor/advanced/compatibility/classic/random/challenge: identical arrows and game/editor raster: OK')
+print(f'Shared crossing browser rendering: {count} paired scenes, editor/advanced/legacy import/classic/random/challenge: identical arrows and game/editor raster: OK')

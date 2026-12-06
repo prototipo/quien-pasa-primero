@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.8.4
+
+- Recorridos interiores optativos en glorietas de dos carriles, de tres o más sectores, con entrada y salida por el exterior.
+- Conexión interior temporal con interpolación radial suave, retorno por la conexión exterior del grafo y reserva conservadora de todo el recorrido pendiente.
+- Selector contextual de recorrido por vehículo, ejemplo de dos carriles y JSON temporal v4; lectura de formatos anteriores.
+- Pruebas geométricas, simulaciones mixtas, compatibilidad de estados históricos y navegador. Sin cambios en el modelo estático ni en sus gráficos.
+
 ## 0.8.3
 
 - Glorietas temporales de tres a seis accesos, con uno o dos carriles circulares (uso exclusivo del exterior).

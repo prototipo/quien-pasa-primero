@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "QPP temporal simulation (v1, v2 and v3)",
+  "title": "QPP temporal simulation (v1–v4)",
   "type": "object",
   "required": [
     "format",
@@ -16,7 +16,8 @@
       "enum": [
         1,
         2,
-        3
+        3,
+        4
       ]
     },
     "time": {
@@ -187,6 +188,9 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 5
+              },
+              "ringLane": {
+                "const": "inner"
               }
             }
           }
@@ -268,7 +272,10 @@
       "if": {
         "properties": {
           "schemaVersion": {
-            "const": 3
+            "enum": [
+              3,
+              4
+            ]
           }
         }
       },
@@ -367,6 +374,47 @@
                     "dir": {
                       "maximum": 3
                     }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schemaVersion": {
+            "const": 4
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "config": {
+            "properties": {
+              "scene": {
+                "properties": {
+                  "laneCount": {
+                    "const": 2
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "config": {
+            "properties": {
+              "arrivals": {
+                "items": {
+                  "not": {
+                    "required": [
+                      "ringLane"
+                    ]
                   }
                 }
               }

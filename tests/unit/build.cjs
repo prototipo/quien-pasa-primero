@@ -9,6 +9,8 @@ const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');
 assert.match(html,/src="assets\/qpp\.js"/);
 assert.doesNotMatch(html,/src="(?:engine|app)\.js"/);
 assert.ok(html.includes(`Versión ${require('../../package.json').version}`));
+assert.ok(fs.readFileSync(path.resolve(dist,'../.build/standalone.html'),'utf8').includes(`Versión ${require('../../package.json').version}`));
+assert.ok(!html.includes('__QPP_VERSION__'));
 assert.match(html,/no está avalada, homologada ni certificada/);
 const events={};let cacheName,precache,claimed=false,skipped=false,deleted=[];
 const hit={test:'cache hit'},network={test:'network'};

@@ -42,7 +42,10 @@ const modules = [...reachable].sort().map(id => {
 const bundle = `/* Generated from src/; do not edit. */\n(()=>{'use strict';\nconst modules={${modules.join(',\n')}};\nconst cache=Object.create(null);\nfunction load(id){if(cache[id])return cache[id].exports;if(!Object.hasOwn(modules,id))throw Error('Missing internal module '+id);const m=cache[id]={exports:{}};modules[id](m,m.exports,spec=>{if(!spec.startsWith('.'))throw Error('External import '+spec);const parts=id.split('/');parts.pop();for(const part of spec.split('/')){if(part==='..')parts.pop();else if(part!=='.'&&part!=='')parts.push(part);}let target=parts.join('/');if(!target.endsWith('.js'))target+='.js';return load(target);});return m.exports;}\nload('browser.js');})();\n`;
 fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
 fs.cpSync(path.join(root,'public'), dist, { recursive: true });
-const html = fs.readFileSync(path.join(root,'src/ui/index.html'),'utf8');
+const version = require(path.join(root,'package.json')).version;
+const template = fs.readFileSync(path.join(root,'src/ui/index.html'),'utf8');
+if (template.split('__QPP_VERSION__').length!==2) throw Error('Expected exactly one HTML version token');
+const html = template.replace('__QPP_VERSION__',()=>version);
 const css = fs.readFileSync(path.join(root,'src/styles/style.css'),'utf8');
 fs.writeFileSync(path.join(dist,'index.html'),html);
 fs.writeFileSync(path.join(dist,'style.css'),css);

@@ -37,7 +37,8 @@ export const roundSectorCount=(scene:NetworkExercise,dir:number,exit:number)=>(d
 export const canUseInner=(scene:NetworkExercise,a:Arrival)=>scene.layout==='round'&&scene.laneCount===2&&Number.isInteger(a.exit)&&scene.arms.includes(a.dir)&&scene.arms.includes(a.exit!)&&roundSectorCount(scene,a.dir,a.exit!)>=3;
 export interface ExitBlock { dir:number; from:number; until:number }
 export interface Downstream { holdSeconds:number; blocks:ExitBlock[] }
-export interface TemporalConfig { scene:NetworkExercise; arrivals:Arrival[]; speed:number; greenSeconds:number; signalMode:'fixed'|'alternating'|'sequential'; corridorOpenAt?:number; downstream?:Downstream; kinematics?:{acceleration:number;braking:number} }
+export interface SignalPhase { green: {dir:number;lane:number}[]; greenSeconds:number; clearanceSeconds:number }
+export interface TemporalConfig { scene:NetworkExercise; arrivals:Arrival[]; speed:number; greenSeconds:number; signalMode:'fixed'|'alternating'|'sequential'|'custom'; phases?:SignalPhase[]; corridorOpenAt?:number; downstream?:Downstream; kinematics?:{acceleration:number;braking:number} }
 export interface Passage { id:string; movementId:string; start:number; end:number; path:Point[]; motion?:MotionProfile }
 export interface Approach { from:number; to:number; start:number; motion?:MotionProfile }
 export interface TemporalState { time:number; queues:string[][]; active:Passage[]; completed:Passage[]; phase:number; phaseSince:number; clearanceSince:number|null; note:string; waiting:Record<string,string>; lastProgress:number; stalled:boolean; approaches?:Record<string,Approach> }
@@ -115,6 +116,13 @@ export function temporalDownstreamDefault():TemporalConfig {
     const c=temporalDefault();c.scene.entries.forEach(e=>e.light=e.dir%2?'red':'green');
     return {...c,downstream:{holdSeconds:8,blocks:[{dir:2,from:0,until:20}]},arrivals:[{id:'A',dir:0,turn:'straight',at:0},{id:'B',dir:2,turn:'straight',at:0},{id:'C',dir:0,turn:'straight',at:2},{id:'D',dir:0,turn:'straight',at:4}]};
 }
+export function defaultSignalPhases(scene:NetworkExercise):SignalPhase[] {
+    return [0,1].map(axis=>({green:scene.entries.filter(e=>e.dir%2===axis).map(e=>({dir:e.dir,lane:e.lane})),greenSeconds:8,clearanceSeconds:2})).filter(p=>p.green.length);
+}
+export function temporalCustomDefault():TemporalConfig {
+    const c=temporalDefault();c.signalMode='custom';c.phases=defaultSignalPhases(c.scene);
+    c.phases[0].greenSeconds=6;c.phases[1].greenSeconds=10;c.phases[1].clearanceSeconds=3;return c;
+}
 export function temporalDefault():TemporalConfig {
     return {scene:createExercise('cross'),arrivals:[{id:'A',dir:0,turn:'straight',at:0},{id:'B',dir:2,turn:'straight',at:0},{id:'C',dir:0,turn:'right',at:2},{id:'D',dir:1,turn:'straight',at:3}],speed:40,greenSeconds:8,signalMode:'fixed'};
 }
@@ -157,7 +165,10 @@ export function validateTemporal(value:unknown):string|null {
     const c=value as TemporalConfig,s=c.scene;
     try {
     if(validateExercise(s)||!['cross','round','corridor'].includes(s.layout)||(s.layout!=='corridor'&&s.arms.length<3)||s.skew||s.sequence||s.vehicles.length||s.agent&&s.agent!=='none'||s.unpavedArms?.length||s.blockedExits?.length||s.entries.some(e=>e.temporaryClosed||!['none','red','green'].includes(e.light)))return 'Simulación: cruce recto, glorieta o tramo especial compatible.';
-    if(!['fixed','alternating','sequential'].includes(c.signalMode)||!Number.isInteger(c.greenSeconds)||c.greenSeconds<3||c.greenSeconds>60||!Number.isFinite(c.speed)||c.speed<20||c.speed>80)return 'Parámetros temporales no admitidos.';
+    if(!['fixed','alternating','sequential','custom'].includes(c.signalMode)||!Number.isInteger(c.greenSeconds)||c.greenSeconds<3||c.greenSeconds>60||!Number.isFinite(c.speed)||c.speed<20||c.speed>80)return 'Parámetros temporales no admitidos.';
+    if(c.signalMode==='custom'){
+        if(s.layout!=='cross'||!Array.isArray(c.phases)||c.phases.length<1||c.phases.length>8||c.phases.some(p=>!p||!Number.isInteger(p.greenSeconds)||p.greenSeconds<3||p.greenSeconds>60||!Number.isInteger(p.clearanceSeconds)||p.clearanceSeconds<1||p.clearanceSeconds>30||!Array.isArray(p.green)||p.green.length<1||p.green.length>8||p.green.some(g=>!g||!s.entries.some(e=>e.dir===g.dir&&e.lane===g.lane))||new Set(p.green.map(g=>`${g.dir}-${g.lane}`)).size!==p.green.length||p.green.some(g=>g.dir%2!==p.green[0].dir%2)))return 'Fases personalizadas: 1–8 fases, verde de 3–60 s, despeje de 1–30 s y carriles existentes de un mismo eje por fase.';
+    }else if(c.phases!==undefined)return 'Las fases personalizadas requieren el modo personalizado.';
     if(c.kinematics!==undefined&&(!c.kinematics||typeof c.kinematics!=='object'||Array.isArray(c.kinematics)||![c.kinematics.acceleration,c.kinematics.braking].every(x=>Number.isFinite(x)&&x>=2&&x<=40)))return 'Aceleración y frenado: entre 2 y 40 unidades/s².';
     if(c.downstream!==undefined){const d=c.downstream;if(s.layout==='corridor'||!d||typeof d!=='object'||Array.isArray(d)||!Number.isInteger(d.holdSeconds)||d.holdSeconds<0||d.holdSeconds>60||!Array.isArray(d.blocks)||d.blocks.length>16||d.blocks.some(b=>!b||!Number.isInteger(b.dir)||!s.arms.includes(b.dir)||!Number.isInteger(b.from)||!Number.isInteger(b.until)||b.from<0||b.until>300||b.from>=b.until))return 'Retenciones: solo cruces y glorietas; hasta 16 intervalos de 0 a 300 s y permanencia de 0 a 60 s.';}
     if(!Array.isArray(c.arrivals)||c.arrivals.some(a=>!a||a.kind!==undefined&&!temporalKinds(s).includes(a.kind)))return 'Tipo de participante no admitido en esta geometría.';
@@ -184,7 +195,8 @@ export function temporalScene(c:TemporalConfig,s:TemporalState):NetworkExercise 
         else if(c.corridorOpenAt!==undefined&&s.time>=c.corridorOpenAt)scene.corridor!.condition='railOpen';
         return scene;
     }
-    if(c.signalMode!=='fixed')scene.entries.forEach(e=>e.light=s.clearanceSince!==null?'red':(c.signalMode==='sequential'?e.dir===c.scene.arms[s.phase]:e.dir%2===s.phase)?'green':'red');
+    if(c.signalMode==='custom')scene.entries.forEach(e=>e.light=s.clearanceSince===null&&c.phases?.[s.phase]?.green.some(g=>g.dir===e.dir&&g.lane===e.lane)?'green':'red');
+    else if(c.signalMode!=='fixed')scene.entries.forEach(e=>e.light=s.clearanceSince!==null?'red':(c.signalMode==='sequential'?e.dir===c.scene.arms[s.phase]:e.dir%2===s.phase)?'green':'red');
     return scene;
 }
 export function stepTemporal(c:TemporalConfig,previous:TemporalState):TemporalState {
@@ -195,7 +207,15 @@ export function stepTemporal(c:TemporalConfig,previous:TemporalState):TemporalSt
     s.completed.push(...s.active.filter(p=>p.end<=s.time));s.active=s.active.filter(p=>p.end>s.time);
     for(const a of c.arrivals.filter(a=>a.at===s.time)){s.queues[arrivalQueue(a)].push(a.id);s.lastProgress=s.time;}
     if(s.completed.length!==previous.completed.length)s.lastProgress=s.time;
-    if(c.signalMode!=='fixed'){
+    if(c.signalMode==='custom'){
+        const p=c.phases![s.phase];
+        if(s.clearanceSince===null&&s.time-s.phaseSince>=p.greenSeconds)s.clearanceSince=s.time;
+        if(s.clearanceSince!==null){
+            // Count the full configured red interval from the last completion.
+            if(s.active.length||previous.active.length)s.clearanceSince=s.time;
+            else if(s.time-s.clearanceSince>=p.clearanceSeconds){s.clearanceSince=null;s.phase=(s.phase+1)%c.phases!.length;s.phaseSince=s.time;}
+        }
+    }else if(c.signalMode!=='fixed'){
         if(s.clearanceSince===null&&s.time-s.phaseSince>=c.greenSeconds)s.clearanceSince=s.time;
         if(s.clearanceSince!==null){
             // No new entry during clearance; one teaching tick after the last reservation ends.
@@ -240,7 +260,7 @@ export function stepTemporal(c:TemporalConfig,previous:TemporalState):TemporalSt
     // After the final arrival and all active reservations clear, a full signal
     // cycle without progress is sufficient to detect a persistent wait. Fixed
     // signals need two ticks (including the teaching STOP dwell).
-    const patience=c.signalMode==='fixed'?2:(c.signalMode==='sequential'?c.scene.arms.length:2)*(c.greenSeconds+1)+2;
+    const patience=c.signalMode==='custom'?c.phases!.reduce((n,p)=>n+p.greenSeconds+p.clearanceSeconds,2):c.signalMode==='fixed'?2:(c.signalMode==='sequential'?c.scene.arms.length:2)*(c.greenSeconds+1)+2;
     if(!futureDownstreamRelease(c,s)&&!s.active.length&&s.queues.some(q=>q.length)&&c.arrivals.every(a=>a.at<=s.time)&&s.time-s.lastProgress>=patience){s.stalled=true;s.note='Sin avance posible con la configuración actual. No se asigna prioridad arbitraria.';}
 
     return s;
@@ -353,25 +373,26 @@ export const temporalFinished=(c:TemporalConfig,s:TemporalState)=>s.completed.le
 // reconstructs the exact state and enforces the same simulation invariants.
 export function exportTemporal(c:TemporalConfig,s:TemporalState|null):string {
     const error=validateTemporal(c);if(error)throw Error(error);
-    return JSON.stringify({format:'qpp-temporal',schemaVersion:c.downstream?8:c.kinematics?7:c.arrivals.some(a=>a.kind!==undefined)?6:c.scene.layout==='corridor'?5:c.scene.layout==='round'?(c.arrivals.some(a=>a.ringLane!==undefined)?4:3):c.scene.arms.length===4&&c.scene.laneCount===1&&!c.arrivals.some(a=>a.lane!==undefined)?1:2,config:c,time:s?.time??-1},null,2);
+    return JSON.stringify({format:'qpp-temporal',schemaVersion:c.phases?9:c.downstream?8:c.kinematics?7:c.arrivals.some(a=>a.kind!==undefined)?6:c.scene.layout==='corridor'?5:c.scene.layout==='round'?(c.arrivals.some(a=>a.ringLane!==undefined)?4:3):c.scene.arms.length===4&&c.scene.laneCount===1&&!c.arrivals.some(a=>a.lane!==undefined)?1:2,config:c,time:s?.time??-1},null,2);
 }
 export function importTemporal(raw:string):{config:TemporalConfig;state:TemporalState|null} {
     if(raw.length>256000)throw Error('Archivo temporal demasiado grande.');
     const x=JSON.parse(raw);
-    if(!x||x.format!=='qpp-temporal'||![1,2,3,4,5,6,7,8].includes(x.schemaVersion)||!Number.isInteger(x.time)||x.time< -1||x.time>300)throw Error('Formato o reloj temporal no admitido.');
+    if(!x||x.format!=='qpp-temporal'||![1,2,3,4,5,6,7,8,9].includes(x.schemaVersion)||!Number.isInteger(x.time)||x.time< -1||x.time>300)throw Error('Formato o reloj temporal no admitido.');
     const error=validateTemporal(x.config);if(error)throw Error(error);
     const source=x.config as TemporalConfig;
-    if((x.schemaVersion===8)!==(source.downstream!==undefined))throw Error('Las retenciones requieren el formato temporal v8.');
+    if((x.schemaVersion===9)!==(source.phases!==undefined))throw Error('Las fases personalizadas requieren el formato temporal v9.');
+    if(x.schemaVersion<9&&(x.schemaVersion===8)!==(source.downstream!==undefined))throw Error('Las retenciones requieren el formato temporal v8.');
     if(x.schemaVersion<8&&(x.schemaVersion===7)!==(source.kinematics!==undefined))throw Error('El perfil cinemático requiere el formato temporal v7.');
     if(x.schemaVersion<6&&source.arrivals.some(a=>a.kind!==undefined))throw Error('El tipo de participante requiere el formato temporal v6.');
     if(x.schemaVersion<6&&(x.schemaVersion===5)!==(source.scene.layout==='corridor'))throw Error('El formato temporal v5 requiere un tramo especial.');
     if(x.schemaVersion<6&&([3,4].includes(x.schemaVersion))!==(source.scene.layout==='round'))throw Error('Geometría no admitida por la versión del formato temporal.');
     if(x.schemaVersion===4&&source.scene.laneCount!==2)throw Error('El formato temporal v4 requiere dos carriles circulares.');
-    if(![4,6,7,8].includes(x.schemaVersion)&&source.arrivals.some(a=>a.ringLane!==undefined))throw Error('El recorrido interior requiere el formato temporal v4.');
+    if(![4,6,7,8,9].includes(x.schemaVersion)&&source.arrivals.some(a=>a.ringLane!==undefined))throw Error('El recorrido interior requiere el formato temporal v4.');
     if(x.schemaVersion===1&&(source.scene.arms.length!==4||source.scene.laneCount!==1||source.arrivals.some(a=>arrivalLane(a)!==0)))throw Error('Geometría no admitida por el formato temporal v1.');
     const scene=source.scene.layout==='corridor'?createCorridor(source.scene.corridor!.condition,source.scene.corridor!.orientation):createExercise(source.scene.layout,source.scene.arms,source.scene.laneCount,source.scene.lanesByArm);
     scene.entries=source.scene.entries.map(e=>({dir:e.dir,lane:e.lane,sign:e.sign,light:e.light,turns:[...e.turns]}));
-    const config:TemporalConfig={scene,arrivals:source.arrivals.map(a=>({id:a.id,dir:a.dir,...(a.lane!==undefined?{lane:a.lane}:{}),turn:a.turn,at:a.at,...(a.kind!==undefined?{kind:a.kind}:{}),...(a.exit!==undefined?{exit:a.exit}:{}),...(a.ringLane!==undefined?{ringLane:a.ringLane}:{})})),speed:source.speed,greenSeconds:source.greenSeconds,signalMode:source.signalMode,...(source.downstream?{downstream:{holdSeconds:source.downstream.holdSeconds,blocks:source.downstream.blocks.map(b=>({dir:b.dir,from:b.from,until:b.until}))}}:{}),...(source.kinematics?{kinematics:{acceleration:source.kinematics.acceleration,braking:source.kinematics.braking}}:{}),...(source.corridorOpenAt!==undefined?{corridorOpenAt:source.corridorOpenAt}:{})};
+    const config:TemporalConfig={scene,arrivals:source.arrivals.map(a=>({id:a.id,dir:a.dir,...(a.lane!==undefined?{lane:a.lane}:{}),turn:a.turn,at:a.at,...(a.kind!==undefined?{kind:a.kind}:{}),...(a.exit!==undefined?{exit:a.exit}:{}),...(a.ringLane!==undefined?{ringLane:a.ringLane}:{})})),speed:source.speed,greenSeconds:source.greenSeconds,signalMode:source.signalMode,...(source.phases?{phases:source.phases.map(p=>({greenSeconds:p.greenSeconds,clearanceSeconds:p.clearanceSeconds,green:p.green.map(g=>({dir:g.dir,lane:g.lane}))}))}:{}),...(source.downstream?{downstream:{holdSeconds:source.downstream.holdSeconds,blocks:source.downstream.blocks.map(b=>({dir:b.dir,from:b.from,until:b.until}))}}:{}),...(source.kinematics?{kinematics:{acceleration:source.kinematics.acceleration,braking:source.kinematics.braking}}:{}),...(source.corridorOpenAt!==undefined?{corridorOpenAt:source.corridorOpenAt}:{})};
     let state:TemporalState|null=null;
     if(x.time>=0){state=initialTemporal(config);while(state.time<x.time){const next=stepTemporal(config,state);if(next.time===state.time)throw Error('El reloj supera el final de la simulación.');state=next;}}
     return {config,state};

@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.8.9
+
+- Programa semafórico cíclico de 1–8 fases para cruces, selección por carril de un mismo eje, verde y despeje independientes y edición del orden.
+- Rojo durante las maniobras pendientes y el intervalo de despeje posterior; sin cambios en los modos semafóricos anteriores. Compatibilidad con cinemática y retenciones.
+- Formato temporal v9, ejemplo, pruebas de reproducción y validación de configuraciones; lectura de v1–v8.
+- Versión de ambos HTML obtenida automáticamente de `package.json`, con comprobaciones de compilación.
+
 ## 0.8.8
 
 - Retenciones temporales programadas y ocupación de un hueco abstracto por salida en cruces y glorietas, con permanencia configurable tras terminar la maniobra.

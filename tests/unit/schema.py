@@ -48,3 +48,8 @@ downstream_code="""const T=require('./.build/network/temporal');const cases=[];f
 downstream_cases=json.loads(subprocess.check_output(['node','-e',downstream_code],cwd=root))
 for s in downstream_cases: Draft202012Validator(temporal_schema).validate(s)
 print(f'Downstream temporal JSON Schema: {len(downstream_cases)} snapshots conform')
+
+custom_code="""const T=require('./.build/network/temporal');const cases=[];for(const progressive of [false,true])for(const downstream of [false,true]){const c=T.temporalCustomDefault();if(progressive)c.kinematics={acceleration:20,braking:30};if(downstream)c.downstream={holdSeconds:8,blocks:[{dir:2,from:0,until:20}]};let s=T.initialTemporal(c);cases.push(JSON.parse(T.exportTemporal(c,null)));for(let i=0;i<20;i++){s=T.stepTemporal(c,s);cases.push(JSON.parse(T.exportTemporal(c,s)));}}console.log(JSON.stringify(cases));"""
+custom_cases=json.loads(subprocess.check_output(['node','-e',custom_code],cwd=root))
+for s in custom_cases: Draft202012Validator(temporal_schema).validate(s)
+print(f'Custom signal temporal JSON Schema: {len(custom_cases)} snapshots conform')

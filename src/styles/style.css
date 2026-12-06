@@ -65,3 +65,9 @@
 /* Keep the uniform SVG scale when the height is capped. Paint the road approaches
    into the lateral letterbox and clip at the scene panel, not at the viewBox. */
 .scene > svg{overflow:visible}
+/* One editor shell: temporal simulation is an inline workspace, not a modal. */
+.editor-view-switch{display:flex;gap:6px;margin-top:8px}.editor-view-switch button{min-width:100px}.editor-view-switch button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+#temporal-dialog{width:100%;max-height:none;overflow:visible;margin:0;padding:16px;box-sizing:border-box}#temporal-dialog[hidden],.temporal-toolbar[hidden],#temporal-infrastructure-actions[hidden]{display:none!important}
+#temporal-dialog .temporal-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}#temporal-dialog .temporal-grid>div{min-width:0}#temporal-dialog .temporal-settings{margin:8px 0;grid-template-columns:repeat(2,minmax(0,1fr))}#temporal-dialog .temporal-header h2{margin:0}#temporal-dialog .temporal-buttons{margin:8px 0}#temporal-infrastructure-actions{margin-top:8px}#network-editor.infrastructure-only #network-try{display:none!important}
+@media(max-width:850px){#temporal-dialog .temporal-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:500px){#temporal-dialog{padding:10px}.editor-view-switch button{flex:1;min-width:0}.temporal-header{align-items:flex-start}}

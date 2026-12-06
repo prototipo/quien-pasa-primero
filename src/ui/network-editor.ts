@@ -31,12 +31,12 @@ export function startNetworkEditor() {
     let previousGeometry:NetworkExercise|null=null;
     let animation = 0, lastValid: string[] | null = null;
     const panel = el('network-editor');
-    let section='geometry', testing=false, selectedEntry=0, selectedVehicle='';
+    let section='geometry', testing=false, selectedEntry=0, selectedVehicle='', infrastructureOnly=false;
     function context() {
         const simple=panel.classList.contains('network-simple');
         const corridor=s.layout==='corridor';
-        if(corridor&&(section==='signals'||section==='environment'))section='geometry';
-        panel.querySelectorAll<HTMLButtonElement>('[data-edit-section]').forEach(b=>b.hidden=corridor&&(b.dataset.editSection==='signals'||b.dataset.editSection==='environment'));
+        if(corridor&&(section==='signals'||section==='environment')||infrastructureOnly&&section==='vehicles')section='geometry';
+        panel.querySelectorAll<HTMLButtonElement>('[data-edit-section]').forEach(b=>b.hidden=(corridor&&(b.dataset.editSection==='signals'||b.dataset.editSection==='environment'))||(infrastructureOnly&&b.dataset.editSection==='vehicles'));
         const multi=s.layout==='cross'&&s.arms.some(d=>entryCount(s,d)>1);
         el('network-lane-detail-label').hidden=!multi;
         selectedEntry=Math.min(selectedEntry,Math.max(0,s.entries.length-1));
@@ -53,7 +53,7 @@ export function startNetworkEditor() {
         el('network-vehicles').querySelectorAll<HTMLElement>('.approach').forEach((x,i)=>x.hidden=s.vehicles[i].id!==selectedVehicle);
         for(const x of Array.from(panel.querySelectorAll<HTMLElement>('[data-edit-panel]')))x.hidden=x.dataset.editPanel!==section;
         for(const x of Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-edit-section]')))x.setAttribute('aria-pressed',String(x.dataset.editSection===section));
-        el('network-config').hidden=testing;el('network-answer').hidden=!testing;el('network-back').hidden=!testing;
+        el('network-try').hidden=infrastructureOnly;el('network-config').hidden=testing;el('network-answer').hidden=!testing;el('network-back').hidden=!testing;
         el('network-drawing-hint').textContent=testing?'Selecciona los participantes en el orden de paso.':corridor?'Pulsa un participante para editarlo.':'Pulsa un participante o un carril de entrada para editarlo.';
         el('network-drawing').classList.toggle('editing-network',!testing);
         el('network-drawing').querySelectorAll<SVGElement>('[data-network-entry]').forEach(x=>{x.setAttribute('tabindex',testing?'-1':'0');x.classList.toggle('selected-entry',!testing&&section==='signals'&&Number(x.dataset.networkEntry)===selectedEntry);});
@@ -285,5 +285,5 @@ export function startNetworkEditor() {
         openAdvanced();
     }
     render();
-    return { openAdvanced, openSimple, importNetwork, suspend, getDraft:()=>clone(s) };
+    return { openAdvanced, openSimple, importNetwork, suspend, getDraft:()=>clone(s), setInfrastructureOnly:(value:boolean)=>{infrastructureOnly=value;testing=false;section='geometry';context();} };
 }

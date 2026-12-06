@@ -6,14 +6,15 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),headless=True,args=['--no-sandbox'])
     for size in [{'width':1280,'height':1000},{'width':390,'height':844}]:
         page=browser.new_page(viewport=size)
+        page.on('dialog',lambda dialog:dialog.accept())
         errors=[]
         page.on('pageerror',lambda e: errors.append(str(e)))
         page.set_content((root/'.build'/'standalone.html').read_text(encoding='utf-8'))
         page.locator('[data-mode=editor]').click()
         original=page.locator('#network-drawing').inner_html()
-        page.locator('#network-menu summary').click();page.locator('#network-temporal').click()
+        page.locator('#network-temporal').click()
         expect(page.locator('#temporal-dialog')).to_be_visible()
-        page.locator('#temporal-examples').select_option('temporal-example');page.locator('#temporal-step').click()
+        page.locator('#network-preset').select_option('temporal-example');page.locator('#temporal-step').click()
         expect(page.locator('#temporal-clock')).to_have_text('0 s')
         expect(page.locator('[data-temporal-car]')).to_have_count(2)
         page.locator('#temporal-mode').select_option('alternating')
@@ -27,7 +28,7 @@ with sync_playwright() as p:
         expect(page.locator('#temporal-clock')).to_have_text('1 s')
         before=page.locator('#temporal-drawing').inner_html()
         with page.expect_download() as downloaded:
-            page.locator('#temporal-export').click()
+            page.locator('#network-menu summary').click() if not page.locator('#network-menu').evaluate('(e)=>e.open') else None; page.locator('#network-export').click()
         raw=Path(downloaded.value.path()).read_bytes()
         assert json.loads(raw)['time']==1
         page.locator('#temporal-reset').click();expect(page.locator('#temporal-clock')).to_have_text('Sin iniciar')
@@ -40,7 +41,7 @@ with sync_playwright() as p:
         expect(page.locator('#temporal-clock')).to_have_text('1 s')
         page.locator('#temporal-step').click();expect(page.locator('#temporal-clock')).to_have_text('2 s')
         page.locator('#temporal-reset').click();expect(page.locator('#temporal-clock')).to_have_text('Sin iniciar')
-        page.locator('#temporal-examples').select_option('temporal-example-multi')
+        page.locator('#network-preset').select_option('temporal-example-multi')
         expect(page.locator('#temporal-arrivals tr')).to_have_count(6)
         expect(page.locator('#temporal-lane-heading')).to_be_visible()
         assert page.locator('[data-arrival=B][data-field=lane]').input_value()=='1'
@@ -48,7 +49,7 @@ with sync_playwright() as p:
         page.locator('[data-arrival=B][data-field=dir]').select_option('1')
         assert page.locator('[data-arrival=B][data-field=lane]').input_value()=='0'
         assert page.locator('[data-arrival=B][data-field=lane] option').count()==1
-        page.locator('#temporal-examples').select_option('temporal-example-multi')
+        page.locator('#network-preset').select_option('temporal-example-multi')
         page.locator('#temporal-step').click()
         expect(page.locator('#temporal-clock')).to_have_text('0 s')
         expect(page.locator('#temporal-queues')).to_contain_text('Norte (izquierdo)')
@@ -57,14 +58,14 @@ with sync_playwright() as p:
         assert abs(positions['A']+49)<.01 and abs(positions['B']+17)<.01,positions
         before=page.locator('#temporal-drawing').inner_html()
         with page.expect_download() as downloaded:
-            page.locator('#temporal-export').click()
+            page.locator('#network-menu summary').click() if not page.locator('#network-menu').evaluate('(e)=>e.open') else None; page.locator('#network-export').click()
         raw=Path(downloaded.value.path()).read_bytes()
         assert json.loads(raw)['schemaVersion']==2
-        page.locator('#temporal-examples').select_option('temporal-example')
+        page.locator('#network-preset').select_option('temporal-example')
         page.locator('#temporal-file').set_input_files({'name':'multi.json','mimeType':'application/json','buffer':raw})
         expect(page.locator('#temporal-file-status')).to_have_text('Simulación recuperada.')
         assert page.locator('#temporal-drawing').inner_html()==before
-        page.locator('#temporal-close').click();expect(page.locator('#temporal-dialog')).to_be_hidden()
+        page.locator('#editor-static').click();expect(page.locator('#temporal-dialog')).to_be_hidden()
         assert page.locator('#network-drawing').inner_html()==original
         assert not errors,errors
         page.close()

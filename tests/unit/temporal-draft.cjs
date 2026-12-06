@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');
+const {createExercise}=require('../../.build/network/configurable.js');
+const {temporalDefault,temporalRoundDefault,temporalCustomDefault}=require('../../.build/network/temporal.js');
+const {fromStatic,withInfrastructure,staticSnapshot,validateTemporalDraft}=require('../../.build/ui/temporal-draft.js');
+const source=createExercise('cross');source.vehicles=[{id:'A',movementId:'move-0-0-straight'},{id:'B',movementId:'move-2-0-straight'}];
+const original=structuredClone(source);const {config}=fromStatic(source);assert.deepEqual(source,original);assert.equal(config.arrivals.length,2);assert.ok(config.arrivals.every(a=>a.at===0));assert.deepEqual(staticSnapshot(config),source);
+assert.equal(fromStatic(createExercise('cross')).config.arrivals.length,0);
+const unsupported=structuredClone(source);unsupported.skew=true;assert.throws(()=>fromStatic(unsupported));
+const c=temporalDefault(),before=structuredClone(c),scene=structuredClone(c.scene);scene.entries[0].sign='stop';const next=withInfrastructure(c,scene);assert.deepEqual(next.arrivals,c.arrivals);assert.deepEqual(c,before);assert.equal(next.scene.entries[0].sign,'stop');
+assert.throws(()=>withInfrastructure(c,createExercise('round')));assert.throws(()=>withInfrastructure(temporalRoundDefault(),createExercise('round',[0,1,2,3],1)));assert.throws(()=>staticSnapshot(c));assert.throws(()=>staticSnapshot(temporalCustomDefault()));
+const empty={...c,arrivals:[]};assert.equal(validateTemporalDraft(empty),null);
+console.log('Temporal draft: lossless supported conversion, empty draft, explicit rejection, infrastructure transaction and static projection OK');

@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.8.12
+
+- Simulación temporal dentro del editor, sin diálogo modal; selector común de escenarios y acciones comunes de archivo.
+- Conservación de borradores y estado simulado al cambiar de vista o modo; confirmación para sustituir un borrador temporal.
+- Edición de infraestructura con los controles existentes, aplicación validada y cancelación sin cambios; proyección a estático explícita cuando es representable.
+- Conversión sin ejemplos de sustitución ni participantes añadidos silenciosamente; avisos de incompatibilidad.
+- Motores y formatos JSON sin modificaciones; nuevas pruebas de integración.
+
 ## 0.8.11
 
 - Continuidad visual de las vías hasta el borde del panel, sin deformar vehículos ni modificar la geometría de simulación.

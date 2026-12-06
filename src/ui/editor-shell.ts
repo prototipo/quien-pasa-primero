@@ -7,6 +7,7 @@ export function showEditorView(view: View): void {
     el('editor-options').hidden = !editing;
     el('legacy-workspace').hidden = network;
     el('network-editor').hidden = !network;
+    el('temporal-dialog').hidden = true;
     el('network-preset').closest('label')!.hidden=legacy;
     el('network-editor').classList.toggle('network-simple',view === 'network-simple');
     (el('network-open') as HTMLInputElement).checked = advanced;

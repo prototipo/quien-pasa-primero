@@ -1,0 +1,45 @@
+import { validateExercise, type NetworkExercise } from '../network/configurable';
+import { temporalDefault, validateTemporal, arrivalMovement, type Arrival, type TemporalConfig } from '../network/temporal';
+import type { Turn } from '../domain/types';
+
+/** Validate an empty editable draft without adding an actual participant. */
+export function validateTemporalDraft(c:TemporalConfig):string|null {
+    if(c.arrivals.length) return validateTemporal(c);
+    const e=c.scene.entries[0];
+    const probe:Arrival=c.scene.layout==='corridor'?{id:'A',dir:0,turn:'straight',at:0}: {id:'A',dir:e.dir,lane:e.lane,turn:e.turns[0],at:0,...(c.scene.layout==='round'?{exit:(e.dir+c.scene.arms.length-1)%c.scene.arms.length}:{})};
+    return validateTemporal({...c,arrivals:[probe]});
+}
+export function fromStatic(source:NetworkExercise):{config:TemporalConfig;note:string} {
+    const scene=structuredClone(source);scene.vehicles=[];
+    const arrivals:Arrival[]=source.vehicles.map(v=>{
+        const parts=v.movementId.split('-');
+        const common={id:v.id,at:0,...(v.kind?{kind:v.kind}:{})};
+        if(source.layout==='corridor')return {...common,dir:Number(v.movementId.at(-1))*2,turn:'straight'};
+        if(source.layout==='round'){
+            if(!/^round-\d+-enter$/.test(v.movementId))throw Error('La simulación temporal aún no admite participantes inicialmente dentro de la glorieta.');
+            const dir=Number(parts[1]);return {...common,dir,turn:'right',exit:(dir+scene.arms.length-1)%scene.arms.length};
+        }
+        if(!/^move-\d+-\d+-(straight|right|left)$/.test(v.movementId)&&!/^crossing-\d+$/.test(v.movementId))throw Error('Trayectoria no admitida en simulación temporal.');
+        return {...common,dir:Number(parts[1]),lane:parts[0]==='crossing'?0:Number(parts[2]),turn:parts[0]==='crossing'?'straight':parts[3] as Turn};
+    });
+    const config:TemporalConfig={...temporalDefault(),scene,arrivals};
+    const error=validateTemporalDraft(config);if(error)throw Error(error);
+    return {config,note:source.layout==='round'&&arrivals.length?'Llegadas en t = 0. La vista estática no especifica la salida de la glorieta: se propone la salida anterior a la entrada. Revisa cada recorrido.':'Participantes y señales del escenario actual; llegadas iniciales en t = 0.'};
+}
+/** Changes to infrastructure never rewrite or drop arrivals, phases or restrictions. */
+export function withInfrastructure(c:TemporalConfig, source:NetworkExercise):TemporalConfig {
+    const scene=structuredClone(source);scene.vehicles=[];
+    if(scene.layout!==c.scene.layout&&c.arrivals.length)throw Error('Cambiar la familia de vía requiere un escenario temporal nuevo: no hay correspondencia inequívoca entre recorridos.');
+    if(scene.layout==='round'&&scene.arms.length!==c.scene.arms.length&&c.arrivals.length)throw Error('Cambiar el número de accesos de una glorieta requiere definir de nuevo sus recorridos.');
+    const next={...structuredClone(c),scene};const error=validateTemporalDraft(next);if(error)throw Error(error);return next;
+}
+
+/** A static snapshot is offered only when all arrivals are present at t=0 and the static model can represent them. */
+export function staticSnapshot(c:TemporalConfig):NetworkExercise {
+    if(c.arrivals.some(a=>a.at!==0))throw Error('Hay llegadas posteriores a t = 0. No existe una única situación estática equivalente.');
+    if(c.signalMode!=='fixed'||c.downstream||c.corridorOpenAt!==undefined)throw Error('La regulación o las retenciones dependen del tiempo. No se pueden representar como un único ejercicio estático equivalente.');
+    if(c.scene.layout==='round')throw Error('Los recorridos completos de glorieta no tienen una representación estática equivalente.');
+    const scene=structuredClone(c.scene);
+    scene.vehicles=c.arrivals.map(a=>({id:a.id,movementId:scene.layout==='corridor'?`corridor-${a.dir/2}`:arrivalMovement(a),...(a.kind?{kind:a.kind}:{})}));
+    const error=validateExercise(scene);if(error)throw Error(error);return scene;
+}

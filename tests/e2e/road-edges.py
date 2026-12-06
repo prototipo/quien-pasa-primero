@@ -6,6 +6,7 @@ root=Path(__file__).resolve().parents[2]
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),headless=True,args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':1366,'height':768},device_scale_factor=1)
+    page.on('dialog',lambda dialog:dialog.accept())
     errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
     page.set_content((root/'.build'/'standalone.html').read_text(encoding='utf-8'))
     def check(selector, horizontal=True, vertical=True):
@@ -25,8 +26,8 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':w,'height':h});check('#scene')
     page.set_viewport_size({'width':1366,'height':768})
     page.locator('[data-mode=editor]').click();page.locator('#network-preset').select_option('0');check('#network-drawing')
-    page.locator('#network-menu summary').click();page.locator('#network-temporal').click();page.locator('#temporal-examples').select_option('temporal-example');check('#temporal-drawing')
-    page.locator('#temporal-examples').select_option('temporal-example-round');check('#temporal-drawing',horizontal=False,vertical=False)
+    page.locator('#network-temporal').click();page.locator('#network-preset').select_option('temporal-example');check('#temporal-drawing')
+    page.locator('#network-preset').select_option('temporal-example-round');check('#temporal-drawing',horizontal=False,vertical=False)
     # The five radial approaches must all reach the panel boundary. Test the
     # asphalt off the centre markings at the projected boundary of each arm.
     raw=page.locator('#temporal-drawing').screenshot(animations='disabled')
@@ -35,7 +36,7 @@ with sync_playwright() as p:
             let hits=0;for(let z=-8;z<=8;z++){const px=Math.round(w/2+t*dx+z*dy),py=Math.round(h/2+t*dy-z*dx);if(px<0||py<0||px>=w||py>=h)continue;const [r,g,b]=x.getImageData(px,py,1,1).data;if(Math.abs(r-72)+Math.abs(g-84)+Math.abs(b-89)<8)hits++;}if(hits>=4)count++;
         }return count;
     }''',base64.b64encode(raw).decode());assert count==5,count
-    page.locator('#temporal-examples').select_option('temporal-example-corridor');check('#temporal-drawing',horizontal=False,vertical=True)
+    page.locator('#network-preset').select_option('temporal-example-corridor');check('#temporal-drawing',horizontal=False,vertical=True)
     assert not errors,errors
     browser.close()
 print('Responsive road edges: uniform scale, asphalt at the viewport edges, practice/editor/temporal, no horizontal overflow: OK')

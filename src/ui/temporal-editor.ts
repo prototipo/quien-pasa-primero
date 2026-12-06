@@ -1,3 +1,4 @@
+import { fromStatic, withInfrastructure, staticSnapshot } from './temporal-draft';
 import { corridorLabel, allCorridorConditions } from '../network/corridor';
 import { buildExercise, createExercise, entryCount, type NetworkExercise } from '../network/configurable';
 import { defaultSignalPhases, temporalCustomDefault, temporalDefault, temporalDownstreamDefault, downstreamOccupancy, temporalKinematicsDefault, temporalUsersDefault, temporalRoundDefault, temporalCorridorDefault, initialTemporal, stepTemporal, temporalScene, temporalFinished, validateTemporal, exportTemporal, importTemporal, arrivalLane, canUseInner, temporalQueueCount, temporalQueueIndex, temporalKinds, temporalCrossing, arrivalTurns, arrivalMovement, temporalInfrastructure, temporalHeadDistance, passageProgress, passageSpeedAt, approachPosition, type Arrival, type TemporalConfig, type TemporalState } from '../network/temporal';
@@ -10,8 +11,8 @@ const colors=['#246bd7','#dc524b','#e6a51a','#8957c6','#087f79','#b45586'];
 const el=(id:string)=>document.getElementById(id)!;
 const input=(id:string)=>el(id) as HTMLInputElement;
 const select=(id:string)=>el(id) as HTMLSelectElement;
-export function startTemporalEditor(getScene:()=>NetworkExercise, importStatic:(raw:string)=>void){
-    const dialog=el('temporal-dialog') as HTMLDialogElement;
+export function startTemporalEditor(importStatic:(raw:string)=>void, onOpen:()=>void){
+    const panel=el('temporal-dialog');
     let c=temporalDefault(), state:TemporalState|null=null, timer:number|undefined;
     function pause(){if(timer!==undefined)window.clearInterval(timer);timer=undefined;el('temporal-play').textContent='Reproducir';}
     function reset(){pause();state=null;el('temporal-file-status').textContent='';render();}
@@ -104,35 +105,18 @@ export function startTemporalEditor(getScene:()=>NetworkExercise, importStatic:(
         if(state?.time===300&&!state.stalled&&!temporalFinished(c,state))el('temporal-status').textContent+=' Límite de 300 s: pueden quedar vehículos sin prioridad determinada o con rojo fijo.';
     }
     function step(){if(!state)state=initialTemporal(c);state=stepTemporal(c,state);render();}
-    function loadCurrent(){
-        const source=getScene();
-        if(source.layout==='corridor'){
-            const scene=structuredClone(source);scene.vehicles=[];
-            const arrivals:Arrival[]=source.vehicles.map(v=>({id:v.id,dir:Number(v.movementId.at(-1))*2,turn:'straight',at:0,...(v.kind?{kind:v.kind}:{})}));
-            const candidate:TemporalConfig={...temporalDefault(),scene,arrivals:arrivals.length?arrivals:[{id:'A',dir:0,turn:'straight',at:0},{id:'B',dir:2,turn:'straight',at:0}]};
-            if(validateTemporal(candidate)){c=temporalCorridorDefault();el('temporal-source').textContent='El tramo actual requiere participantes o maniobras aún no admitidos. Ejemplo independiente de obras.';}
-            else{c=candidate;el('temporal-source').textContent='Copia independiente del tramo especial. Las llegadas no modifican el ejercicio estático.';}
-            settings();renderRows();reset();return;
-        }
-        if(source.layout==='round'){
-            const scene=structuredClone(source);scene.vehicles=[];
-            const arrivals:Arrival[]=source.vehicles.filter(v=>/^round-\d+-enter$/.test(v.movementId)).map(v=>{const dir=Number(v.movementId.split('-')[1]);return {id:v.id,dir,turn:'right',exit:(dir+scene.arms.length-1)%scene.arms.length,at:0,...(v.kind?{kind:v.kind}:{})};});
-            const candidate:TemporalConfig={...temporalDefault(),scene,arrivals:arrivals.length?arrivals:scene.entries.map((e,i)=>({id:'ABCDEF'[i],dir:e.dir,turn:'right',exit:(e.dir+scene.arms.length-1)%scene.arms.length,at:i}))};
-            if(source.vehicles.some(v=>!/^round-\d+-enter$/.test(v.movementId))||validateTemporal(candidate)){
-                c=temporalRoundDefault();el('temporal-source').textContent='La glorieta actual contiene maniobras o restricciones no admitidas. Se ha cargado un ejemplo independiente.';
-            }else{c=candidate;el('temporal-source').textContent='Copia de la glorieta. Selecciona la salida y, si procede, el recorrido interior de cada vehículo. No modifica el ejercicio estático.';}
-            settings();renderRows();reset();return;
-        }
-        const arrivals=source.vehicles.map(v=>({id:v.id,dir:Number(v.movementId.split('-')[1]),lane:v.movementId.startsWith('crossing-')?0:Number(v.movementId.split('-')[2]),turn:v.movementId.startsWith('crossing-')?'straight' as const:v.movementId.split('-')[3] as Turn,at:0,...(v.kind?{kind:v.kind}:{})}));
-        const scene=structuredClone(source);scene.vehicles=[];
-        // Do not silently drop unsupported controls or participants.
-        const candidate:TemporalConfig={...temporalDefault(),scene,arrivals:arrivals.length?arrivals:scene.entries.slice(0,4).map((e,i)=>({id:'ABCD'[i],dir:e.dir,lane:e.lane,turn:e.turns[0],at:i}))};
-        if(validateTemporal(candidate)){c=temporalDefault();el('temporal-source').textContent='El escenario actual no es compatible. Se ha cargado un ejemplo independiente.';}
-        else{c=candidate;el('temporal-source').textContent='Copia independiente del cruce actual. No modifica el ejercicio estático.';}
+    function loadCurrent(source:NetworkExercise){
+        const converted=fromStatic(source);c=converted.config;el('temporal-source').textContent=converted.note;
         settings();renderRows();reset();
     }
-    el('network-temporal').onclick=()=>{loadCurrent();dialog.showModal();};
-    el('temporal-close').onclick=()=>dialog.close();dialog.addEventListener('close',pause);
+    function applyInfrastructure(source:NetworkExercise){
+        const next=withInfrastructure(c,source);
+        if(JSON.stringify(next.scene)===JSON.stringify(c.scene))return;
+        c=next;el('temporal-source').textContent='Vía y señales actualizadas. Se conservan las llegadas y los parámetros; se reinicia el reloj.';
+        settings();renderRows();reset();
+    }
+    function show(){panel.hidden=false;render();}
+    function hide(){pause();panel.hidden=true;}
     el('temporal-example').onclick=()=>{c=temporalDefault();el('temporal-source').textContent='Ejemplo independiente de llegadas y colas.';settings();renderRows();reset();};
     el('temporal-example-round').onclick=()=>{c=temporalRoundDefault();el('temporal-source').textContent='Ejemplo independiente: glorieta de cinco accesos, recorridos por el exterior.';settings();renderRows();reset();};
     el('temporal-example-round-inner').onclick=()=>{
@@ -175,15 +159,15 @@ export function startTemporalEditor(getScene:()=>NetworkExercise, importStatic:(
     el('temporal-import').onclick=()=>{pause();input('temporal-file').click();};
     function openImported(raw:string){
         const saved=importTemporal(raw);pause();c=saved.config;state=saved.state;
-        el('temporal-source').textContent='Simulación importada. No modifica el ejercicio estático.';settings();renderRows();render();
-        el('temporal-file-status').textContent='Simulación recuperada.';if(!dialog.open)dialog.showModal();
+        el('temporal-source').textContent='Simulación temporal importada.';settings();renderRows();render();
+        el('temporal-file-status').textContent='Simulación recuperada.';onOpen();
     }
     input('temporal-file').onchange=async()=>{const file=input('temporal-file').files?.[0];input('temporal-file').value='';if(!file)return;pause();try{
         if(file.size>256000)throw Error('Archivo demasiado grande.');const raw=await file.text();const data=JSON.parse(raw);
-        if(data?.format==='qpp-temporal')openImported(raw);else {importStatic(raw);dialog.close();}
+        if(data?.format==='qpp-temporal')openImported(raw);else importStatic(raw);
     }catch(e){el('temporal-file-status').textContent='No se ha cambiado la simulación: '+(e instanceof Error?e.message:'archivo no válido');}};
     select('temporal-examples').onchange=()=>{const v=select('temporal-examples').value;if(v)el(v).click();select('temporal-examples').value='';};
     el('temporal-reset').onclick=reset;el('temporal-step').onclick=()=>{pause();step();};
     el('temporal-play').onclick=()=>{if(timer!==undefined){pause();return;}if(validateTemporal(c))return;timer=window.setInterval(step,500);el('temporal-play').textContent='Pausar';step();};
-    return {pause,openImported};
+    return {pause,openImported,loadCurrent,show,hide,applyInfrastructure,getInfrastructure:()=>structuredClone(c.scene),getStaticSnapshot:()=>staticSnapshot(c),loadExample:(id:string)=>el(id).click()};
 }

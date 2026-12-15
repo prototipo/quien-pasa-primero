@@ -26,7 +26,8 @@
 - v0.8.9: programa semafórico configurable y versionado automático.
 - v0.8.10–0.8.11: revisión y simplificación de la interfaz.
 - v0.8.12: integración de la interfaz estática y temporal, conservación de borradores y edición validada de infraestructura.
-- v0.8.13 (prevista): cambios dinámicos de carril.
+- v0.8.13: cambios solicitados de carril en la aproximación a cruces; búsqueda conservadora de huecos.
+- Pendiente dentro de la serie v0.8.x: cambios dinámicos en glorietas, con ocupación y reservas por sectores.
 - v0.8.14 (prevista): ocupación inicial y marcha atrás.
 - v0.8.15 (prevista): circulación sin detenciones innecesarias.
 - v0.8.x: ampliar geometrías, participantes, colas, ocupación y transiciones temporales; verificar casos indeterminados.

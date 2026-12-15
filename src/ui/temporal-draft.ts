@@ -37,6 +37,7 @@ export function withInfrastructure(c:TemporalConfig, source:NetworkExercise):Tem
 /** A static snapshot is offered only when all arrivals are present at t=0 and the static model can represent them. */
 export function staticSnapshot(c:TemporalConfig):NetworkExercise {
     if(c.arrivals.some(a=>a.at!==0))throw Error('Hay llegadas posteriores a t = 0. No existe una única situación estática equivalente.');
+    if(c.arrivals.some(a=>a.changeTo!==undefined))throw Error('Hay cambios de carril programados. No existe una única situación estática equivalente.');
     if(c.signalMode!=='fixed'||c.downstream||c.corridorOpenAt!==undefined)throw Error('La regulación o las retenciones dependen del tiempo. No se pueden representar como un único ejercicio estático equivalente.');
     if(c.scene.layout==='round')throw Error('Los recorridos completos de glorieta no tienen una representación estática equivalente.');
     const scene=structuredClone(c.scene);

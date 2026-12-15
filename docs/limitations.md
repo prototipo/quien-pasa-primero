@@ -63,3 +63,7 @@ El modo progresivo opcional añade perfiles desde reposo hasta reposo, aproximac
 ## Simulación temporal v0.8.8
 
 Retenciones programadas y un único hueco abstracto por salida, opcionales en cruces y glorietas. No se simulan colas posteriores reales, bloqueo inesperado, ocupación inicial dentro del cruce ni maniobras reactivas; tampoco se amplía la geometría admitida. Véase `docs/temporal-v0.8.8.md`.
+
+## Simulación temporal v0.8.13
+
+Los cambios de carril son solicitudes explícitas para coches, motos y camiones en accesos de dos carriles, con cinemática progresiva. Se realizan desde reposo, antes del punto de espera, detrás de la cola de destino y con reserva de ambos carriles. No se modelan el cambio en movimiento, la inserción entre vehículos, la señalización horizontal que autoriza el cambio ni la búsqueda dinámica de huecos en glorietas. Las distancias y tiempos son unidades de simulación, no parámetros de seguridad vial. No se admiten pasos transversales, tranvías ni servicios urgentes en escenarios con cambios solicitados. Véase `docs/temporal-v0.8.13.md`.

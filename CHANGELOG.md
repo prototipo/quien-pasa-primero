@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.8.13
+
+- Cambios solicitados entre carriles de un mismo acceso en cruces compatibles, con aproximación progresiva, espera por hueco y reserva lateral de dos segundos.
+- Regulación y trayectoria final del carril de destino; registro de cambios y dibujo lateral por estados.
+- Selector de carril existente ampliado, ejemplo en el catálogo común, formato temporal v10 y reconstrucción del estado sin guardar reservas derivadas.
+- Nuevas pruebas de separación, llegadas durante el cambio, señales, retenciones, compatibilidad JSON y navegador.
+- Sin cambios en los modelos estático, de glorietas y de tramos especiales; la búsqueda dinámica de huecos dentro de glorietas queda pendiente.
+
 ## 0.8.12
 
 - Simulación temporal dentro del editor, sin diálogo modal; selector común de escenarios y acciones comunes de archivo.

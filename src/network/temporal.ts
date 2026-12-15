@@ -5,7 +5,7 @@ import { movementConflict, segmentDistance } from './geometry';
 import type { Movement, Point } from './types';
 import { crossing, kind, destination } from '../domain/constants';
 import type { Kind, Turn } from '../domain/types';
-export interface Arrival { id:string; dir:number; lane?:number; turn:Turn; at:number; exit?:number; ringLane?:'inner'; kind?:Kind }
+export interface Arrival { id:string; dir:number; lane?:number; turn:Turn; at:number; exit?:number; ringLane?:'inner'; kind?:Kind; changeTo?:number }
 // The first four indices retain the v1 order; inner lanes occupy indices 4–7.
 export const temporalQueueIndex=(dir:number,lane=0)=>dir+4*lane;
 export const temporalQueueCount=(scene:NetworkExercise,arrivals:Arrival[]=[])=>scene.layout==='corridor'?2:scene.layout==='round'?scene.arms.length:arrivals.some(temporalCrossing)?12:scene.laneCount===2?8:4;
@@ -14,7 +14,7 @@ export const temporalCrossing=(a:Arrival)=>crossing(a);
 export const arrivalQueue=(a:Arrival)=>temporalCrossing(a)?8+a.dir:temporalQueueIndex(a.dir,arrivalLane(a));
 export const arrivalMovement=(a:Arrival)=>temporalCrossing(a)?`crossing-${a.dir}`:`move-${a.dir}-${arrivalLane(a)}-${a.turn}`;
 export const temporalKinds=(scene:NetworkExercise):Kind[]=>scene.layout==='corridor'?corridorKinds:scene.layout==='round'?['car','moto','truck','ambulance']:['car','moto','truck','ambulance','bike','ped','cycle',...(scene.laneCount===1?['tram' as const]:[]),'urgent'];
-export const arrivalTurns=(scene:NetworkExercise,a:Arrival):Turn[]=>temporalCrossing(a)||scene.layout==='corridor'?['straight']:(scene.entries.find(e=>e.dir===a.dir&&e.lane===arrivalLane(a))?.turns??[]).filter(t=>kind(a)!=='tram'||t==='straight');
+export const arrivalTurns=(scene:NetworkExercise,a:Arrival):Turn[]=>temporalCrossing(a)||scene.layout==='corridor'?['straight']:(scene.entries.find(e=>e.dir===a.dir&&e.lane===(a.changeTo??arrivalLane(a)))?.turns??[]).filter(t=>kind(a)!=='tram'||t==='straight');
 // Only markers, for drawing the permanent infrastructure and constructing the transverse lanes.
 export function temporalInfrastructure(c:TemporalConfig,scene:NetworkExercise=c.scene):NetworkExercise {
     if(scene.layout!=='cross')return scene;
@@ -41,9 +41,19 @@ export interface SignalPhase { green: {dir:number;lane:number}[]; greenSeconds:n
 export interface TemporalConfig { scene:NetworkExercise; arrivals:Arrival[]; speed:number; greenSeconds:number; signalMode:'fixed'|'alternating'|'sequential'|'custom'; phases?:SignalPhase[]; corridorOpenAt?:number; downstream?:Downstream; kinematics?:{acceleration:number;braking:number} }
 export interface Passage { id:string; movementId:string; start:number; end:number; path:Point[]; motion?:MotionProfile }
 export interface Approach { from:number; to:number; start:number; motion?:MotionProfile }
-export interface TemporalState { time:number; queues:string[][]; active:Passage[]; completed:Passage[]; phase:number; phaseSince:number; clearanceSince:number|null; note:string; waiting:Record<string,string>; lastProgress:number; stalled:boolean; approaches?:Record<string,Approach> }
+export interface LaneShift { id:string; dir:number; from:number; to:number; distance:number; start:number; end:number }
+export interface TemporalState { laneShifts?:LaneShift[]; time:number; queues:string[][]; active:Passage[]; completed:Passage[]; phase:number; phaseSince:number; clearanceSince:number|null; note:string; waiting:Record<string,string>; lastProgress:number; stalled:boolean; approaches?:Record<string,Approach> }
 const length=(p:Point[])=>p.slice(1).reduce((n,b,i)=>n+Math.hypot(b[0]-p[i][0],b[1]-p[i][1]),0);
 const queueFor=(c:TemporalConfig,a:Arrival)=>c.scene.layout==='corridor'?a.dir/2:c.scene.layout==='round'?a.dir:arrivalQueue(a);
+// Lane changes are explicit requests, completed only after a two-tick lateral reservation.
+const shiftPending=(a:Arrival,s:TemporalState)=>a.changeTo!==undefined&&!s.laneShifts?.some(x=>x.id===a.id&&x.end<=s.time);
+export function effectiveArrival(a:Arrival,s:TemporalState):Arrival {
+    if(a.changeTo===undefined||shiftPending(a,s))return a;
+    const {changeTo,...rest}=a;return {...rest,lane:changeTo};
+}
+export const currentLaneShift=(s:TemporalState,id:string)=>s.laneShifts?.find(x=>x.id===id&&x.start<=s.time&&s.time<x.end);
+const reservedShift=(s:TemporalState,dir:number)=>s.laneShifts?.find(x=>x.dir===dir&&x.start<=s.time&&s.time<x.end);
+const gapFor=(c:TemporalConfig)=>mixed(c)?76:44;
 const profileFor=(c:TemporalConfig,a:Arrival,d:number)=>motionProfile(d,passageSpeed(c,a),c.kinematics!.acceleration,c.kinematics!.braking);
 export function passageProgress(p:Passage,time:number):number {
     return p.motion?motionAt(p.motion,time-p.start).distance/p.motion.distance:Math.max(0,Math.min(1,(time-p.start)/(p.end-p.start)));
@@ -61,6 +71,7 @@ export function approachPosition(a:Approach,time:number):{distance:number;speed:
     return {distance:a.from-p.distance,speed:p.speed};
 }
 function ready(c:TemporalConfig,s:TemporalState,a:Arrival):boolean {
+    if(shiftPending(a,s))return false;
     if(!c.kinematics)return true;
     const p=s.approaches?.[a.id];if(!p)return false;
     return (!p.motion||s.time>=p.start+p.motion.duration)&&Math.abs(p.to-temporalHeadDistance(c,a))<1e-7;
@@ -70,19 +81,56 @@ function ready(c:TemporalConfig,s:TemporalState,a:Arrival):boolean {
  * moves backwards; a reserved predecessor holds the first slot until clear. */
 function advanceApproaches(c:TemporalConfig,s:TemporalState):void {
     if(!c.kinematics)return;
-    const map=s.approaches??(s.approaches={}), gap=mixed(c)?76:44;
+    const map=s.approaches??(s.approaches={}), gap=gapFor(c);
     for(const [k,q] of s.queues.entries()){
         let leader=-Infinity;
-        for(const p of s.active){const a=c.arrivals.find(x=>x.id===p.id)!;if(queueFor(c,a)===k)leader=Math.max(leader,temporalHeadDistance(c,a));}
+        for(const p of s.active){const a=effectiveArrival(c.arrivals.find(x=>x.id===p.id)!,s);if(queueFor(c,a)===k)leader=Math.max(leader,temporalHeadDistance(c,a));}
+        const shift=c.scene.layout==='cross'&&k<8?reservedShift(s,k%4):undefined;
         for(const id of q){
-            const a=c.arrivals.find(x=>x.id===id)!, head=temporalHeadDistance(c,a),target=Math.max(head,leader+gap);
+            const a=c.arrivals.find(x=>x.id===id)!, head=temporalHeadDistance(c,a);
+            // A newly arriving car must queue behind the shadow reservation in the target lane.
+            if(shift&&k===temporalQueueIndex(shift.dir,shift.to)&&!map[id])leader=Math.max(leader,shift.distance);
+            const target=Math.max(head+(shiftPending(a,s)?48:0),leader+gap);
             let p=map[id];
             if(!p){const from=Math.max(head+88,target);p=map[id]={from,to:from,start:s.time};}
             const pos=approachPosition(p,s.time);
+            if(shift){leader=pos.distance;continue;}
             if(p.motion&&s.time<p.start+p.motion.duration){s.lastProgress=s.time;}
             else if(pos.distance>target+1e-7){p=map[id]={from:pos.distance,to:target,start:s.time,motion:profileFor(c,a,pos.distance-target)};s.lastProgress=s.time;}
             else if(p.motion&&s.time===p.start+p.motion.duration)s.lastProgress=s.time;
             leader=pos.distance;
+        }
+    }
+}
+function finishLaneShifts(s:TemporalState):void {
+    for(const x of s.laneShifts??[])if(x.end===s.time){
+        const source=s.queues[temporalQueueIndex(x.dir,x.from)],target=s.queues[temporalQueueIndex(x.dir,x.to)];
+        source.splice(source.indexOf(x.id),1);
+        const after=target.findIndex(id=>approachPosition(s.approaches![id],s.time).distance>x.distance);
+        target.splice(after<0?target.length:after,0,x.id);
+        s.lastProgress=s.time;
+    }
+}
+function startLaneShifts(c:TemporalConfig,s:TemporalState):void {
+    if(!c.arrivals.some(a=>a.changeTo!==undefined))return;
+    const gap=gapFor(c), map=s.approaches!;
+    const lanes=buildExercise(c.scene).network.lanes;
+    for(const dir of c.scene.arms){
+        const active=reservedShift(s,dir);
+        if(active){s.lastProgress=s.time;s.waiting[active.id]='Cambio de carril en curso: ambos carriles reservados.';continue;}
+        if(s.active.some(p=>c.arrivals.find(a=>a.id===p.id)!.dir===dir))continue;
+        for(const lane of [0,1]){
+            const q=s.queues[temporalQueueIndex(dir,lane)],id=q?.[0];if(!id)continue;
+            const a=c.arrivals.find(a=>a.id===id)!;if(!shiftPending(a,s))continue;
+            s.waiting[id]='Espera un hueco seguro en el carril de destino.';
+            const dest=s.queues[temporalQueueIndex(dir,a.changeTo!)],pos=approachPosition(map[id],s.time).distance;
+            // Conservative: only a stopped head, behind the entire destination queue;
+            // no vehicle in either queue may still have a longitudinal motion planned.
+            if([...q,...dest].some(v=>map[v].motion&&s.time<map[v].start+map[v].motion!.duration))continue;
+            if(pos<temporalHeadDistance(c,a)+48-1e-7||dest.some(v=>pos-approachPosition(map[v],s.time).distance<gap-1e-7))continue;
+            if([lane,a.changeTo!].some(l=>length(lanes.find(p=>p.id===`in-${dir}-${l}`)!.points)<pos+20))continue;
+            (s.laneShifts??(s.laneShifts=[])).push({id,dir,from:lane,to:a.changeTo!,distance:pos,start:s.time,end:s.time+2});
+            s.waiting[id]='Cambio de carril en curso: ambos carriles reservados.';s.lastProgress=s.time;break;
         }
     }
 }
@@ -172,6 +220,10 @@ export function validateTemporal(value:unknown):string|null {
     if(c.kinematics!==undefined&&(!c.kinematics||typeof c.kinematics!=='object'||Array.isArray(c.kinematics)||![c.kinematics.acceleration,c.kinematics.braking].every(x=>Number.isFinite(x)&&x>=2&&x<=40)))return 'Aceleración y frenado: entre 2 y 40 unidades/s².';
     if(c.downstream!==undefined){const d=c.downstream;if(s.layout==='corridor'||!d||typeof d!=='object'||Array.isArray(d)||!Number.isInteger(d.holdSeconds)||d.holdSeconds<0||d.holdSeconds>60||!Array.isArray(d.blocks)||d.blocks.length>16||d.blocks.some(b=>!b||!Number.isInteger(b.dir)||!s.arms.includes(b.dir)||!Number.isInteger(b.from)||!Number.isInteger(b.until)||b.from<0||b.until>300||b.from>=b.until))return 'Retenciones: solo cruces y glorietas; hasta 16 intervalos de 0 a 300 s y permanencia de 0 a 60 s.';}
     if(!Array.isArray(c.arrivals)||c.arrivals.some(a=>!a||a.kind!==undefined&&!temporalKinds(s).includes(a.kind)))return 'Tipo de participante no admitido en esta geometría.';
+    if(c.arrivals.some(a=>a.changeTo!==undefined)){
+        if(s.layout!=='cross'||!c.kinematics||c.arrivals.some(a=>temporalCrossing(a)||['tram','urgent'].includes(kind(a))))return 'Cambio de carril: requiere cruce con aceleración y frenado, sin pasos transversales, tranvías ni servicios urgentes.';
+        if(c.arrivals.some(a=>a.changeTo!==undefined&&(!['car','moto','truck'].includes(kind(a))||entryCount(s,a.dir)!==2||!Number.isInteger(a.changeTo)||![0,1].includes(a.changeTo)||a.changeTo===arrivalLane(a))))return 'Cambio de carril: coche, moto o camión; dos carriles contiguos y distintos en el mismo acceso.';
+    }
     if(s.layout==='corridor')return validateTemporalCorridor(c);
     if(c.arrivals.some(a=>temporalCrossing(a)||['urgent','tram'].includes(kind(a)))&&(c.signalMode!=='fixed'||s.entries.some(e=>e.light!=='none')))return 'Los pasos transversales, tranvías y servicios urgentes requieren un cruce sin semáforos en esta versión.';
     if(c.arrivals.some(a=>['urgent','tram'].includes(kind(a)))&&s.entries.some(e=>e.sign!=='none'))return 'Los tranvías y servicios urgentes requieren un cruce sin señalización en esta versión.';
@@ -205,6 +257,7 @@ export function stepTemporal(c:TemporalConfig,previous:TemporalState):TemporalSt
     if(c.scene.layout==='round')return stepRound(c,previous);
     const s=structuredClone(previous);s.time++;s.note='';s.waiting={};
     s.completed.push(...s.active.filter(p=>p.end<=s.time));s.active=s.active.filter(p=>p.end>s.time);
+    finishLaneShifts(s);
     for(const a of c.arrivals.filter(a=>a.at===s.time)){s.queues[arrivalQueue(a)].push(a.id);s.lastProgress=s.time;}
     if(s.completed.length!==previous.completed.length)s.lastProgress=s.time;
     if(c.signalMode==='custom'){
@@ -225,9 +278,10 @@ export function stepTemporal(c:TemporalConfig,previous:TemporalState):TemporalSt
     }
     if(c.downstream&&(c.downstream.blocks.some(b=>b.until===s.time)||s.completed.some(p=>p.end+c.downstream!.holdSeconds===s.time)))s.lastProgress=s.time;
     advanceApproaches(c,s);
+    startLaneShifts(c,s);
     const scene=temporalScene(c,s),net=buildExercise(temporalInfrastructure(c,scene)).network;
-    const arrivals=new Map(c.arrivals.map(a=>[a.id,a]));
-    const heads=s.queues.flatMap((q,k)=>q.length?[{id:'ABCDEFGHIJKL'[k],actual:q[0],queue:k,movementId:arrivalMovement(arrivals.get(q[0])!),kind:kind(arrivals.get(q[0])!)}]:[]);
+    const arrivals=new Map(c.arrivals.map(a=>[a.id,effectiveArrival(a,s)]));
+    const heads=s.queues.flatMap((q,k)=>q.length&&!shiftPending(arrivals.get(q[0])!,s)&&!reservedShift(s,arrivals.get(q[0])!.dir)?[{id:'ABCDEFGHIJKL'[k],actual:q[0],queue:k,movementId:arrivalMovement(arrivals.get(q[0])!),kind:kind(arrivals.get(q[0])!)}]:[]);
     scene.vehicles=heads.map(({id,movementId,kind})=>({id,movementId,kind}));
     const result=solveTemporalHeads(scene);
     if(result.error!==undefined){s.note='El modelo no puede evaluar esta situación: '+result.error;for(const h of heads)s.waiting[h.actual]=s.note;return s;}
@@ -255,7 +309,7 @@ export function stepTemporal(c:TemporalConfig,previous:TemporalState):TemporalSt
         if(heads.some(other=>other.id!==h.id&&ambiguous.has(other.id)&&movementConflict(m,moves.get(other.movementId)!,mixed(c)?64:40)!=='none')){s.waiting[h.actual]='Conflicto próximo sin resolver.';continue;}
         s.active.push(passage);s.queues[h.queue].shift();admit(s,h.actual);s.lastProgress=s.time;
     }
-    for(const q of s.queues)for(const id of q)if(!s.waiting[id])s.waiting[id]='Espera detrás de otro vehículo de su carril.';
+    for(const q of s.queues)for(const id of q)if(!s.waiting[id])s.waiting[id]=reservedShift(s,arrivals.get(id)!.dir)?'Espera: ambos carriles reservados durante un cambio.':shiftPending(arrivals.get(id)!,s)?'Espera un hueco seguro en el carril de destino.':'Espera detrás de otro vehículo de su carril.';
     if(s.clearanceSince!==null)s.note='Fase de despeje: todos en rojo.';
     // After the final arrival and all active reservations clear, a full signal
     // cycle without progress is sufficient to detect a persistent wait. Fixed
@@ -373,15 +427,16 @@ export const temporalFinished=(c:TemporalConfig,s:TemporalState)=>s.completed.le
 // reconstructs the exact state and enforces the same simulation invariants.
 export function exportTemporal(c:TemporalConfig,s:TemporalState|null):string {
     const error=validateTemporal(c);if(error)throw Error(error);
-    return JSON.stringify({format:'qpp-temporal',schemaVersion:c.phases?9:c.downstream?8:c.kinematics?7:c.arrivals.some(a=>a.kind!==undefined)?6:c.scene.layout==='corridor'?5:c.scene.layout==='round'?(c.arrivals.some(a=>a.ringLane!==undefined)?4:3):c.scene.arms.length===4&&c.scene.laneCount===1&&!c.arrivals.some(a=>a.lane!==undefined)?1:2,config:c,time:s?.time??-1},null,2);
+    return JSON.stringify({format:'qpp-temporal',schemaVersion:c.arrivals.some(a=>a.changeTo!==undefined)?10:c.phases?9:c.downstream?8:c.kinematics?7:c.arrivals.some(a=>a.kind!==undefined)?6:c.scene.layout==='corridor'?5:c.scene.layout==='round'?(c.arrivals.some(a=>a.ringLane!==undefined)?4:3):c.scene.arms.length===4&&c.scene.laneCount===1&&!c.arrivals.some(a=>a.lane!==undefined)?1:2,config:c,time:s?.time??-1},null,2);
 }
 export function importTemporal(raw:string):{config:TemporalConfig;state:TemporalState|null} {
     if(raw.length>256000)throw Error('Archivo temporal demasiado grande.');
     const x=JSON.parse(raw);
-    if(!x||x.format!=='qpp-temporal'||![1,2,3,4,5,6,7,8,9].includes(x.schemaVersion)||!Number.isInteger(x.time)||x.time< -1||x.time>300)throw Error('Formato o reloj temporal no admitido.');
+    if(!x||x.format!=='qpp-temporal'||![1,2,3,4,5,6,7,8,9,10].includes(x.schemaVersion)||!Number.isInteger(x.time)||x.time< -1||x.time>300)throw Error('Formato o reloj temporal no admitido.');
     const error=validateTemporal(x.config);if(error)throw Error(error);
     const source=x.config as TemporalConfig;
-    if((x.schemaVersion===9)!==(source.phases!==undefined))throw Error('Las fases personalizadas requieren el formato temporal v9.');
+    if((x.schemaVersion===10)!==source.arrivals.some(a=>a.changeTo!==undefined))throw Error('Los cambios de carril requieren el formato temporal v10.');
+    if(x.schemaVersion<10&&(x.schemaVersion===9)!==(source.phases!==undefined))throw Error('Las fases personalizadas requieren el formato temporal v9.');
     if(x.schemaVersion<9&&(x.schemaVersion===8)!==(source.downstream!==undefined))throw Error('Las retenciones requieren el formato temporal v8.');
     if(x.schemaVersion<8&&(x.schemaVersion===7)!==(source.kinematics!==undefined))throw Error('El perfil cinemático requiere el formato temporal v7.');
     if(x.schemaVersion<6&&source.arrivals.some(a=>a.kind!==undefined))throw Error('El tipo de participante requiere el formato temporal v6.');
@@ -392,7 +447,7 @@ export function importTemporal(raw:string):{config:TemporalConfig;state:Temporal
     if(x.schemaVersion===1&&(source.scene.arms.length!==4||source.scene.laneCount!==1||source.arrivals.some(a=>arrivalLane(a)!==0)))throw Error('Geometría no admitida por el formato temporal v1.');
     const scene=source.scene.layout==='corridor'?createCorridor(source.scene.corridor!.condition,source.scene.corridor!.orientation):createExercise(source.scene.layout,source.scene.arms,source.scene.laneCount,source.scene.lanesByArm);
     scene.entries=source.scene.entries.map(e=>({dir:e.dir,lane:e.lane,sign:e.sign,light:e.light,turns:[...e.turns]}));
-    const config:TemporalConfig={scene,arrivals:source.arrivals.map(a=>({id:a.id,dir:a.dir,...(a.lane!==undefined?{lane:a.lane}:{}),turn:a.turn,at:a.at,...(a.kind!==undefined?{kind:a.kind}:{}),...(a.exit!==undefined?{exit:a.exit}:{}),...(a.ringLane!==undefined?{ringLane:a.ringLane}:{})})),speed:source.speed,greenSeconds:source.greenSeconds,signalMode:source.signalMode,...(source.phases?{phases:source.phases.map(p=>({greenSeconds:p.greenSeconds,clearanceSeconds:p.clearanceSeconds,green:p.green.map(g=>({dir:g.dir,lane:g.lane}))}))}:{}),...(source.downstream?{downstream:{holdSeconds:source.downstream.holdSeconds,blocks:source.downstream.blocks.map(b=>({dir:b.dir,from:b.from,until:b.until}))}}:{}),...(source.kinematics?{kinematics:{acceleration:source.kinematics.acceleration,braking:source.kinematics.braking}}:{}),...(source.corridorOpenAt!==undefined?{corridorOpenAt:source.corridorOpenAt}:{})};
+    const config:TemporalConfig={scene,arrivals:source.arrivals.map(a=>({id:a.id,dir:a.dir,...(a.lane!==undefined?{lane:a.lane}:{}),...(a.changeTo!==undefined?{changeTo:a.changeTo}:{}),turn:a.turn,at:a.at,...(a.kind!==undefined?{kind:a.kind}:{}),...(a.exit!==undefined?{exit:a.exit}:{}),...(a.ringLane!==undefined?{ringLane:a.ringLane}:{})})),speed:source.speed,greenSeconds:source.greenSeconds,signalMode:source.signalMode,...(source.phases?{phases:source.phases.map(p=>({greenSeconds:p.greenSeconds,clearanceSeconds:p.clearanceSeconds,green:p.green.map(g=>({dir:g.dir,lane:g.lane}))}))}:{}),...(source.downstream?{downstream:{holdSeconds:source.downstream.holdSeconds,blocks:source.downstream.blocks.map(b=>({dir:b.dir,from:b.from,until:b.until}))}}:{}),...(source.kinematics?{kinematics:{acceleration:source.kinematics.acceleration,braking:source.kinematics.braking}}:{}),...(source.corridorOpenAt!==undefined?{corridorOpenAt:source.corridorOpenAt}:{})};
     let state:TemporalState|null=null;
     if(x.time>=0){state=initialTemporal(config);while(state.time<x.time){const next=stepTemporal(config,state);if(next.time===state.time)throw Error('El reloj supera el final de la simulación.');state=next;}}
     return {config,state};

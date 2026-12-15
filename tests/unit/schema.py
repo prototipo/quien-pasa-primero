@@ -53,3 +53,11 @@ custom_code="""const T=require('./.build/network/temporal');const cases=[];for(c
 custom_cases=json.loads(subprocess.check_output(['node','-e',custom_code],cwd=root))
 for s in custom_cases: Draft202012Validator(temporal_schema).validate(s)
 print(f'Custom signal temporal JSON Schema: {len(custom_cases)} snapshots conform')
+
+lane_code="""const T=require('./.build/network/temporal'),fs=require('fs');const base=T.importTemporal(fs.readFileSync('content/examples/temporal-kinematics-lane-change.json','utf8')).config;const cases=[];for(const mode of ['fixed','alternating','sequential','custom']){const c=structuredClone(base);c.signalMode=mode;if(mode!=='custom')delete c.phases;for(const downstream of [false,true]){if(downstream)c.downstream={holdSeconds:8,blocks:[{dir:1,from:0,until:20}]};let s=T.initialTemporal(c);cases.push(JSON.parse(T.exportTemporal(c,null)));for(let i=0;i<20;i++){s=T.stepTemporal(c,s);cases.push(JSON.parse(T.exportTemporal(c,s)));}}}console.log(JSON.stringify(cases));"""
+lane_cases=json.loads(subprocess.check_output(['node','-e',lane_code],cwd=root))
+for s in lane_cases:
+    Draft202012Validator(temporal_schema).validate(s)
+    invalid={**s,'schemaVersion':9 if 'phases' in s['config'] else 7}
+    assert not Draft202012Validator(temporal_schema).is_valid(invalid)
+print(f'Lane-change temporal JSON Schema: {len(lane_cases)} snapshots conform; legacy version rejected')

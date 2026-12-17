@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.8.14
+
+- Modo temporal opcional de reservas parciales por sectores para glorietas de dos carriles.
+- Espera dentro de la glorieta ante un sector o cambio de carril ocupado; paso de los vehículos en circulación antes de nuevas entradas; registro de cambios y motivos de espera.
+- Reserva del hueco de salida al iniciar el tramo de salida, con retenciones programadas; reproducción determinista en formato temporal v11.
+- Ejemplo integrado en el catálogo, controles contextuales y pruebas de conservación, conflictos, rutas, JSON y navegador. Compatibilidad con el recorrido completo y los formatos anteriores.
+
 ## 0.8.13
 
 - Cambios solicitados entre carriles de un mismo acceso en cruces compatibles, con aproximación progresiva, espera por hueco y reserva lateral de dos segundos.

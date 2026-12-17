@@ -45,7 +45,12 @@ const withMotion=c=>({...c,kinematics:{acceleration:20,braking:30}});
 let c=withMotion(T.temporalDefault());c.arrivals=[{id:'A',dir:0,turn:'straight',at:0},{id:'B',dir:0,turn:'straight',at:0},{id:'C',dir:0,turn:'right',at:1}];c.scene.entries.find(e=>e.dir===0).sign='stop';let {s,states}=simulate(c);assert.equal(s.completed.length,3);assert.ok(states.some(s=>s.approaches.A&&T.approachPosition(s.approaches.A,s.time).speed>0));assert.ok(s.completed[0].start>1);const before=states.find(x=>x.time===s.completed[0].start-1);assert.equal(T.approachPosition(before.approaches.A,before.time).speed,0);assert.equal(before.waiting.A,'Detención obligatoria (STOP).');
 let total=0,done=0,simultaneous=0;
 const cases=[T.temporalDefault(),T.temporalUsersDefault(),T.temporalRoundDefault(),T.temporalCorridorDefault()];
-for(const file of fs.readdirSync('content/examples').filter(x=>x.startsWith('temporal')&&!x.includes('kinematics')))cases.push(T.importTemporal(fs.readFileSync('content/examples/'+file,'utf8')).config);
+// The sector model has its own leg-level invariants: progress restarts at
+// each leg, and the original full-trajectory reservation no longer applies.
+for(const file of fs.readdirSync('content/examples').filter(x=>x.startsWith('temporal')&&!x.includes('kinematics'))){
+  const example=T.importTemporal(fs.readFileSync('content/examples/'+file,'utf8')).config;
+  if(example.roundMode!=='sector')cases.push(example);
+}
 let seed=887;const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
 for(let i=0;i<8;i++){const scene=createExercise('cross',[0,1,2,3],i%2?2:1);cases.push({...T.temporalDefault(),scene,signalMode:'sequential',arrivals:Array.from({length:6},(_,j)=>{const e=scene.entries[Math.floor(rng()*scene.entries.length)];return {id:'ABCDEF'[j],dir:e.dir,lane:e.lane,turn:e.turns[Math.floor(rng()*e.turns.length)],at:Math.floor(rng()*15)};})});}
 for(const base of cases){c=withMotion(base);({s,states}=simulate(c));total++;if(T.temporalFinished(c,s))done++;if(states.some(x=>x.active.length>1))simultaneous++;}

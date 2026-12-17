@@ -67,3 +67,8 @@ Retenciones programadas y un único hueco abstracto por salida, opcionales en cr
 ## Simulación temporal v0.8.13
 
 Los cambios de carril son solicitudes explícitas para coches, motos y camiones en accesos de dos carriles, con cinemática progresiva. Se realizan desde reposo, antes del punto de espera, detrás de la cola de destino y con reserva de ambos carriles. No se modelan el cambio en movimiento, la inserción entre vehículos, la señalización horizontal que autoriza el cambio ni la búsqueda dinámica de huecos en glorietas. Las distancias y tiempos son unidades de simulación, no parámetros de seguridad vial. No se admiten pasos transversales, tranvías ni servicios urgentes en escenarios con cambios solicitados. Véase `docs/temporal-v0.8.13.md`.
+
+
+## Simulación temporal v0.8.14
+
+La opción por sectores se limita a glorietas ordinarias de dos carriles y tres a seis accesos. La reserva abarca toda la trayectoria del siguiente tramo hasta finalizarlo; en reposo, el centro del vehículo y el margen geométrico impiden movimientos que se aproximen demasiado. Se detiene en el centro de cada sector aunque no haya otro participante. Los cambios interior/exterior tienen sectores predeterminados y pueden esperar, pero no se desplazan a otro sector ni se añade una vuelta automática. La separación de los carriles es menor que el margen de conflicto del motor, por lo que algunas maniobras paralelas se bloquean; se limita asimismo el número de vehículos simultáneos a accesos menos uno. No se garantiza el avance de toda configuración. Los tiempos, márgenes y capacidad simulados no equivalen a los reales. Véase `docs/temporal-v0.8.14.md`.

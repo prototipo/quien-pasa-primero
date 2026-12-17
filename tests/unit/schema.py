@@ -61,3 +61,15 @@ for s in lane_cases:
     invalid={**s,'schemaVersion':9 if 'phases' in s['config'] else 7}
     assert not Draft202012Validator(temporal_schema).is_valid(invalid)
 print(f'Lane-change temporal JSON Schema: {len(lane_cases)} snapshots conform; legacy version rejected')
+
+# Version 11: sector reservations are reconstructed from inputs and clock.
+sector_code="""const T=require('./.build/network/temporal');const cases=[];for(const downstream of [false,true]){const c=T.temporalRoundSectorDefault();if(downstream)c.downstream={holdSeconds:8,blocks:[{dir:3,from:0,until:35}]};let s=T.initialTemporal(c);cases.push(JSON.parse(T.exportTemporal(c,null)));while(!T.temporalFinished(c,s)&&s.time<300&&!s.stalled){s=T.stepTemporal(c,s);cases.push(JSON.parse(T.exportTemporal(c,s)));}}console.log(JSON.stringify(cases));"""
+sector_cases=json.loads(subprocess.check_output(['node','-e',sector_code],cwd=root))
+for s in sector_cases:
+    validator=Draft202012Validator(temporal_schema)
+    validator.validate(s)
+    assert not validator.is_valid({**s,'schemaVersion':7})
+    invalid=json.loads(json.dumps(s));del invalid['config']['roundMode'];assert not validator.is_valid(invalid)
+    invalid=json.loads(json.dumps(s));del invalid['config']['kinematics'];assert not validator.is_valid(invalid)
+    invalid=json.loads(json.dumps(s));invalid['config']['scene']['laneCount']=1;assert not validator.is_valid(invalid)
+print(f'Sector temporal JSON Schema: {len(sector_cases)} snapshots conform; legacy and invalid modes rejected')

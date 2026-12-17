@@ -27,9 +27,9 @@
 - v0.8.10–0.8.11: revisión y simplificación de la interfaz.
 - v0.8.12: integración de la interfaz estática y temporal, conservación de borradores y edición validada de infraestructura.
 - v0.8.13: cambios solicitados de carril en la aproximación a cruces; búsqueda conservadora de huecos.
-- Pendiente dentro de la serie v0.8.x: cambios dinámicos en glorietas, con ocupación y reservas por sectores.
-- v0.8.14 (prevista): ocupación inicial y marcha atrás.
-- v0.8.15 (prevista): circulación sin detenciones innecesarias.
+- v0.8.14: cambios de carril en glorietas de dos carriles con ocupación y reservas por sectores; itinerarios predefinidos y espera por hueco.
+- v0.8.15 (prevista): ocupación inicial y marcha atrás.
+- v0.8.16 (prevista): circulación sin detenciones innecesarias.
 - v0.8.x: ampliar geometrías, participantes, colas, ocupación y transiciones temporales; verificar casos indeterminados.
 - v0.9.0: fases por carril, combinación de señales y aprendizaje por errores.
 - v0.10.x: revisión normativa y situaciones pendientes.

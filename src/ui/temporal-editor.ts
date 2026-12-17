@@ -1,7 +1,7 @@
 import { fromStatic, withInfrastructure, staticSnapshot } from './temporal-draft';
 import { corridorLabel, allCorridorConditions } from '../network/corridor';
 import { buildExercise, createExercise, entryCount, type NetworkExercise } from '../network/configurable';
-import { defaultSignalPhases, temporalCustomDefault, temporalDefault, temporalDownstreamDefault, downstreamOccupancy, temporalKinematicsDefault, temporalUsersDefault, temporalRoundDefault, temporalCorridorDefault, initialTemporal, stepTemporal, temporalScene, temporalFinished, validateTemporal, exportTemporal, importTemporal, arrivalLane, currentLaneShift, canUseInner, temporalQueueCount, temporalQueueIndex, temporalKinds, temporalCrossing, arrivalTurns, arrivalMovement, temporalInfrastructure, temporalHeadDistance, passageProgress, passageSpeedAt, approachPosition, type Arrival, type TemporalConfig, type TemporalState } from '../network/temporal';
+import { defaultSignalPhases, temporalCustomDefault, temporalDefault, temporalDownstreamDefault, downstreamOccupancy, temporalKinematicsDefault, temporalUsersDefault, temporalRoundDefault, temporalRoundSectorDefault, temporalCorridorDefault, initialTemporal, stepTemporal, temporalScene, temporalFinished, validateTemporal, exportTemporal, importTemporal, arrivalLane, currentLaneShift, canUseInner, temporalQueueCount, temporalQueueIndex, temporalKinds, temporalCrossing, arrivalTurns, arrivalMovement, temporalInfrastructure, temporalHeadDistance, passageProgress, passageSpeedAt, approachPosition, type Arrival, type TemporalConfig, type TemporalState } from '../network/temporal';
 import { drawing, poseAt } from './network-scene';
 import { pathLength } from './route-graphics';
 import { DIRNAME, TURNS, KINDS, kind } from '../domain/constants';
@@ -16,7 +16,7 @@ export function startTemporalEditor(importStatic:(raw:string)=>void, onOpen:()=>
     let c=temporalDefault(), state:TemporalState|null=null, timer:number|undefined;
     function pause(){if(timer!==undefined)window.clearInterval(timer);timer=undefined;el('temporal-play').textContent='Reproducir';}
     function reset(){pause();state=null;el('temporal-file-status').textContent='';render();}
-    function settings(){const corridor=c.scene.layout==='corridor',works=corridor&&c.scene.corridor!.condition.startsWith('work'); el('temporal-mode-label').textContent=corridor?'Regulación':'Semáforos';el('temporal-green-label').textContent=works?'Duración del paso autorizado (s simulados)':'Verde (s simulados)';const mode=select('temporal-mode');mode.value=c.signalMode;mode.disabled=c.scene.layout==='round'||corridor&&!works;for(const opt of Array.from(mode.options)){opt.disabled=c.scene.layout!=='cross'&&['sequential','custom'].includes(opt.value);if(opt.value==='alternating')opt.textContent=works?'Sentidos alternos (obras)':'Dos fases alternas';}input('temporal-corridor-open').value=c.corridorOpenAt===undefined?'':String(c.corridorOpenAt);input('temporal-green').value=String(c.greenSeconds);input('temporal-speed').value=String(c.speed);select('temporal-motion').value=c.kinematics?'progressive':'constant';input('temporal-acceleration').value=String(c.kinematics?.acceleration??20);input('temporal-braking').value=String(c.kinematics?.braking??30);input('temporal-downstream-enabled').checked=!!c.downstream;input('temporal-downstream-hold').value=String(c.downstream?.holdSeconds??8);(el('temporal-downstream-panel') as HTMLDetailsElement).open=!!c.downstream;renderDownstreamRows();renderCustomRows();}
+    function settings(){const corridor=c.scene.layout==='corridor',works=corridor&&c.scene.corridor!.condition.startsWith('work'); el('temporal-mode-label').textContent=corridor?'Regulación':'Semáforos';el('temporal-green-label').textContent=works?'Duración del paso autorizado (s simulados)':'Verde (s simulados)';const mode=select('temporal-mode');mode.value=c.signalMode;mode.disabled=c.scene.layout==='round'||corridor&&!works;for(const opt of Array.from(mode.options)){opt.disabled=c.scene.layout!=='cross'&&['sequential','custom'].includes(opt.value);if(opt.value==='alternating')opt.textContent=works?'Sentidos alternos (obras)':'Dos fases alternas';}input('temporal-corridor-open').value=c.corridorOpenAt===undefined?'':String(c.corridorOpenAt);input('temporal-green').value=String(c.greenSeconds);input('temporal-speed').value=String(c.speed);select('temporal-round-mode').value=c.roundMode??'route';if(c.roundMode==='sector')(el('temporal-waiting-panel') as HTMLDetailsElement).open=true;select('temporal-motion').value=c.kinematics?'progressive':'constant';input('temporal-acceleration').value=String(c.kinematics?.acceleration??20);input('temporal-braking').value=String(c.kinematics?.braking??30);input('temporal-downstream-enabled').checked=!!c.downstream;input('temporal-downstream-hold').value=String(c.downstream?.holdSeconds??8);(el('temporal-downstream-panel') as HTMLDetailsElement).open=!!c.downstream;renderDownstreamRows();renderCustomRows();}
     const armLabel=(dir:number)=>c.scene.layout==='corridor'?corridorLabel(c.scene,dir/2):c.scene.layout==='round'?`Acceso ${dir+1}`:DIRNAME[dir];
     const laneLabel=(dir:number,lane:number)=>entryCount(c.scene,dir)===1?'Único':lane===0?'Derecho':'Izquierdo';
     const entryFor=(a:Arrival)=>c.scene.entries.find(e=>e.dir===a.dir&&e.lane===arrivalLane(a))!;
@@ -46,6 +46,7 @@ export function startTemporalEditor(importStatic:(raw:string)=>void, onOpen:()=>
         (el('temporal-add') as HTMLButtonElement).disabled=c.arrivals.length>=16;
     }
     function render(){
+        el('temporal-round-mode-field').hidden=c.scene.layout!=='round'||c.scene.laneCount!==2;
         el('temporal-downstream-panel').hidden=c.scene.layout==='corridor';
         el('temporal-downstream-fields').hidden=!c.downstream;
         el('temporal-downstream-status').hidden=!c.downstream;
@@ -77,7 +78,7 @@ export function startTemporalEditor(importStatic:(raw:string)=>void, onOpen:()=>
         for(const [k,q] of s.queues.entries()){
             const corridor=c.scene.layout==='corridor',round=c.scene.layout==='round',walk=!corridor&&!round&&k>=8,d=round?k:k%4,l=round?0:Math.floor(k/4),lane=lanes.get(corridor?`corridor-in-${k}`:walk?`walk-in-${d}`:`in-${d}-${l}`);
             if(!lane)continue;
-            const reserved=s.active.some(p=>p.movementId.startsWith(corridor?`corridor-${k}`:round?`round-route-${d}-`:walk?`crossing-${d}`:`move-${d}-${l}-`)&&pathLength(p.path)*passageProgress(p,s.time)<(mixed?76:44));
+            const reserved=s.active.some(p=>(!p.round||p.round.kind==='entry')&&p.movementId.startsWith(corridor?`corridor-${k}`:round?`round-route-${d}-`:walk?`crossing-${d}`:`move-${d}-${l}-`)&&pathLength(p.path)*passageProgress(p,s.time)<(mixed?76:44));
             const total=pathLength(lane.points);
             let distance=0;
             for(const [i,id] of (c.kinematics?q:q.slice(0,reserved?2:3)).entries()){
@@ -95,13 +96,14 @@ export function startTemporalEditor(importStatic:(raw:string)=>void, onOpen:()=>
         el('temporal-drawing').innerHTML=markup.replace(/<\/svg>$/,overlay+'</svg>');
         el('temporal-clock').textContent=state?`${state.time} s`:'Sin iniciar';
         el('temporal-queues').textContent=c.scene.layout==='corridor'?s.queues.map((q,k)=>`${corridorLabel(c.scene,k)}: ${q.join(', ')||'—'}`).join(' · '):c.scene.entries.map(e=>`${armLabel(e.dir)}${entryCount(c.scene,e.dir)>1?' ('+laneLabel(e.dir,e.lane).toLowerCase()+')':''}: ${s.queues[temporalQueueIndex(e.dir,e.lane)].join(', ')||'—'}`).join(' · ')+(c.scene.layout==='cross'?c.scene.arms.filter(d=>c.arrivals.some(a=>temporalCrossing(a)&&a.dir===d)).map(d=>` · Paso ${armLabel(d)}: ${s.queues[8+d].join(', ')||'—'}`).join(''):'');
-        el('temporal-status').textContent=`Pendientes de llegar: ${c.arrivals.filter(a=>a.at>s.time).length} · En cola: ${s.queues.flat().length} · ${c.kinematics?'En maniobra':'En movimiento'}: ${s.active.length} · Han pasado: ${s.completed.length}. ${s.note}`;
+        el('temporal-status').textContent=`Pendientes de llegar: ${c.arrivals.filter(a=>a.at>s.time).length} · En cola: ${s.queues.flat().length} · ${c.kinematics?'En maniobra':'En movimiento'}: ${s.active.length} · Han pasado: ${s.completed.length}.${c.roundMode==='sector'&&s.active.some(p=>p.end<=s.time)?' Detenidos en la glorieta: '+s.active.filter(p=>p.end<=s.time).map(p=>p.id).join(', ')+'.':''} ${s.note}`;
         el('temporal-velocities').textContent='Velocidad actual (u/s): '+[...s.active.map(p=>`${p.id}: ${passageSpeedAt(p,s.time).toFixed(1)}`),...s.queues.flat().map(id=>`${id}: ${(s.approaches?.[id]?approachPosition(s.approaches[id],s.time).speed:0).toFixed(1)}`)].join(' · ');
-        el('temporal-lane-history').hidden=!c.arrivals.some(a=>a.changeTo!==undefined);
-        el('temporal-lane-history').textContent=(s.laneShifts??[]).map(x=>`${x.id}: ${laneLabel(x.dir,x.from)} → ${laneLabel(x.dir,x.to)} · ${x.start}–${x.end} s${s.time<x.end?' (en curso)':''}`).join(' · ')||'Sin cambios de carril realizados.';
+        el('temporal-lane-history').hidden=c.roundMode!=='sector'&&!c.arrivals.some(a=>a.changeTo!==undefined);
+        el('temporal-history-heading').textContent=el('temporal-lane-history').hidden?'Maniobras terminadas':'Cambios de carril y maniobras';
+        el('temporal-lane-history').textContent=c.roundMode==='sector'?(s.roundShifts??[]).map(x=>`${x.id}: ${x.direction==='inward'?'Exterior → Interior':'Interior → Exterior'} · Acceso ${x.sector+1} · ${x.start}–${x.end} s${s.time<x.end?' (en curso)':''}`).join(' · ')||'Sin cambios de carril realizados.':(s.laneShifts??[]).map(x=>`${x.id}: ${laneLabel(x.dir,x.from)} → ${laneLabel(x.dir,x.to)} · ${x.start}–${x.end} s${s.time<x.end?' (en curso)':''}`).join(' · ')||'Sin cambios de carril realizados.';
         el('temporal-history').textContent=s.completed.map(p=>`${p.id}: ${p.start}–${p.end} s (${c.kinematics?'hasta autorización':'espera'}: ${p.start-c.arrivals.find(a=>a.id===p.id)!.at} s)`).join(' · ')||'Todavía no ha terminado ninguna maniobra.';
-        el('temporal-waiting').textContent=s.queues.flat().map(id=>`${id}: ${s.time-c.arrivals.find(a=>a.id===id)!.at} s · ${c.kinematics&&s.approaches?.[id]&&approachPosition(s.approaches[id],s.time).speed>0?'Avanza en la cola':s.waiting[id]??'En cola'}`).join('\n')||'No hay vehículos esperando.';
-        el('temporal-phase').textContent=c.scene.layout==='corridor'?allCorridorConditions[temporalScene(c,s).corridor!.condition]:c.scene.layout==='round'?(c.scene.laneCount===2?'Glorieta · recorridos exterior e interior':'Glorieta · carril exterior'):c.signalMode==='fixed'?'Señalización fija':c.signalMode==='custom'?`Fase ${s.phase+1}/${c.phases?.length??0} · ${s.clearanceSince!==null?'Despeje (todos en rojo)':(c.phases?.[s.phase]?.green??[]).map(g=>armLabel(g.dir)+' · '+laneLabel(g.dir,g.lane)).join(', ')+' en verde'}`:s.clearanceSince!==null?'Despeje (todos en rojo)':`Verde: ${c.signalMode==='sequential'?DIRNAME[c.scene.arms[s.phase]]:s.phase===0?'Norte y sur':'Este y oeste'}`;
+        el('temporal-waiting').textContent=[...s.queues.flat(),...s.active.filter(p=>p.round&&p.end<=s.time).map(p=>p.id)].map(id=>`${id}: ${s.time-(s.active.find(p=>p.id===id&&p.round)?.end??c.arrivals.find(a=>a.id===id)!.at)} s · ${c.kinematics&&s.approaches?.[id]&&approachPosition(s.approaches[id],s.time).speed>0?'Avanza en la cola':s.waiting[id]??'En cola'}`).join('\n')||'No hay vehículos esperando.';
+        el('temporal-phase').textContent=c.scene.layout==='corridor'?allCorridorConditions[temporalScene(c,s).corridor!.condition]:c.scene.layout==='round'?(c.scene.laneCount===2?(c.roundMode==='sector'?'Glorieta · reservas por sectores':'Glorieta · recorridos exterior e interior'):'Glorieta · carril exterior'):c.signalMode==='fixed'?'Señalización fija':c.signalMode==='custom'?`Fase ${s.phase+1}/${c.phases?.length??0} · ${s.clearanceSince!==null?'Despeje (todos en rojo)':(c.phases?.[s.phase]?.green??[]).map(g=>armLabel(g.dir)+' · '+laneLabel(g.dir,g.lane)).join(', ')+' en verde'}`:s.clearanceSince!==null?'Despeje (todos en rojo)':`Verde: ${c.signalMode==='sequential'?DIRNAME[c.scene.arms[s.phase]]:s.phase===0?'Norte y sur':'Este y oeste'}`;
         const error=validateTemporal(c);el('temporal-error').textContent=error??'';
         const finished=!!state&&(temporalFinished(c,state)||state.time>=300||state.stalled);
         if(finished)pause();
@@ -128,6 +130,15 @@ export function startTemporalEditor(importStatic:(raw:string)=>void, onOpen:()=>
         c=temporalRoundDefault();c.scene=createExercise('round',[0,1,2,3,4,5],2);
         c.arrivals=c.arrivals.map((a,i)=>({...a,exit:(a.dir+3)%6,...(i%2===0?{ringLane:'inner' as const}:{})}));
         el('temporal-source').textContent='Ejemplo independiente: glorieta de dos carriles. El recorrido interior requiere al menos tres sectores; se entra y sale por el exterior.';settings();renderRows();reset();
+    };
+    el('temporal-example-round-sector').onclick=()=>{
+        c=temporalRoundSectorDefault();el('temporal-source').textContent='Ejemplo: C espera dentro de la glorieta hasta que puede volver al carril exterior.';settings();renderRows();reset();
+    };
+    select('temporal-round-mode').onchange=()=>{
+        if(select('temporal-round-mode').value==='sector'){
+            c.roundMode='sector';c.kinematics??={acceleration:20,braking:30};
+        }else delete c.roundMode;
+        settings();reset();
     };
     el('temporal-example-corridor').onclick=()=>{c=temporalCorridorDefault();el('temporal-source').textContent='Ejemplo independiente de obras con circulación alterna.';settings();renderRows();reset();};
     input('temporal-corridor-open').onchange=()=>{const v=input('temporal-corridor-open').value;if(v==='')delete c.corridorOpenAt;else c.corridorOpenAt=Number(v);reset();};

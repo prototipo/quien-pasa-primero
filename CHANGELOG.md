@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.8.15
+
+- Ocupación inicial configurable dentro de cruces y de sectores del recorrido en glorietas; prioridad del tráfico existente y validación de reservas iniciales.
+- Encuentros en estrechamientos: vehículo que entró primero y retroceso de dos participantes opuestos cuando el modelo estático determina la prioridad. Si no puede determinarla, no se autoriza el movimiento.
+- Posición previa al inicio visible, motivos de espera y registro de retroceso en el editor integrado. Conversión de situaciones estáticas compatibles sin perder la ocupación inicial.
+- Formato temporal v12, tres ejemplos, pruebas de reproducción, geometrías, prioridad, esquemas y navegador; compatibilidad con los formatos anteriores.
+
 ## 0.8.14
 
 - Modo temporal opcional de reservas parciales por sectores para glorietas de dos carriles.

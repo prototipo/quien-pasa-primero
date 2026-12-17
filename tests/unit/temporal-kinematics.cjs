@@ -49,7 +49,7 @@ const cases=[T.temporalDefault(),T.temporalUsersDefault(),T.temporalRoundDefault
 // each leg, and the original full-trajectory reservation no longer applies.
 for(const file of fs.readdirSync('content/examples').filter(x=>x.startsWith('temporal')&&!x.includes('kinematics'))){
   const example=T.importTemporal(fs.readFileSync('content/examples/'+file,'utf8')).config;
-  if(example.roundMode!=='sector')cases.push(example);
+  if(example.roundMode!=='sector'&&!example.arrivals.some(a=>a.initial!==undefined))cases.push(example);
 }
 let seed=887;const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
 for(let i=0;i<8;i++){const scene=createExercise('cross',[0,1,2,3],i%2?2:1);cases.push({...T.temporalDefault(),scene,signalMode:'sequential',arrivals:Array.from({length:6},(_,j)=>{const e=scene.entries[Math.floor(rng()*scene.entries.length)];return {id:'ABCDEF'[j],dir:e.dir,lane:e.lane,turn:e.turns[Math.floor(rng()*e.turns.length)],at:Math.floor(rng()*15)};})});}

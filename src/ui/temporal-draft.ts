@@ -11,20 +11,24 @@ export function validateTemporalDraft(c:TemporalConfig):string|null {
 }
 export function fromStatic(source:NetworkExercise):{config:TemporalConfig;note:string} {
     const scene=structuredClone(source);scene.vehicles=[];
+    const clearing=source.sequence?.type==='clearing'?source.sequence.vehicle:undefined;if(clearing)delete scene.sequence;
     const arrivals:Arrival[]=source.vehicles.map(v=>{
         const parts=v.movementId.split('-');
         const common={id:v.id,at:0,...(v.kind?{kind:v.kind}:{})};
-        if(source.layout==='corridor')return {...common,dir:Number(v.movementId.at(-1))*2,turn:'straight'};
+        if(source.layout==='corridor'){
+            const role=Number(v.movementId.at(-1)),condition=source.corridor!.condition;
+            return {...common,dir:role*2,turn:'straight',...(condition===`first${role}`||condition==='unknown'?{initial:0}:{})};
+        }
         if(source.layout==='round'){
-            if(!/^round-\d+-enter$/.test(v.movementId))throw Error('La simulación temporal aún no admite participantes inicialmente dentro de la glorieta.');
+            if(!/^round-\d+-enter$/.test(v.movementId))throw Error('La maniobra local no determina un recorrido completo. Configura la posición inicial y la salida en el editor temporal.');
             const dir=Number(parts[1]);return {...common,dir,turn:'right',exit:(dir+scene.arms.length-1)%scene.arms.length};
         }
         if(!/^move-\d+-\d+-(straight|right|left)$/.test(v.movementId)&&!/^crossing-\d+$/.test(v.movementId))throw Error('Trayectoria no admitida en simulación temporal.');
-        return {...common,dir:Number(parts[1]),lane:parts[0]==='crossing'?0:Number(parts[2]),turn:parts[0]==='crossing'?'straight':parts[3] as Turn};
+        return {...common,dir:Number(parts[1]),lane:parts[0]==='crossing'?0:Number(parts[2]),turn:parts[0]==='crossing'?'straight':parts[3] as Turn,...(v.id===clearing?{initial:0}:{})};
     });
-    const config:TemporalConfig={...temporalDefault(),scene,arrivals};
+    const config:TemporalConfig={...temporalDefault(),scene,arrivals,...(arrivals.some(a=>a.initial!==undefined)?{kinematics:{acceleration:20,braking:30}}:{})};
     const error=validateTemporalDraft(config);if(error)throw Error(error);
-    return {config,note:source.layout==='round'&&arrivals.length?'Llegadas en t = 0. La vista estática no especifica la salida de la glorieta: se propone la salida anterior a la entrada. Revisa cada recorrido.':'Participantes y señales del escenario actual; llegadas iniciales en t = 0.'};
+    return {config,note:arrivals.some(a=>a.initial!==undefined)?'Se conserva la ocupación inicial indicada por la situación estática; se activa aceleración y frenado.':source.layout==='round'&&arrivals.length?'Llegadas en t = 0. La vista estática no especifica la salida de la glorieta: se propone la salida anterior a la entrada. Revisa cada recorrido.':'Participantes y señales del escenario actual; llegadas iniciales en t = 0.'};
 }
 /** Changes to infrastructure never rewrite or drop arrivals, phases or restrictions. */
 export function withInfrastructure(c:TemporalConfig, source:NetworkExercise):TemporalConfig {
@@ -36,6 +40,7 @@ export function withInfrastructure(c:TemporalConfig, source:NetworkExercise):Tem
 
 /** A static snapshot is offered only when all arrivals are present at t=0 and the static model can represent them. */
 export function staticSnapshot(c:TemporalConfig):NetworkExercise {
+    if(c.arrivals.some(a=>a.initial!==undefined))throw Error('Hay participantes inicialmente dentro. Conserva el borrador temporal para no perder sus posiciones y recorridos.');
     if(c.arrivals.some(a=>a.at!==0))throw Error('Hay llegadas posteriores a t = 0. No existe una única situación estática equivalente.');
     if(c.arrivals.some(a=>a.changeTo!==undefined))throw Error('Hay cambios de carril programados. No existe una única situación estática equivalente.');
     if(c.signalMode!=='fixed'||c.downstream||c.corridorOpenAt!==undefined)throw Error('La regulación o las retenciones dependen del tiempo. No se pueden representar como un único ejercicio estático equivalente.');

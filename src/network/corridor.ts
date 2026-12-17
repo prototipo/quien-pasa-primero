@@ -35,7 +35,7 @@ export const corridorKinds: Kind[] = ['car','truck','moto'];
 export function createCorridor(condition: CorridorCondition = 'first0', orientation = 0): NetworkExercise {
     return {schemaVersion:1,layout:'corridor',arms:[0,2],laneCount:1,entries:[],vehicles:[],corridor:{condition,orientation}};
 }
-export function buildCorridor(s: NetworkExercise): NetworkScene {
+export function buildCorridor(s: NetworkExercise, fullApproaches=false): NetworkScene {
     const {condition,orientation}=s.corridor!;
     const network: NetworkScene['network']={schemaVersion:1,nodes:[],lanes:[],movements:[]};
     const p=(a:Point):Point=>{const [x,y]=rotate([...a],orientation);return [x,y];};
@@ -61,7 +61,7 @@ export function buildCorridor(s: NetworkExercise): NetworkScene {
             outgoing=[[-22,100],[-22,205]];
         } else {
             const z=role===0?1:-1;
-            const inside=condition===`first${role}`||condition==='unknown';
+            const inside=!fullApproaches&&(condition===`first${role}`||condition==='unknown');
             incoming=inside?[[0,-63*z],[0,-12*z]]:[[-22*z,-205*z],[-22*z,-115*z]];
             path=inside?[[0,-12*z],...smooth([0,70*z],[-22*z,115*z])]:[...smooth([-22*z,-115*z],[0,-70*z]),...smooth([0,70*z],[-22*z,115*z])];
             outgoing=[[-22*z,115*z],[-22*z,205*z]];

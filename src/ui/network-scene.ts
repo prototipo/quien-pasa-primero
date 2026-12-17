@@ -6,7 +6,7 @@ import { officerSymbol } from "./officer-symbol";
 import { specialVehicleSymbol, pedestrianSymbol } from "./vehicle-symbols";
 import { DIRNAME, KINDS, kind, crossing } from '../domain/constants';
 import type { Sign, Light, Kind } from '../domain/types';
-import type { Point, RoadLane, Movement } from '../network/types';
+import type { Point, RoadLane, Movement, RoadNetwork } from '../network/types';
 const colors = ['#246bd7', '#dc524b', '#e6a51a', '#8957c6', '#087f79', '#b45586'];
 const line = (pts: Point[]) => pts.map(p => p.map(x => x.toFixed(2)).join(',')).join(' ');
 function signal(x: number, y: number, sign: Sign, light: Light, dx: number, dy: number, entryIndex: number) {
@@ -43,8 +43,8 @@ export function poseAt(path: Point[], progress: number) {
     const a=path[i], b=path[i+1], t=target/lengths[i], x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
     return {x,y,angle:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI-90};
 }
-export function drawing(s: NetworkExercise, overlay: boolean, order: string[], legacy=false, legacyDrop=false, backgroundOnly=false) {
-    const { network } = buildExercise(s), moves = new Map(network.movements.map(m => [m.id, m])), lanes = new Map(network.lanes.map(l => [l.id, l]));
+export function drawing(s: NetworkExercise, overlay: boolean, order: string[], legacy=false, legacyDrop=false, backgroundOnly=false, networkOverride?:RoadNetwork) {
+    const network = networkOverride??buildExercise(s).network, moves = new Map(network.movements.map(m => [m.id, m])), lanes = new Map(network.lanes.map(l => [l.id, l]));
     const prefix=legacy?'legacy':'network';
     let out = `<svg viewBox="-255 -235 510 470" role="group" aria-label="Red de carriles y trayectorias"><defs><marker id="${prefix}-arrow" markerWidth="5" markerHeight="5" refX="5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#f5f4e3"/></marker></defs><rect x="-255" y="-235" width="510" height="470" fill="#b8cdb2"/>`;
     let signalLayer='';

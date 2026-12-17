@@ -73,3 +73,17 @@ for s in sector_cases:
     invalid=json.loads(json.dumps(s));del invalid['config']['kinematics'];assert not validator.is_valid(invalid)
     invalid=json.loads(json.dumps(s));invalid['config']['scene']['laneCount']=1;assert not validator.is_valid(invalid)
 print(f'Sector temporal JSON Schema: {len(sector_cases)} snapshots conform; legacy and invalid modes rejected')
+
+# Version 12 includes explicitly positioned occupants, never derived trajectories.
+initial_code="""const T=require('./.build/network/temporal');const {createCorridor}=require('./.build/network/corridor');const cases=[];const first=T.temporalReverseDefault();first.scene=createCorridor('first0');delete first.arrivals[1].initial;const full=T.temporalInitialRoundDefault();delete full.roundMode;for(const c of [T.temporalInitialCrossDefault(),T.temporalInitialRoundDefault(),T.temporalReverseDefault(),first,full]){let s=T.initialTemporal(c);cases.push(JSON.parse(T.exportTemporal(c,null)));while(!T.temporalFinished(c,s)&&s.time<300&&!s.stalled){s=T.stepTemporal(c,s);cases.push(JSON.parse(T.exportTemporal(c,s)));}}console.log(JSON.stringify(cases));"""
+initial_cases=json.loads(subprocess.check_output(['node','-e',initial_code],cwd=root))
+for s in initial_cases:
+    validator.validate(s)
+    assert not validator.is_valid({**s,'schemaVersion':7})
+    invalid=json.loads(json.dumps(s));del invalid['config']['kinematics'];assert not validator.is_valid(invalid)
+    invalid=json.loads(json.dumps(s))
+    for a in invalid['config']['arrivals']:a.pop('initial',None)
+    assert not validator.is_valid(invalid)
+    invalid=json.loads(json.dumps(s));next(a for a in invalid['config']['arrivals'] if 'initial' in a)['at']=1
+    assert not validator.is_valid(invalid)
+print(f'Initial temporal JSON Schema: {len(initial_cases)} snapshots conform; legacy and invalid occupancy rejected')

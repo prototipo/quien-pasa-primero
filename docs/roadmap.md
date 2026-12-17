@@ -34,7 +34,7 @@
 - v0.8.18: seguimiento y frenado reactivo en aproximaciones e incorporaciones seguras a huecos en la cola de destino; el comportamiento durante maniobras autorizadas conserva el perfil anterior.
 - v0.8.19: información contextual y ayudas debajo del área de trabajo, sin desplazar el dibujo; errores junto a la acción.
 - v0.8.20: fases exclusivas de pasos de peatones y ciclistas, grupo de ciclistas inicialmente en un cruce sin señales. Peatón sin paso señalizado, fases simultáneas y servicios urgentes con señales quedan pendientes de reglas explícitas.
-- v0.8.21 (prevista): decisiones dinámicas de cambio de carril en glorietas y vueltas adicionales.
+- v0.8.21: modo opcional de decisiones dinámicas de cambio de carril en glorietas y vueltas adicionales con reservas por sectores.
 - v0.8.22 (prevista): tramos especiales y situaciones de encuentro más amplias.
 - v0.8.23 (prevista): generación de escenarios temporales y niveles de complejidad.
 - v0.8.24 (prevista): revisión del editor temporal.

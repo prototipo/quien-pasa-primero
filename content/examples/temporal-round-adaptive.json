@@ -1,0 +1,128 @@
+{
+  "format": "qpp-temporal",
+  "schemaVersion": 17,
+  "config": {
+    "scene": {
+      "schemaVersion": 1,
+      "layout": "round",
+      "arms": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "laneCount": 2,
+      "entries": [
+        {
+          "dir": 0,
+          "lane": 0,
+          "sign": "yield",
+          "light": "none",
+          "turns": [
+            "right"
+          ]
+        },
+        {
+          "dir": 1,
+          "lane": 0,
+          "sign": "yield",
+          "light": "none",
+          "turns": [
+            "right"
+          ]
+        },
+        {
+          "dir": 2,
+          "lane": 0,
+          "sign": "yield",
+          "light": "none",
+          "turns": [
+            "right"
+          ]
+        },
+        {
+          "dir": 3,
+          "lane": 0,
+          "sign": "yield",
+          "light": "none",
+          "turns": [
+            "right"
+          ]
+        },
+        {
+          "dir": 4,
+          "lane": 0,
+          "sign": "yield",
+          "light": "none",
+          "turns": [
+            "right"
+          ]
+        },
+        {
+          "dir": 5,
+          "lane": 0,
+          "sign": "yield",
+          "light": "none",
+          "turns": [
+            "right"
+          ]
+        }
+      ],
+      "vehicles": []
+    },
+    "arrivals": [
+      {
+        "id": "A",
+        "dir": 0,
+        "exit": 3,
+        "turn": "right",
+        "at": 0,
+        "ringLane": "inner"
+      },
+      {
+        "id": "B",
+        "dir": 4,
+        "exit": 1,
+        "turn": "right",
+        "at": 0
+      },
+      {
+        "id": "C",
+        "dir": 2,
+        "exit": 5,
+        "turn": "right",
+        "at": 2,
+        "ringLane": "inner"
+      },
+      {
+        "id": "D",
+        "dir": 0,
+        "exit": 5,
+        "turn": "right",
+        "at": 5
+      }
+    ],
+    "speed": 40,
+    "greenSeconds": 8,
+    "signalMode": "fixed",
+    "roundMode": "adaptive",
+    "kinematics": {
+      "acceleration": 20,
+      "braking": 30
+    },
+    "downstream": {
+      "holdSeconds": 4,
+      "capacity": 1,
+      "blocks": [
+        {
+          "dir": 3,
+          "from": 0,
+          "until": 20
+        }
+      ]
+    }
+  },
+  "time": -1
+}

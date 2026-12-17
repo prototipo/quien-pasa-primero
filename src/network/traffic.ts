@@ -6,7 +6,7 @@ import { kind } from '../domain/constants';
 import {
     solveTemporalPhaseHeads,arrivalLane,arrivalMovement,approachPosition,approachMoving,reactiveFollowing,reactiveMergeBlockers,crossPath,currentLaneShift,downstreamCapacity,downstreamOccupancy,downstreamWait,
     effectiveArrival,gapFor,hasFutureGreen,makePassage,passageSpeed,passageProgress,ready,remainingRoundPath,reservedShift,roundPathsConflict,
-    roundSectorReservation,roundTemporalLegs,roundTemporalPath,shiftPending,temporalCrossing,temporalExit,temporalFinished,
+    adaptiveRoundChoices,adaptiveEntryBlockers,roundSectorReservation,roundTemporalLegs,roundTemporalPath,shiftPending,temporalCrossing,temporalExit,temporalFinished,
     temporalHeadDistance,temporalMixedConflict,temporalNetwork,temporalQueueIndex,temporalScene,
     type Arrival,type Passage,type TemporalConfig,type TemporalState
 } from './temporal';
@@ -130,6 +130,22 @@ export function analyzeTraffic(c:TemporalConfig,s:TemporalState,net:RoadNetwork=
             const blockers=s.active.filter(p=>mixed||!c.legacyInitialReservation&&byId.get(p.id)!.initial!==undefined?temporalMixedConflict(c,passage,p):movementConflict(m,moves.get(p.movementId)!,40)!=='none');
             if(blockers.length){add(a.id,'path',blockers.map(p=>p.id),Math.min(...blockers.map(p=>p.end)));continue;}
             add(a.id,result.stops.includes(h.id)?'stop':'other');
+        }
+    }else if(c.scene.layout==='round'&&c.roundMode==='adaptive'){
+        for(const p of s.active.filter(p=>p.end<=s.time)){
+            const a=byId.get(p.id)!,choices=adaptiveRoundChoices(c,s,a,p);
+            if(choices.some(ch=>!ch.blockers.length&&!ch.downstream)){add(a.id,'other');continue;}
+            if(choices[0].downstream&&downstream(a,choices[0].passage))continue;
+            // Alternative reservations are sufficient, not cumulative. Only
+            // common blockers are definite vehicle-to-vehicle dependencies.
+            const common=choices[0].blockers.filter(id=>choices.every(ch=>ch.blockers.includes(id)));
+            add(a.id,'sector',common);
+        }
+        for(const h of heads){
+            const a=h.a;if(!ready(c,s,a)){add(a.id,'approach');continue;}
+            if(s.active.length>=c.scene.arms.length-1){add(a.id,'sector',s.active.map(p=>p.id));continue;}
+            const blockers=adaptiveEntryBlockers(c,s,a,roundTemporalLegs(c,a)[0].path);
+            add(a.id,blockers.length?'sector':c.scene.entries.find(e=>e.dir===a.dir)?.sign==='stop'?'stop':'other',blockers);
         }
     }else if(c.scene.layout==='round'){
         const sector=c.roundMode==='sector';

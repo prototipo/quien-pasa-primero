@@ -148,3 +148,30 @@ group=next(s for s in special_cases if s['config']['arrivals'][0].get('kind')=='
 for mutate in (lambda x: x['config']['arrivals'][0].pop('initial'),lambda x: x['config']['arrivals'][0].update(at=1),lambda x: x['config']['scene']['entries'][0].update(light='green'),lambda x: x['config']['arrivals'][1].update(kind='group',initial=0)):
     invalid=deepcopy(group);mutate(invalid);assert not validator.is_valid(invalid)
 print(f'Special temporal participants JSON Schema: {len(special_cases)} v16 snapshots conform; incompatible permissions, groups and downgrades rejected')
+
+# Version 17: adaptive roundabouts support initial occupancy and reactive approach.
+adaptive_cases=[]
+for name in ['temporal-round-adaptive','temporal-round-detour']:
+    snapshot=json.loads((root/'content/examples'/f'{name}.json').read_text(encoding='utf-8'))
+    for t in [-1,0,12,33,90]:
+        case=json.loads(json.dumps(snapshot))
+        case['time']=t
+        Draft202012Validator(temporal_schema).validate(case)
+        adaptive_cases.append(case)
+validator=Draft202012Validator(temporal_schema)
+sample=adaptive_cases[-1]
+reactive=json.loads(json.dumps(sample))
+reactive['config']['kinematics']['following']='reactive'
+validator.validate(reactive)
+for version in (11,12,14,15,16):
+    case=json.loads(json.dumps(sample))
+    case['schemaVersion']=version
+    assert not validator.is_valid(case)
+for field,value in [('roundMode','sector'),('kinematics',None)]:
+    case=json.loads(json.dumps(sample))
+    case['config'][field]=value
+    assert not validator.is_valid(case)
+case=json.loads(json.dumps(sample))
+case['config']['scene']['laneCount']=1
+assert not validator.is_valid(case)
+print(f'Adaptive roundabout v17 JSON Schema: {len(adaptive_cases)+1} snapshots conform; invalid modes and downgrades rejected')

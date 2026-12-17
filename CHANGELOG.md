@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.8.21
+
+- Circulación adaptativa en glorietas de dos carriles: los cambios de carril se reconsideran en cada sector, con posibilidad de continuar por el mismo carril o dar otra vuelta si la salida no está disponible.
+- Historial de decisiones, dos ejemplos adicionales, diagnóstico de reservas alternativas y formato temporal v17; se preservan los modos de recorrido completo y por sectores predefinidos.
+
 ## 0.8.20
 
 - Fases exclusivas para pasos señalizados de peatones y ciclistas en programas semafóricos personalizados, con indicadores de autorización por acceso, despeje completo y diagnóstico de ausencia de verde.

@@ -1,0 +1,175 @@
+{
+  "format": "qpp-temporal",
+  "schemaVersion": 16,
+  "config": {
+    "scene": {
+      "schemaVersion": 1,
+      "layout": "cross",
+      "arms": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "laneCount": 2,
+      "entries": [
+        {
+          "dir": 0,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right"
+          ]
+        },
+        {
+          "dir": 0,
+          "lane": 1,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "left"
+          ]
+        },
+        {
+          "dir": 1,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        },
+        {
+          "dir": 2,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right"
+          ]
+        },
+        {
+          "dir": 2,
+          "lane": 1,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "left"
+          ]
+        },
+        {
+          "dir": 3,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        }
+      ],
+      "vehicles": [],
+      "lanesByArm": [
+        2,
+        1,
+        2,
+        1
+      ]
+    },
+    "arrivals": [
+      {
+        "id": "A",
+        "dir": 0,
+        "lane": 0,
+        "turn": "straight",
+        "at": 0
+      },
+      {
+        "id": "B",
+        "dir": 0,
+        "turn": "straight",
+        "at": 0,
+        "kind": "ped"
+      },
+      {
+        "id": "C",
+        "dir": 1,
+        "turn": "straight",
+        "at": 0,
+        "kind": "cycle"
+      },
+      {
+        "id": "D",
+        "dir": 1,
+        "turn": "straight",
+        "at": 1
+      },
+      {
+        "id": "E",
+        "dir": 0,
+        "turn": "straight",
+        "at": 4,
+        "kind": "ped"
+      }
+    ],
+    "speed": 40,
+    "greenSeconds": 8,
+    "signalMode": "custom",
+    "phases": [
+      {
+        "green": [
+          {
+            "dir": 0,
+            "lane": 0
+          },
+          {
+            "dir": 0,
+            "lane": 1
+          },
+          {
+            "dir": 2,
+            "lane": 0
+          },
+          {
+            "dir": 2,
+            "lane": 1
+          }
+        ],
+        "greenSeconds": 6,
+        "clearanceSeconds": 2
+      },
+      {
+        "green": [],
+        "walk": [
+          0,
+          1
+        ],
+        "greenSeconds": 6,
+        "clearanceSeconds": 3
+      },
+      {
+        "green": [
+          {
+            "dir": 1,
+            "lane": 0
+          },
+          {
+            "dir": 3,
+            "lane": 0
+          }
+        ],
+        "greenSeconds": 8,
+        "clearanceSeconds": 2
+      }
+    ]
+  },
+  "time": -1
+}

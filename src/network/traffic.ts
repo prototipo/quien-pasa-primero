@@ -1,10 +1,10 @@
-import { solveTemporalHeads, type NetworkExercise } from './configurable';
+import { type NetworkExercise } from './configurable';
 import { solveCorridor, corridorMovement } from './corridor';
 import { movementConflict } from './geometry';
 import type { RoadNetwork } from './types';
 import { kind } from '../domain/constants';
 import {
-    arrivalLane,arrivalMovement,approachPosition,approachMoving,reactiveFollowing,reactiveMergeBlockers,crossPath,currentLaneShift,downstreamCapacity,downstreamOccupancy,downstreamWait,
+    solveTemporalPhaseHeads,arrivalLane,arrivalMovement,approachPosition,approachMoving,reactiveFollowing,reactiveMergeBlockers,crossPath,currentLaneShift,downstreamCapacity,downstreamOccupancy,downstreamWait,
     effectiveArrival,gapFor,hasFutureGreen,makePassage,passageSpeed,passageProgress,ready,remainingRoundPath,reservedShift,roundPathsConflict,
     roundSectorReservation,roundTemporalLegs,roundTemporalPath,shiftPending,temporalCrossing,temporalExit,temporalFinished,
     temporalHeadDistance,temporalMixedConflict,temporalNetwork,temporalQueueIndex,temporalScene,
@@ -104,7 +104,7 @@ export function analyzeTraffic(c:TemporalConfig,s:TemporalState,net:RoadNetwork=
         const scene:NetworkExercise=temporalScene(c,s);
         const candidates=heads.filter(h=>!shiftPending(h.a,s)&&!reservedShift(s,h.a.dir));
         scene.vehicles=candidates.map(h=>({id:h.id,movementId:arrivalMovement(h.a),kind:kind(h.a)}));
-        const result=solveTemporalHeads(scene),actual=new Map(candidates.map(h=>[h.id,h.a.id])),moves=new Map(net.movements.map(m=>[m.id,m]));
+        const result=solveTemporalPhaseHeads(c,s,scene),actual=new Map(candidates.map(h=>[h.id,h.a.id])),moves=new Map(net.movements.map(m=>[m.id,m]));
         for(const h of heads){
             const a=h.a,shift=currentLaneShift(s,a.id)??reservedShift(s,a.dir);
             if(shift){add(a.id,'lane-shift',[shift.id],shift.end);continue;}

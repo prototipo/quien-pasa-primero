@@ -1,5 +1,6 @@
 import { validateExercise, type NetworkExercise } from '../network/configurable';
 import { temporalDefault, validateTemporal, arrivalMovement, narrowEncounter, type Arrival, type TemporalConfig } from '../network/temporal';
+import { kind } from '../domain/constants';
 import type { Turn } from '../domain/types';
 
 /** Validate an empty editable draft without adding an actual participant. */
@@ -24,7 +25,7 @@ export function fromStatic(source:NetworkExercise):{config:TemporalConfig;note:s
             const dir=Number(parts[1]);return {...common,dir,turn:'right',exit:(dir+scene.arms.length-1)%scene.arms.length};
         }
         if(!/^move-\d+-\d+-(straight|right|left)$/.test(v.movementId)&&!/^crossing-\d+$/.test(v.movementId))throw Error('Trayectoria no admitida en simulación temporal.');
-        return {...common,dir:Number(parts[1]),lane:parts[0]==='crossing'?0:Number(parts[2]),turn:parts[0]==='crossing'?'straight':parts[3] as Turn,...(v.id===clearing?{initial:0}:{})};
+        return {...common,dir:Number(parts[1]),lane:parts[0]==='crossing'?0:Number(parts[2]),turn:parts[0]==='crossing'?'straight':parts[3] as Turn,...(v.id===clearing||kind(v)==='group'?{initial:0}:{})};
     });
     const config:TemporalConfig={...temporalDefault(),scene,arrivals,...(arrivals.some(a=>a.initial!==undefined)?{kinematics:{acceleration:20,braking:30}}:{})};
     const error=validateTemporalDraft(config);if(error)throw Error(error);
@@ -51,7 +52,7 @@ export function staticSnapshot(c:TemporalConfig):NetworkExercise {
         const invalid=validateTemporal(c);if(invalid)throw Error(invalid);
         if(scene.layout==='cross'){
             if(initial.length!==1)throw Error('El editor estático no representa varios vehículos inicialmente dentro.');
-            scene.sequence={type:'clearing',vehicle:initial[0].id};
+            if(kind(initial[0])!=='group')scene.sequence={type:'clearing',vehicle:initial[0].id};
         }
         // Corridor conditions already encode the initial encounter. A
         // clearing sequence is reconstructed only if the static validator

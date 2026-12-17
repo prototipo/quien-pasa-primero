@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.8.20
+
+- Fases exclusivas para pasos señalizados de peatones y ciclistas en programas semafóricos personalizados, con indicadores de autorización por acceso, despeje completo y diagnóstico de ausencia de verde.
+- Grupo de ciclistas inicialmente dentro de un cruce de un carril sin señales: se conserva la unidad hasta finalizar el recorrido; importación y proyección estática de configuraciones compatibles.
+- Formato temporal v16, dos ejemplos adicionales y pruebas de reservas, fases, validación, recuperación, comparación histórica e interfaz. Se mantienen los límites de los demás participantes especiales.
+
 ## 0.8.19
 
 - Información de configuraciones especiales, contexto de los escenarios y mensajes informativos al final del editor, antes del aviso general.

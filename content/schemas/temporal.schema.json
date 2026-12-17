@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "QPP temporal simulation (v1–v15)",
+  "title": "QPP temporal simulation (v1–v16)",
   "oneOf": [
     {
       "type": "object",
@@ -2657,6 +2657,16 @@
               }
             }
           }
+        }
+      ]
+    },
+    {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/walkPhases"
+        },
+        {
+          "$ref": "#/$defs/initialGroup"
         }
       ]
     }
@@ -8765,6 +8775,677 @@
           }
         }
       ]
+    },
+    "walkPhases": {
+      "type": "object",
+      "required": [
+        "format",
+        "schemaVersion",
+        "config",
+        "time"
+      ],
+      "properties": {
+        "format": {
+          "$ref": "#/$defs/customPhases/properties/format"
+        },
+        "time": {
+          "$ref": "#/$defs/customPhases/properties/time"
+        },
+        "config": {
+          "type": "object",
+          "required": [
+            "scene",
+            "arrivals",
+            "speed",
+            "greenSeconds",
+            "signalMode",
+            "phases"
+          ],
+          "properties": {
+            "scene": {
+              "$ref": "#/$defs/customPhases/properties/config/properties/scene"
+            },
+            "arrivals": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "dir",
+                  "turn",
+                  "at"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/customPhases/properties/config/properties/arrivals/items/properties/id"
+                  },
+                  "dir": {
+                    "$ref": "#/$defs/customPhases/properties/config/properties/arrivals/items/properties/dir"
+                  },
+                  "turn": {
+                    "$ref": "#/$defs/customPhases/properties/config/properties/arrivals/items/properties/turn"
+                  },
+                  "at": {
+                    "$ref": "#/$defs/customPhases/properties/config/properties/arrivals/items/properties/at"
+                  },
+                  "lane": {
+                    "$ref": "#/$defs/customPhases/properties/config/properties/arrivals/items/properties/lane"
+                  },
+                  "exit": {
+                    "$ref": "#/$defs/customPhases/properties/config/properties/arrivals/items/properties/exit"
+                  },
+                  "ringLane": {
+                    "$ref": "#/$defs/customPhases/properties/config/properties/arrivals/items/properties/ringLane"
+                  },
+                  "kind": {
+                    "enum": [
+                      "car",
+                      "moto",
+                      "truck",
+                      "ambulance",
+                      "bike",
+                      "ped",
+                      "cycle"
+                    ]
+                  },
+                  "initial": {
+                    "const": 0
+                  }
+                },
+                "allOf": [
+                  {
+                    "not": {
+                      "required": [
+                        "ringLane"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "kind"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "ped",
+                            "cycle",
+                            "tram"
+                          ]
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "turn": {
+                          "const": "straight"
+                        },
+                        "lane": {
+                          "const": 0
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "initial"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "at": {
+                          "const": 0
+                        },
+                        "kind": {
+                          "enum": [
+                            "car",
+                            "moto",
+                            "truck",
+                            "ambulance"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "changeTo"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "exit"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "speed": {
+              "$ref": "#/$defs/customPhases/properties/config/properties/speed"
+            },
+            "greenSeconds": {
+              "$ref": "#/$defs/customPhases/properties/config/properties/greenSeconds"
+            },
+            "signalMode": {
+              "const": "custom"
+            },
+            "kinematics": {
+              "$ref": "#/$defs/customPhases/properties/config/properties/kinematics"
+            },
+            "downstream": {
+              "$ref": "#/$defs/customPhases/properties/config/properties/downstream"
+            },
+            "phases": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "required": [
+                  "green",
+                  "greenSeconds",
+                  "clearanceSeconds"
+                ],
+                "properties": {
+                  "green": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 8,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/customPhases/properties/config/properties/phases/items/properties/green/items"
+                    }
+                  },
+                  "greenSeconds": {
+                    "$ref": "#/$defs/customPhases/properties/config/properties/phases/items/properties/greenSeconds"
+                  },
+                  "clearanceSeconds": {
+                    "$ref": "#/$defs/customPhases/properties/config/properties/phases/items/properties/clearanceSeconds"
+                  },
+                  "walk": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    }
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "required": [
+                        "walk"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "green": {
+                          "maxItems": 0
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "green": {
+                          "minItems": 1
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "contains": {
+                "required": [
+                  "walk"
+                ]
+              }
+            }
+          },
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "roundMode"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "arrivals": {
+                    "contains": {
+                      "required": [
+                        "initial"
+                      ]
+                    }
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "kinematics"
+                ]
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "corridorOpenAt"
+                ]
+              }
+            }
+          ]
+        },
+        "schemaVersion": {
+          "const": 16
+        }
+      },
+      "allOf": [
+        {
+          "properties": {
+            "config": {
+              "properties": {
+                "scene": {
+                  "properties": {
+                    "layout": {
+                      "const": "cross"
+                    },
+                    "arms": {
+                      "maxItems": 4,
+                      "items": {
+                        "maximum": 3
+                      }
+                    },
+                    "entries": {
+                      "items": {
+                        "properties": {
+                          "dir": {
+                            "maximum": 3
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "arrivals": {
+                  "items": {
+                    "not": {
+                      "required": [
+                        "exit"
+                      ]
+                    },
+                    "properties": {
+                      "dir": {
+                        "maximum": 3
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "initialGroup": {
+      "type": "object",
+      "required": [
+        "format",
+        "schemaVersion",
+        "config",
+        "time"
+      ],
+      "properties": {
+        "format": {
+          "$ref": "#/$defs/initialCross/properties/format"
+        },
+        "time": {
+          "$ref": "#/$defs/initialCross/properties/time"
+        },
+        "config": {
+          "type": "object",
+          "required": [
+            "scene",
+            "arrivals",
+            "speed",
+            "greenSeconds",
+            "signalMode",
+            "kinematics"
+          ],
+          "properties": {
+            "scene": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/initialCross/properties/config/properties/scene"
+                },
+                {
+                  "properties": {
+                    "laneCount": {
+                      "const": 1
+                    },
+                    "entries": {
+                      "items": {
+                        "properties": {
+                          "light": {
+                            "const": "none"
+                          },
+                          "sign": {
+                            "const": "none"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "arrivals": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "dir",
+                  "turn",
+                  "at"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/initialCross/properties/config/properties/arrivals/items/properties/id"
+                  },
+                  "dir": {
+                    "$ref": "#/$defs/initialCross/properties/config/properties/arrivals/items/properties/dir"
+                  },
+                  "turn": {
+                    "$ref": "#/$defs/initialCross/properties/config/properties/arrivals/items/properties/turn"
+                  },
+                  "at": {
+                    "$ref": "#/$defs/initialCross/properties/config/properties/arrivals/items/properties/at"
+                  },
+                  "lane": {
+                    "$ref": "#/$defs/initialCross/properties/config/properties/arrivals/items/properties/lane"
+                  },
+                  "exit": {
+                    "$ref": "#/$defs/initialCross/properties/config/properties/arrivals/items/properties/exit"
+                  },
+                  "ringLane": {
+                    "$ref": "#/$defs/initialCross/properties/config/properties/arrivals/items/properties/ringLane"
+                  },
+                  "kind": {
+                    "enum": [
+                      "car",
+                      "moto",
+                      "group"
+                    ]
+                  },
+                  "changeTo": {
+                    "$ref": "#/$defs/initialCross/properties/config/properties/arrivals/items/properties/changeTo"
+                  },
+                  "initial": {
+                    "$ref": "#/$defs/initialCross/properties/config/properties/arrivals/items/properties/initial"
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "required": [
+                        "kind"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "group"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "initial"
+                      ],
+                      "properties": {
+                        "at": {
+                          "const": 0
+                        },
+                        "turn": {
+                          "const": "straight"
+                        },
+                        "lane": {
+                          "const": 0
+                        }
+                      }
+                    },
+                    "else": {
+                      "not": {
+                        "required": [
+                          "initial"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "changeTo"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "exit"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "ringLane"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "contains": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "group"
+                  }
+                }
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            "speed": {
+              "$ref": "#/$defs/initialCross/properties/config/properties/speed"
+            },
+            "greenSeconds": {
+              "$ref": "#/$defs/initialCross/properties/config/properties/greenSeconds"
+            },
+            "signalMode": {
+              "const": "fixed"
+            },
+            "kinematics": {
+              "$ref": "#/$defs/initialCross/properties/config/properties/kinematics"
+            },
+            "downstream": {
+              "$ref": "#/$defs/initialCross/properties/config/properties/downstream"
+            },
+            "phases": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "required": [
+                  "green",
+                  "greenSeconds",
+                  "clearanceSeconds"
+                ],
+                "properties": {
+                  "green": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "dir",
+                        "lane"
+                      ],
+                      "properties": {
+                        "dir": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3
+                        },
+                        "lane": {
+                          "enum": [
+                            0,
+                            1
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "greenSeconds": {
+                    "type": "integer",
+                    "minimum": 3,
+                    "maximum": 60
+                  },
+                  "clearanceSeconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  }
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "phases"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "downstream"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "roundMode"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "corridorOpenAt"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "schemaVersion": {
+          "const": 16
+        }
+      },
+      "allOf": [
+        {
+          "properties": {
+            "config": {
+              "properties": {
+                "scene": {
+                  "properties": {
+                    "layout": {
+                      "const": "cross"
+                    },
+                    "arms": {
+                      "maxItems": 4,
+                      "items": {
+                        "maximum": 3
+                      }
+                    },
+                    "entries": {
+                      "items": {
+                        "properties": {
+                          "dir": {
+                            "maximum": 3
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "arrivals": {
+                  "items": {
+                    "not": {
+                      "required": [
+                        "exit"
+                      ]
+                    },
+                    "properties": {
+                      "dir": {
+                        "maximum": 3
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schemaVersion": {
+            "maximum": 15
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "config": {
+            "properties": {
+              "phases": {
+                "items": {
+                  "not": {
+                    "required": [
+                      "walk"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

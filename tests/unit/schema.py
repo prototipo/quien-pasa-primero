@@ -126,3 +126,25 @@ bad=deepcopy(following_cases[0]);bad['config']['kinematics']['following']='unkno
 bad=deepcopy(following_cases[0]);bad['schemaVersion']=7;assert not validator.is_valid(bad)
 bad=deepcopy(following_cases[21]);bad['schemaVersion']=14;assert not validator.is_valid(bad)
 print(f'Reactive following temporal JSON Schema: {len(following_cases)} snapshots conform, invalid model and downgrade rejected')
+
+# v16: separate signal permissions for transverse participants and one
+# initially crossing group. Reject downgrades and incompatible phase shapes.
+special_code="""const T=require('./.build/network/temporal');const cases=[];const a=T.temporalWalkDefault(),b=T.temporalGroupDefault(),c=T.temporalWalkDefault();c.kinematics={acceleration:20,braking:30,following:'reactive'};c.downstream={capacity:2,holdSeconds:3,blocks:[]};c.arrivals[0].initial=0;for(const x of [a,b,c]){let s=T.initialTemporal(x);cases.push(JSON.parse(T.exportTemporal(x,null)));for(let i=0;i<35&&!T.temporalFinished(x,s)&&!s.stalled;i++){s=T.stepTemporal(x,s);cases.push(JSON.parse(T.exportTemporal(x,s)));}}console.log(JSON.stringify(cases));"""
+special_cases=json.loads(subprocess.check_output(['node','-e',special_code],cwd=root))
+for s in special_cases:
+    assert s['schemaVersion']==16
+    validator.validate(s)
+    for v in (6,9,13,14,15):
+        assert not validator.is_valid({**s,'schemaVersion':v})
+walk=deepcopy(special_cases[0])
+p=walk['config']['phases'][1]
+p['green']=[{'dir':0,'lane':0}]
+assert not validator.is_valid(walk)
+walk=deepcopy(special_cases[0]);walk['config']['phases'][1]['walk']=[]
+assert not validator.is_valid(walk)
+walk=deepcopy(special_cases[0]);walk['config']['phases'][1]['walk']=[1,1]
+assert not validator.is_valid(walk)
+group=next(s for s in special_cases if s['config']['arrivals'][0].get('kind')=='group')
+for mutate in (lambda x: x['config']['arrivals'][0].pop('initial'),lambda x: x['config']['arrivals'][0].update(at=1),lambda x: x['config']['scene']['entries'][0].update(light='green'),lambda x: x['config']['arrivals'][1].update(kind='group',initial=0)):
+    invalid=deepcopy(group);mutate(invalid);assert not validator.is_valid(invalid)
+print(f'Special temporal participants JSON Schema: {len(special_cases)} v16 snapshots conform; incompatible permissions, groups and downgrades rejected')

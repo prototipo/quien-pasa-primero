@@ -16,7 +16,7 @@ function run(c,finish=true){
   }
   const last=states.at(-1);assert.equal(T.temporalFinished(c,last),finish);assert.equal(JSON.stringify(c),input);
   assert.deepEqual(T.importTemporal(T.exportTemporal(c,last)).state,last);
-  const old=JSON.parse(T.exportTemporal(c,last));assert.equal(old.schemaVersion,12);old.schemaVersion=7;assert.throws(()=>T.importTemporal(JSON.stringify(old)));cases++;
+  const old=JSON.parse(T.exportTemporal(c,last));assert.equal(old.schemaVersion,c.scene.layout==='cross'?13:12);old.schemaVersion=7;assert.throws(()=>T.importTemporal(JSON.stringify(old)));cases++;
   return {last,states};
 }
 for(const [name,example] of [['initial-cross',T.temporalInitialCrossDefault],['initial-round',T.temporalInitialRoundDefault],['reverse',T.temporalReverseDefault]]){
@@ -59,10 +59,10 @@ for(let orientation=0;orientation<4;orientation++)for(const role of [0,1]){
  const c=T.temporalReverseDefault();c.scene=createCorridor('first'+role,orientation);delete c.arrivals[1-role].initial;
  const {last}=run(c);assert.equal(last.completed[0].id,'AB'[role]);assert.equal(last.reversal,undefined);
  const source=structuredClone(c.scene);source.vehicles=c.arrivals.map(a=>({id:a.id,movementId:'corridor-'+a.dir/2,kind:a.kind}));
- const converted=fromStatic(source).config;assert.equal(converted.arrivals[role].initial,0);assert.throws(()=>staticSnapshot(converted));
+ const converted=fromStatic(source).config;assert.equal(converted.arrivals[role].initial,0);assert.deepEqual(staticSnapshot(converted),source);
 }
 const source=createExercise('cross');source.vehicles=[{id:'A',movementId:'move-0-0-straight'},{id:'B',movementId:'move-1-0-straight'}];source.sequence={type:'clearing',vehicle:'A'};
-const converted=fromStatic(source).config;assert.equal(converted.arrivals[0].initial,0);assert.equal(converted.scene.sequence,undefined);assert.throws(()=>staticSnapshot(converted));
+const converted=fromStatic(source).config;assert.equal(converted.arrivals[0].initial,0);assert.equal(converted.scene.sequence,undefined);assert.deepEqual(staticSnapshot(converted),source);
 for(const change of [c=>delete c.arrivals[0].initial,c=>c.arrivals[1].dir=0,c=>c.arrivals.push({...c.arrivals[0],id:'C'}),c=>c.scene=createCorridor('railClosed')]){
  const c=T.temporalReverseDefault();change(c);assert.ok(T.validateTemporal(c));
 }

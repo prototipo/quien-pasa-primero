@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.8.16
+
+- Reservas coherentes entre ocupación inicial y admisión de vehículos en cruces: se comprueba la trayectoria pendiente, sin bloquear un tramo anterior al inicio del reloj.
+- Formato temporal v13 para cruces con ocupación inicial y regla de reserva actualizada; los archivos v12 mantienen la reproducción original hasta reiniciar.
+- Dos ejemplos combinados: cruce con ocupación, cambio de carril, fases y retenciones; glorieta por sectores con ocupación y salida retenida.
+- Proyección a estático de situaciones iniciales representables (despeje y estrechamiento), conservando el borrador temporal; rechazo explícito cuando no hay equivalencia. Aviso al alcanzar el horizonte de simulación.
+- Auditoría combinada de 272 configuraciones válidas y 43 023 estados, siete configuraciones iniciales inválidas rechazadas en la batería de cruces y 25 instantes de la versión anterior reproducidos exactamente.
+
 ## 0.8.15
 
 - Ocupación inicial configurable dentro de cruces y de sectores del recorrido en glorietas; prioridad del tráfico existente y validación de reservas iniciales.

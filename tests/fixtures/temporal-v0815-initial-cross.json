@@ -1,0 +1,489 @@
+[
+  {
+    "raw": {
+      "format": "qpp-temporal",
+      "schemaVersion": 12,
+      "config": {
+        "scene": {
+          "schemaVersion": 1,
+          "layout": "cross",
+          "arms": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "laneCount": 1,
+          "entries": [
+            {
+              "dir": 0,
+              "lane": 0,
+              "sign": "none",
+              "light": "red",
+              "turns": [
+                "straight",
+                "right",
+                "left"
+              ]
+            },
+            {
+              "dir": 1,
+              "lane": 0,
+              "sign": "none",
+              "light": "green",
+              "turns": [
+                "straight",
+                "right",
+                "left"
+              ]
+            },
+            {
+              "dir": 2,
+              "lane": 0,
+              "sign": "none",
+              "light": "red",
+              "turns": [
+                "straight",
+                "right",
+                "left"
+              ]
+            },
+            {
+              "dir": 3,
+              "lane": 0,
+              "sign": "none",
+              "light": "green",
+              "turns": [
+                "straight",
+                "right",
+                "left"
+              ]
+            }
+          ],
+          "vehicles": []
+        },
+        "arrivals": [
+          {
+            "id": "A",
+            "dir": 0,
+            "turn": "straight",
+            "at": 0,
+            "initial": 0
+          },
+          {
+            "id": "B",
+            "dir": 1,
+            "turn": "straight",
+            "at": 0
+          },
+          {
+            "id": "C",
+            "dir": 3,
+            "turn": "straight",
+            "at": 2
+          }
+        ],
+        "speed": 40,
+        "greenSeconds": 8,
+        "signalMode": "fixed",
+        "kinematics": {
+          "acceleration": 20,
+          "braking": 30
+        }
+      },
+      "time": -1
+    },
+    "expected": [
+      {
+        "time": 0,
+        "sha256": "1e26d00aec8b60d8a814c15553851aa8392edfa0db97d83c6a0bd248ea7e6120"
+      },
+      {
+        "time": 3,
+        "sha256": "cf9db2a732688ca1ae3fd2a7399305b64d2fe355fe18140eba3df91c1981979b"
+      },
+      {
+        "time": 6,
+        "sha256": "2dc91c1e3342b4b21cb2130a111e3e35bad654b3c2b48f85eb03f58d7d42caef"
+      },
+      {
+        "time": 9,
+        "sha256": "50e6615bf0cabf2e85abbbfe979b117f7d890975f1cb030d5d03065616845b93"
+      },
+      {
+        "time": 12,
+        "sha256": "5246c211c9032be0c891a1bed29dc49ca6624d466fa1c3335a3ef71f7b3a88bf"
+      }
+    ]
+  },
+  {
+    "raw": {
+      "format": "qpp-temporal",
+      "schemaVersion": 12,
+      "config": {
+        "scene": {
+          "schemaVersion": 1,
+          "layout": "cross",
+          "arms": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "laneCount": 2,
+          "entries": [
+            {
+              "dir": 0,
+              "lane": 0,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "right"
+              ]
+            },
+            {
+              "dir": 0,
+              "lane": 1,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "left"
+              ]
+            },
+            {
+              "dir": 1,
+              "lane": 0,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "right"
+              ]
+            },
+            {
+              "dir": 1,
+              "lane": 1,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "left"
+              ]
+            },
+            {
+              "dir": 2,
+              "lane": 0,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "right"
+              ]
+            },
+            {
+              "dir": 2,
+              "lane": 1,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "left"
+              ]
+            },
+            {
+              "dir": 3,
+              "lane": 0,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "right"
+              ]
+            },
+            {
+              "dir": 3,
+              "lane": 1,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "left"
+              ]
+            }
+          ],
+          "vehicles": []
+        },
+        "arrivals": [
+          {
+            "id": "A",
+            "dir": 0,
+            "lane": 0,
+            "turn": "straight",
+            "at": 0,
+            "initial": 0
+          },
+          {
+            "id": "B",
+            "dir": 1,
+            "lane": 0,
+            "turn": "straight",
+            "at": 0
+          }
+        ],
+        "speed": 20,
+        "greenSeconds": 8,
+        "signalMode": "fixed",
+        "kinematics": {
+          "acceleration": 40,
+          "braking": 40
+        }
+      },
+      "time": -1
+    },
+    "expected": [
+      {
+        "time": 0,
+        "sha256": "4e8ba33e875e0e8af620d52ffb75765874621a421947893a5f64961a162024e2"
+      },
+      {
+        "time": 3,
+        "sha256": "d5c77721153411054ac5544573870f771d8f59f3c6b8c2e176c62e012ad8c44f"
+      },
+      {
+        "time": 6,
+        "sha256": "346202f93fa067bb5a37bafb0f439ded3a4e931997ec717efb32470debf9e727"
+      },
+      {
+        "time": 9,
+        "sha256": "be9c7bd0a9832ee2d3caca950b71764fa35cf9919d2eee71d7e0ab7ef57e12af"
+      },
+      {
+        "time": 12,
+        "sha256": "d4b0854de6737dbe0367b5a840e25e26a2f6417b8f7c90e120aa26a99883d70a"
+      },
+      {
+        "time": 15,
+        "sha256": "4ad2cec88b8d57396bf83a5ffeb9991c38cfe46910d77ebd3b6c3e61efeb030e"
+      },
+      {
+        "time": 18,
+        "sha256": "2a1c4886077c7763d69251064f641511bd6067668034d3950eb9a560b64fac8e"
+      },
+      {
+        "time": 19,
+        "sha256": "139d44899fc7a7f6cf6da7a5042417592665462529971e3e3c40f75ab05fd857"
+      }
+    ]
+  },
+  {
+    "raw": {
+      "format": "qpp-temporal",
+      "schemaVersion": 12,
+      "config": {
+        "scene": {
+          "schemaVersion": 1,
+          "layout": "cross",
+          "arms": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "laneCount": 2,
+          "entries": [
+            {
+              "dir": 0,
+              "lane": 0,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "right"
+              ]
+            },
+            {
+              "dir": 0,
+              "lane": 1,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "left"
+              ]
+            },
+            {
+              "dir": 1,
+              "lane": 0,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "right"
+              ]
+            },
+            {
+              "dir": 1,
+              "lane": 1,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "left"
+              ]
+            },
+            {
+              "dir": 2,
+              "lane": 0,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "right"
+              ]
+            },
+            {
+              "dir": 2,
+              "lane": 1,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "left"
+              ]
+            },
+            {
+              "dir": 3,
+              "lane": 0,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "right"
+              ]
+            },
+            {
+              "dir": 3,
+              "lane": 1,
+              "sign": "none",
+              "light": "none",
+              "turns": [
+                "straight",
+                "left"
+              ]
+            }
+          ],
+          "vehicles": []
+        },
+        "arrivals": [
+          {
+            "id": "A",
+            "dir": 0,
+            "lane": 0,
+            "turn": "straight",
+            "at": 0,
+            "initial": 0
+          },
+          {
+            "id": "B",
+            "dir": 1,
+            "lane": 0,
+            "turn": "straight",
+            "at": 0
+          }
+        ],
+        "speed": 20,
+        "greenSeconds": 8,
+        "signalMode": "custom",
+        "kinematics": {
+          "acceleration": 40,
+          "braking": 40
+        },
+        "phases": [
+          {
+            "green": [
+              {
+                "dir": 1,
+                "lane": 0
+              }
+            ],
+            "greenSeconds": 8,
+            "clearanceSeconds": 2
+          },
+          {
+            "green": [
+              {
+                "dir": 0,
+                "lane": 0
+              }
+            ],
+            "greenSeconds": 4,
+            "clearanceSeconds": 1
+          }
+        ],
+        "downstream": {
+          "holdSeconds": 2,
+          "blocks": [
+            {
+              "dir": 3,
+              "from": 12,
+              "until": 20
+            }
+          ]
+        }
+      },
+      "time": -1
+    },
+    "expected": [
+      {
+        "time": 0,
+        "sha256": "4e8ba33e875e0e8af620d52ffb75765874621a421947893a5f64961a162024e2"
+      },
+      {
+        "time": 3,
+        "sha256": "d5c77721153411054ac5544573870f771d8f59f3c6b8c2e176c62e012ad8c44f"
+      },
+      {
+        "time": 6,
+        "sha256": "ef2b63535fc32840cfe9908297a5cef449056c59fca6ede6ec6fd46f12e5ad97"
+      },
+      {
+        "time": 9,
+        "sha256": "35fa0e825256251a0e4baf3d1e533b96494b784d0bbeff89ba0e71b0f0d7a56f"
+      },
+      {
+        "time": 12,
+        "sha256": "dc0e81ae4950c230f4e6944539ab7f53b1398d7766c8656a357d230c836753db"
+      },
+      {
+        "time": 15,
+        "sha256": "6089ce650df8cc8887e612e3c142035a58ccc884bbe0bd6d20b279c6a9d421ec"
+      },
+      {
+        "time": 18,
+        "sha256": "fc96628ab04ee81329424cee8d96626d8e78ac4e27f37d8b755ea4d839720bb4"
+      },
+      {
+        "time": 21,
+        "sha256": "2a48dd6b7ea8e1287b35e313b591a9021d4d2b609e50fbecaaa374f46bc757d3"
+      },
+      {
+        "time": 24,
+        "sha256": "b2e114401e9dcf3598948b61a793fe812001154ceccebc1db1f58805d4e75516"
+      },
+      {
+        "time": 27,
+        "sha256": "faebecfd90920d05a883b3f8bea1188ec525746d78984537da112a1fac3b1c73"
+      },
+      {
+        "time": 30,
+        "sha256": "f2302e134df7f6f5b53ff256250df8f5cd9e4384b1c6ce01e2d79f0984c9f555"
+      },
+      {
+        "time": 32,
+        "sha256": "6abe40ce8b2ff4c86ea5a47713328f6c2e42405de661021b7d588ac50e59c691"
+      }
+    ]
+  }
+]

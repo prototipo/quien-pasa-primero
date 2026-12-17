@@ -1,6 +1,6 @@
 {
   "format": "qpp-temporal",
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "config": {
     "scene": {
       "schemaVersion": 1,

@@ -1,0 +1,181 @@
+{
+  "format": "qpp-temporal",
+  "schemaVersion": 13,
+  "config": {
+    "scene": {
+      "schemaVersion": 1,
+      "layout": "cross",
+      "arms": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "laneCount": 2,
+      "entries": [
+        {
+          "dir": 0,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right"
+          ]
+        },
+        {
+          "dir": 0,
+          "lane": 1,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "left"
+          ]
+        },
+        {
+          "dir": 1,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right"
+          ]
+        },
+        {
+          "dir": 1,
+          "lane": 1,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "left"
+          ]
+        },
+        {
+          "dir": 2,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right"
+          ]
+        },
+        {
+          "dir": 2,
+          "lane": 1,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "left"
+          ]
+        },
+        {
+          "dir": 3,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right"
+          ]
+        },
+        {
+          "dir": 3,
+          "lane": 1,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "left"
+          ]
+        }
+      ],
+      "vehicles": []
+    },
+    "arrivals": [
+      {
+        "id": "A",
+        "dir": 0,
+        "lane": 0,
+        "turn": "straight",
+        "at": 0,
+        "initial": 0
+      },
+      {
+        "id": "B",
+        "dir": 1,
+        "lane": 1,
+        "changeTo": 0,
+        "turn": "right",
+        "at": 0
+      },
+      {
+        "id": "C",
+        "dir": 0,
+        "lane": 1,
+        "turn": "left",
+        "at": 0
+      },
+      {
+        "id": "D",
+        "dir": 1,
+        "lane": 0,
+        "turn": "straight",
+        "at": 3
+      }
+    ],
+    "speed": 30,
+    "greenSeconds": 8,
+    "signalMode": "custom",
+    "kinematics": {
+      "acceleration": 20,
+      "braking": 30
+    },
+    "phases": [
+      {
+        "green": [
+          {
+            "dir": 1,
+            "lane": 0
+          }
+        ],
+        "greenSeconds": 12,
+        "clearanceSeconds": 2
+      },
+      {
+        "green": [
+          {
+            "dir": 0,
+            "lane": 0
+          },
+          {
+            "dir": 0,
+            "lane": 1
+          }
+        ],
+        "greenSeconds": 10,
+        "clearanceSeconds": 3
+      }
+    ],
+    "downstream": {
+      "holdSeconds": 5,
+      "blocks": [
+        {
+          "dir": 2,
+          "from": 12,
+          "until": 20
+        },
+        {
+          "dir": 0,
+          "from": 0,
+          "until": 44
+        }
+      ]
+    }
+  },
+  "time": -1
+}

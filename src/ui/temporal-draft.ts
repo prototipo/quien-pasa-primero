@@ -1,5 +1,5 @@
 import { validateExercise, type NetworkExercise } from '../network/configurable';
-import { temporalDefault, validateTemporal, arrivalMovement, type Arrival, type TemporalConfig } from '../network/temporal';
+import { temporalDefault, validateTemporal, arrivalMovement, narrowEncounter, type Arrival, type TemporalConfig } from '../network/temporal';
 import type { Turn } from '../domain/types';
 
 /** Validate an empty editable draft without adding an actual participant. */
@@ -38,14 +38,24 @@ export function withInfrastructure(c:TemporalConfig, source:NetworkExercise):Tem
     const next={...structuredClone(c),scene};const error=validateTemporalDraft(next);if(error)throw Error(error);return next;
 }
 
-/** A static snapshot is offered only when all arrivals are present at t=0 and the static model can represent them. */
+/** A static snapshot reconstructs a representable starting situation, never the running clock. */
 export function staticSnapshot(c:TemporalConfig):NetworkExercise {
-    if(c.arrivals.some(a=>a.initial!==undefined))throw Error('Hay participantes inicialmente dentro. Conserva el borrador temporal para no perder sus posiciones y recorridos.');
     if(c.arrivals.some(a=>a.at!==0))throw Error('Hay llegadas posteriores a t = 0. No existe una única situación estática equivalente.');
     if(c.arrivals.some(a=>a.changeTo!==undefined))throw Error('Hay cambios de carril programados. No existe una única situación estática equivalente.');
     if(c.signalMode!=='fixed'||c.downstream||c.corridorOpenAt!==undefined)throw Error('La regulación o las retenciones dependen del tiempo. No se pueden representar como un único ejercicio estático equivalente.');
     if(c.scene.layout==='round')throw Error('Los recorridos completos de glorieta no tienen una representación estática equivalente.');
     const scene=structuredClone(c.scene);
     scene.vehicles=c.arrivals.map(a=>({id:a.id,movementId:scene.layout==='corridor'?`corridor-${a.dir/2}`:arrivalMovement(a),...(a.kind?{kind:a.kind}:{})}));
-    const error=validateExercise(scene);if(error)throw Error(error);return scene;
+    const initial=c.arrivals.filter(a=>a.initial!==undefined);
+    if(initial.length||narrowEncounter(c)){
+        const invalid=validateTemporal(c);if(invalid)throw Error(invalid);
+        if(scene.layout==='cross'){
+            if(initial.length!==1)throw Error('El editor estático no representa varios vehículos inicialmente dentro.');
+            scene.sequence={type:'clearing',vehicle:initial[0].id};
+        }
+        // Corridor conditions already encode the initial encounter. A
+        // clearing sequence is reconstructed only if the static validator
+        // recognizes it; never project an arbitrary position onto a queue.
+    }
+    const error=validateExercise(scene);if(error)throw Error(initial.length?'La ocupación inicial no tiene un equivalente estático: '+error:error);return scene;
 }

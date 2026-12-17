@@ -3,6 +3,8 @@ const T=require('../../.build/network/temporal');
 const {createExercise,solveExercise}=require('../../.build/network/configurable');
 const {createCorridor}=require('../../.build/network/corridor');
 const {fromStatic,staticSnapshot}=require('../../.build/ui/temporal-draft');
+const {analyzeTraffic}=require('../../.build/network/traffic');
+const incomplete={stalled:{},horizon:{}};
 let checked=0,finished=0,stalled=0,horizon=0,ticks=0;
 function run(c,{replay=false}={}){
   assert.equal(T.validateTemporal(c),null);const input=JSON.stringify(c),states=[];
@@ -57,6 +59,10 @@ function run(c,{replay=false}={}){
   }
   assert.equal(JSON.stringify(c),input);assert.deepEqual(T.importTemporal(T.exportTemporal(c,s)).state,s);
   checked++;if(T.temporalFinished(c,s))finished++;else if(s.stalled)stalled++;else horizon++;
+  if(!T.temporalFinished(c,s)){
+    const d=analyzeTraffic(c,s),group=incomplete[s.stalled?'stalled':'horizon'];
+    for(const k of new Set([...d.cycles.map(x=>'cycle:'+x.kind),...d.waits.map(x=>'wait:'+x.kind)]))group[k]=(group[k]??0)+1;
+  }
   return {s,states};
 }
 const cross=T.temporalIntegratedCrossDefault(),round=T.temporalIntegratedRoundDefault();
@@ -130,3 +136,5 @@ for(let i=0;i<48;i++){
   if(!T.validateTemporal(c))run(c);
 }
 console.log({checked,finished,stalled,horizon,ticks,seededCrossValid:valid,seededCrossRejected:rejected});
+
+console.log('Incomplete scenario diagnostics (nonexclusive):',JSON.stringify(incomplete));

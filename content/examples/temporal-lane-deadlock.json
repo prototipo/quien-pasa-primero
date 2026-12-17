@@ -1,0 +1,133 @@
+{
+  "format": "qpp-temporal",
+  "schemaVersion": 10,
+  "config": {
+    "scene": {
+      "schemaVersion": 1,
+      "layout": "cross",
+      "arms": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "laneCount": 2,
+      "entries": [
+        {
+          "dir": 0,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right"
+          ]
+        },
+        {
+          "dir": 0,
+          "lane": 1,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "left"
+          ]
+        },
+        {
+          "dir": 1,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right"
+          ]
+        },
+        {
+          "dir": 1,
+          "lane": 1,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "left"
+          ]
+        },
+        {
+          "dir": 2,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right"
+          ]
+        },
+        {
+          "dir": 2,
+          "lane": 1,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "left"
+          ]
+        },
+        {
+          "dir": 3,
+          "lane": 0,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "right"
+          ]
+        },
+        {
+          "dir": 3,
+          "lane": 1,
+          "sign": "none",
+          "light": "none",
+          "turns": [
+            "straight",
+            "left"
+          ]
+        }
+      ],
+      "vehicles": []
+    },
+    "arrivals": [
+      {
+        "id": "A",
+        "dir": 0,
+        "lane": 0,
+        "changeTo": 1,
+        "turn": "left",
+        "at": 0
+      },
+      {
+        "id": "B",
+        "dir": 0,
+        "lane": 1,
+        "changeTo": 0,
+        "turn": "right",
+        "at": 0
+      },
+      {
+        "id": "C",
+        "dir": 2,
+        "lane": 0,
+        "turn": "straight",
+        "at": 3
+      }
+    ],
+    "speed": 40,
+    "greenSeconds": 8,
+    "signalMode": "fixed",
+    "kinematics": {
+      "acceleration": 20,
+      "braking": 30
+    }
+  },
+  "time": -1
+}

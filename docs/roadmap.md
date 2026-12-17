@@ -30,7 +30,7 @@
 - v0.8.14: cambios de carril en glorietas de dos carriles con ocupación y reservas por sectores; itinerarios predefinidos y espera por hueco.
 - v0.8.15: ocupación inicial en cruces, glorietas y estrechamientos; marcha atrás acotada a encuentros opuestos de dos vehículos.
 - v0.8.16: integración de ocupación inicial, fases, retenciones, cambios de carril y equivalencias estáticas; eliminación de reservas del tramo anterior al reloj.
-- v0.8.17 (prevista): bloqueos, congestión, propagación de colas y recuperación.
+- v0.8.17: capacidad de salidas, colas locales, diagnóstico de ciclos de espera y liberación programada; la propagación entre intersecciones enlazadas queda pendiente.
 - v0.8.18 (prevista): comportamiento de los vehículos, seguimiento, frenado reactivo e incorporaciones.
 - v0.8.19 (prevista): participantes especiales.
 - v0.8.20 (prevista): decisiones dinámicas de cambio de carril en glorietas y vueltas adicionales.

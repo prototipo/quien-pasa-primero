@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.8.17
+
+- Capacidad de uno a cuatro huecos por salida, compartidos entre carriles; reservas y retenciones coherentes con la ocupación inicial.
+- Diagnóstico de ciclos de espera por prioridad, cambios de carril y sectores, diferenciados de prioridades indeterminadas y esperas con liberación programada.
+- Indicadores de ocupación, cola fuera del dibujo, máximos de cola y vehículo·segundos en cola.
+- Formato temporal v14, compatible con la combinación de fases, cambios de carril, glorietas y ocupación inicial. Se conserva la reproducción de formatos anteriores.
+- Dos nuevos ejemplos y pruebas de capacidad, diagnóstico, recuperación, importación y navegador.
+
 ## 0.8.16
 
 - Reservas coherentes entre ocupación inicial y admisión de vehículos en cruces: se comprueba la trayectoria pendiente, sin bloquear un tramo anterior al inicio del reloj.

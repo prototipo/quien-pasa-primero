@@ -97,3 +97,19 @@ for s in initial_cases:
     if s['config']['scene']['layout']!='cross':
         assert not validator.is_valid({**s,'schemaVersion':13})
 print(f'Updated initial cross schema: {len(latest)} v13 snapshots; v12-compatible layout and geometry checks OK')
+
+# v14 capacity composes with fixed/custom green, lane requests, both round
+# modes and initial occupancy. Stored states remain derived from the clock.
+capacity_code="""const T=require('./.build/network/temporal');const cases=[];for(const c of [T.temporalCongestionDefault(),T.temporalDownstreamDefault(),T.temporalCustomDefault(),T.temporalLaneDeadlockDefault(),T.temporalIntegratedCrossDefault(),T.temporalRoundDefault(),T.temporalRoundSectorDefault(),T.temporalIntegratedRoundDefault()]){c.downstream={...(c.downstream??{holdSeconds:8,blocks:[]}),capacity:2};let s=T.initialTemporal(c);cases.push(JSON.parse(T.exportTemporal(c,null)));for(let i=0;i<30&&!T.temporalFinished(c,s)&&!s.stalled;i++){s=T.stepTemporal(c,s);cases.push(JSON.parse(T.exportTemporal(c,s)));}}console.log(JSON.stringify(cases));"""
+capacity_cases=json.loads(subprocess.check_output(['node','-e',capacity_code],cwd=root))
+validator=Draft202012Validator(temporal_schema)
+for s in capacity_cases:
+    assert s['schemaVersion']==14
+    validator.validate(s)
+from copy import deepcopy
+for capa in [0,5,1.5,None,'2']:
+    bad=deepcopy(capacity_cases[0]);bad['config']['downstream']['capacity']=capa
+    assert not validator.is_valid(bad)
+bad=deepcopy(capacity_cases[0]);del bad['config']['downstream']['capacity'];assert not validator.is_valid(bad)
+bad=deepcopy(capacity_cases[0]);bad['schemaVersion']=8;assert not validator.is_valid(bad)
+print(f'Capacity temporal JSON Schema: {len(capacity_cases)} snapshots conform, invalid capacity and version rejected')

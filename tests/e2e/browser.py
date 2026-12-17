@@ -67,7 +67,7 @@ with sync_playwright() as p:
         expect(page.locator('#editor-import')).to_have_value('')
     before=page.locator('#network-drawing').inner_html()
     page.locator('#editor-import').set_input_files({'name':'invalid.json','mimeType':'application/json','buffer':b'{broken'})
-    expect(page.locator('#editor-status')).to_contain_text('No se pudo importar')
+    expect(page.locator('#editor-action-error')).to_contain_text('No se pudo importar')
     assert page.locator('#network-drawing').inner_html()==before
     page.locator('[data-mode=random]').click();page.locator('#new').click()
     page.locator('[data-mode=challenge]').click();page.locator('#check').click();page.locator('#next-challenge').click()

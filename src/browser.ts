@@ -1,3 +1,4 @@
+import { showEditorInformation } from './ui/editor-shell';
 import { startTemporalEditor } from './ui/temporal-editor';
 import * as engine from './play-api';
 import { startNetworkEditor } from './ui/network-editor';
@@ -12,7 +13,7 @@ const advanced = startNetworkEditor();
 const temporal=startTemporalEditor(importStatic, activateImported);
 const el=(id:string)=>document.getElementById(id)!;
 const toggle = el('network-open') as HTMLInputElement;
-const status = el('editor-status');
+const status = el('editor-status'), actionError = el('editor-action-error');
 const preset=el('network-preset') as HTMLSelectElement;
 const exportButton=el('network-export') as HTMLButtonElement;
 const staticExport=exportButton.onclick!;
@@ -22,7 +23,7 @@ const group=document.createElement('optgroup');group.label='Simulaciones tempora
 for(const option of Array.from(examples.options).slice(1)){const copy=option.cloneNode(true) as HTMLOptionElement;copy.textContent='Ejemplo '+copy.textContent;group.append(copy);}preset.append(group);
 let view:'static'|'temporal'|'infrastructure'='static', temporalBase:string|null=null, hasTemporal=false;
 let savedStatic:NetworkExercise|null=null;
-function report(message: string, error = false) {status.textContent = message;status.dataset.error = String(error);}
+function report(message: string, error = false) {status.textContent = error ? '' : message;actionError.textContent = error ? message : '';}
 function syncShell(){
     const running=view==='temporal',editing=view==='infrastructure';
     el('editor-static').setAttribute('aria-pressed',String(!running&&!editing));el('network-temporal').setAttribute('aria-pressed',String(running||editing));
@@ -33,7 +34,7 @@ function syncShell(){
     el('network-editor').classList.toggle('infrastructure-only',editing);
     el('editor-mode-description').textContent=editing?'Configuración de la vía y las señales del escenario temporal.':running?'Configura las llegadas y reproduce la circulación.':'Elige una geometría, añade participantes y configura sus señales.';
 }
-function showTemporal(){basic.leavePractice();advanced.suspend();el('legacy-workspace').hidden=true;el('editor-options').hidden=false;el('network-editor').hidden=true;view='temporal';hasTemporal=true;syncShell();temporal.show();preset.value='';document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.mode==='editor');b.setAttribute('aria-pressed',String(b.dataset.mode==='editor'));});}
+function showTemporal(){basic.leavePractice();advanced.suspend();el('legacy-workspace').hidden=true;el('editor-options').hidden=false;el('network-editor').hidden=true;view='temporal';hasTemporal=true;syncShell();temporal.show();showEditorInformation('temporal');preset.value='';document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.mode==='editor');b.setAttribute('aria-pressed',String(b.dataset.mode==='editor'));});}
 function showStatic(){temporal.hide();view='static';advanced.openSimple();syncShell();report('Se conserva el borrador temporal, incluido su reloj.');}
 function restoreStatic(){if(savedStatic){const draft=savedStatic;savedStatic=null;advanced.setInfrastructureOnly(false);advanced.importNetwork(draft);}}
 function activateImported(){restoreStatic();temporalBase=JSON.stringify(advanced.getDraft());showTemporal();}

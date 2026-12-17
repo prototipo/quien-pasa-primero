@@ -44,7 +44,7 @@ with sync_playwright() as p:
                 assert page.locator('#legacy-workspace').is_hidden()
             before=page.locator('#network-drawing').inner_html()
             page.locator('#editor-import').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'{}'})
-            expect(page.locator('#editor-status')).to_contain_text('No se pudo importar')
+            expect(page.locator('#editor-action-error')).to_contain_text('No se pudo importar')
             assert page.locator('#network-drawing').inner_html()==before
         assert not errors,errors;page.close()
     browser.close()

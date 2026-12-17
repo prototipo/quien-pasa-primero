@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.8.19
+
+- Información de configuraciones especiales, contexto de los escenarios y mensajes informativos al final del editor, antes del aviso general.
+- Ayuda estática y temporal agrupada debajo del espacio de trabajo; errores de importación y aplicación conservados junto a la barra de acciones.
+- Texto actualizado sobre migración de geometrías y seguimiento reactivo. Pruebas de estabilidad de la posición del dibujo y los controles en escritorio y móvil. Sin cambios en el motor ni en los formatos JSON.
+
 ## 0.8.18
 
 - Seguimiento reactivo opcional durante la aproximación: actualización por segundo, velocidad continua y envolvente de frenado conservadora.

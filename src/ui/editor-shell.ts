@@ -1,6 +1,13 @@
 /** The network editor has two views of one draft. Legacy templates are explicit compatibility mode. */
 type View = 'classic' | 'random' | 'challenge' | 'basic' | 'network-simple' | 'advanced';
 const el = (id: string) => document.getElementById(id)!;
+export function showEditorInformation(view: 'static' | 'temporal' | null): void {
+    el('editor-information').hidden = view === null;
+    el('editor-information-static').hidden = view !== 'static';
+    el('editor-information-temporal').hidden = view !== 'temporal';
+    el('editor-status').textContent = '';
+    el('editor-action-error').textContent = '';
+}
 export function showEditorView(view: View): void {
     const legacy = view === 'basic', advanced = view === 'advanced', network = advanced || view === 'network-simple';
     const editing = legacy || network;
@@ -16,8 +23,7 @@ export function showEditorView(view: View): void {
     el('editor-mode-note').hidden = !legacy;
     el('editor-mode-note').textContent = legacy ? 'El borrador de compatibilidad es independiente. Puedes trasladarlo a la red si se conservan las decisiones.' : 'Las opciones avanzadas muestran controles adicionales del mismo escenario. No se crea otro borrador.';
     for (const id of ['network-temporal','network-export']) el(id).hidden=legacy;
-    el('editor-status').textContent = '';
-    delete el('editor-status').dataset.error;
+    showEditorInformation(network ? 'static' : null);
     document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(button => {
         const active = button.dataset.mode === (editing ? 'editor' : view);
         button.classList.toggle('active', active);

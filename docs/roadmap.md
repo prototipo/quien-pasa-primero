@@ -32,12 +32,13 @@
 - v0.8.16: integración de ocupación inicial, fases, retenciones, cambios de carril y equivalencias estáticas; eliminación de reservas del tramo anterior al reloj.
 - v0.8.17: capacidad de salidas, colas locales, diagnóstico de ciclos de espera y liberación programada; la propagación entre intersecciones enlazadas queda pendiente.
 - v0.8.18: seguimiento y frenado reactivo en aproximaciones e incorporaciones seguras a huecos en la cola de destino; el comportamiento durante maniobras autorizadas conserva el perfil anterior.
-- v0.8.19 (prevista): participantes especiales.
-- v0.8.20 (prevista): decisiones dinámicas de cambio de carril en glorietas y vueltas adicionales.
-- v0.8.21 (prevista): tramos especiales y situaciones de encuentro más amplias.
-- v0.8.22 (prevista): generación de escenarios temporales y niveles de complejidad.
-- v0.8.23 (prevista): revisión del editor temporal.
-- v0.8.24 (prevista): auditoría de la serie 0.8. La numeración es orientativa; las siguientes versiones pueden dividirse según los resultados.
+- v0.8.19: información contextual y ayudas debajo del área de trabajo, sin desplazar el dibujo; errores junto a la acción.
+- v0.8.20 (prevista): participantes especiales.
+- v0.8.21 (prevista): decisiones dinámicas de cambio de carril en glorietas y vueltas adicionales.
+- v0.8.22 (prevista): tramos especiales y situaciones de encuentro más amplias.
+- v0.8.23 (prevista): generación de escenarios temporales y niveles de complejidad.
+- v0.8.24 (prevista): revisión del editor temporal.
+- v0.8.25 (prevista): auditoría de la serie 0.8. La numeración es orientativa; las siguientes versiones pueden dividirse según los resultados.
 - v0.8.x: ampliar geometrías, participantes, colas, ocupación y transiciones temporales; verificar casos indeterminados.
 - v0.9.0: fases por carril, combinación de señales y aprendizaje por errores.
 - v0.10.x: revisión normativa y situaciones pendientes.

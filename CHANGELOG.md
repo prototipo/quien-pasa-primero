@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.8.18
+
+- Seguimiento reactivo opcional durante la aproximación: actualización por segundo, velocidad continua y envolvente de frenado conservadora.
+- Incorporación a huecos delante, detrás o entre vehículos con separación y margen de frenado; reserva lateral durante dos segundos y orden espacial al finalizar.
+- Indicación de aceleración y frenado en el editor, dos nuevos ejemplos y formato temporal v15. Las maniobras autorizadas conservan el perfil previo.
+- Definiciones de esquema reutilizadas entre versiones; reproducción de 95 estados históricos y nueva batería de pruebas cinemáticas, de integración y navegador.
+
 ## 0.8.17
 
 - Capacidad de uno a cuatro huecos por salida, compartidos entre carriles; reservas y retenciones coherentes con la ocupación inicial.

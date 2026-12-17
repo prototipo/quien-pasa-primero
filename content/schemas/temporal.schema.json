@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "QPP temporal simulation (v1–v14)",
+  "title": "QPP temporal simulation (v1–v15)",
   "oneOf": [
     {
       "type": "object",
@@ -2030,6 +2030,639 @@
       ]
     },
     {
+      "allOf": [
+        {
+          "$ref": "#/$defs/progressiveCross"
+        },
+        {
+          "properties": {
+            "schemaVersion": {
+              "const": 7
+            },
+            "config": {
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "downstream"
+                    ],
+                    "properties": {
+                      "downstream": {
+                        "required": [
+                          "capacity"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kinematics": {
+                      "not": {
+                        "required": [
+                          "following"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/progressiveRound"
+        },
+        {
+          "properties": {
+            "schemaVersion": {
+              "const": 7
+            },
+            "config": {
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "downstream"
+                    ],
+                    "properties": {
+                      "downstream": {
+                        "required": [
+                          "capacity"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kinematics": {
+                      "not": {
+                        "required": [
+                          "following"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/progressiveCorridor"
+        },
+        {
+          "properties": {
+            "schemaVersion": {
+              "const": 7
+            },
+            "config": {
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "downstream"
+                    ],
+                    "properties": {
+                      "downstream": {
+                        "required": [
+                          "capacity"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kinematics": {
+                      "not": {
+                        "required": [
+                          "following"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/downstreamCross"
+        },
+        {
+          "properties": {
+            "schemaVersion": {
+              "const": 8
+            },
+            "config": {
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "downstream"
+                    ],
+                    "properties": {
+                      "downstream": {
+                        "required": [
+                          "capacity"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kinematics": {
+                      "not": {
+                        "required": [
+                          "following"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/downstreamRound"
+        },
+        {
+          "properties": {
+            "schemaVersion": {
+              "const": 8
+            },
+            "config": {
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "downstream"
+                    ],
+                    "properties": {
+                      "downstream": {
+                        "required": [
+                          "capacity"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kinematics": {
+                      "not": {
+                        "required": [
+                          "following"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/customPhases"
+        },
+        {
+          "properties": {
+            "schemaVersion": {
+              "const": 9
+            },
+            "config": {
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "downstream"
+                    ],
+                    "properties": {
+                      "downstream": {
+                        "required": [
+                          "capacity"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kinematics": {
+                      "not": {
+                        "required": [
+                          "following"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/laneChange"
+        },
+        {
+          "properties": {
+            "schemaVersion": {
+              "const": 10
+            },
+            "config": {
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "downstream"
+                    ],
+                    "properties": {
+                      "downstream": {
+                        "required": [
+                          "capacity"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kinematics": {
+                      "not": {
+                        "required": [
+                          "following"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sectorRound"
+        },
+        {
+          "properties": {
+            "schemaVersion": {
+              "const": 11
+            },
+            "config": {
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "downstream"
+                    ],
+                    "properties": {
+                      "downstream": {
+                        "required": [
+                          "capacity"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kinematics": {
+                      "not": {
+                        "required": [
+                          "following"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/initialCrossLegacy"
+        },
+        {
+          "properties": {
+            "schemaVersion": {
+              "const": 12
+            },
+            "config": {
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "downstream"
+                    ],
+                    "properties": {
+                      "downstream": {
+                        "required": [
+                          "capacity"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kinematics": {
+                      "not": {
+                        "required": [
+                          "following"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/initialRound"
+        },
+        {
+          "properties": {
+            "schemaVersion": {
+              "const": 12
+            },
+            "config": {
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "downstream"
+                    ],
+                    "properties": {
+                      "downstream": {
+                        "required": [
+                          "capacity"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kinematics": {
+                      "not": {
+                        "required": [
+                          "following"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/initialCorridor"
+        },
+        {
+          "properties": {
+            "schemaVersion": {
+              "const": 12
+            },
+            "config": {
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "downstream"
+                    ],
+                    "properties": {
+                      "downstream": {
+                        "required": [
+                          "capacity"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kinematics": {
+                      "not": {
+                        "required": [
+                          "following"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/initialCross"
+        },
+        {
+          "properties": {
+            "schemaVersion": {
+              "const": 13
+            },
+            "config": {
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "downstream"
+                    ],
+                    "properties": {
+                      "downstream": {
+                        "required": [
+                          "capacity"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kinematics": {
+                      "not": {
+                        "required": [
+                          "following"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/downstreamCross"
+            },
+            {
+              "$ref": "#/$defs/downstreamRound"
+            },
+            {
+              "$ref": "#/$defs/customPhases"
+            },
+            {
+              "$ref": "#/$defs/laneChange"
+            },
+            {
+              "$ref": "#/$defs/sectorRound"
+            },
+            {
+              "$ref": "#/$defs/initialRound"
+            },
+            {
+              "$ref": "#/$defs/initialCross"
+            }
+          ]
+        },
+        {
+          "properties": {
+            "schemaVersion": {
+              "const": 14
+            },
+            "config": {
+              "required": [
+                "downstream"
+              ],
+              "properties": {
+                "downstream": {
+                  "required": [
+                    "capacity"
+                  ]
+                },
+                "kinematics": {
+                  "not": {
+                    "required": [
+                      "following"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/progressiveCross"
+            },
+            {
+              "$ref": "#/$defs/progressiveRound"
+            },
+            {
+              "$ref": "#/$defs/progressiveCorridor"
+            },
+            {
+              "$ref": "#/$defs/downstreamCross"
+            },
+            {
+              "$ref": "#/$defs/downstreamRound"
+            },
+            {
+              "$ref": "#/$defs/customPhases"
+            },
+            {
+              "$ref": "#/$defs/laneChange"
+            },
+            {
+              "$ref": "#/$defs/sectorRound"
+            },
+            {
+              "$ref": "#/$defs/initialRound"
+            },
+            {
+              "$ref": "#/$defs/initialCorridor"
+            },
+            {
+              "$ref": "#/$defs/initialCross"
+            }
+          ]
+        },
+        {
+          "properties": {
+            "schemaVersion": {
+              "const": 15
+            },
+            "config": {
+              "required": [
+                "kinematics"
+              ],
+              "properties": {
+                "kinematics": {
+                  "required": [
+                    "following"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "$defs": {
+    "progressiveCross": {
       "type": "object",
       "required": [
         "format",
@@ -2040,9 +2673,6 @@
       "properties": {
         "format": {
           "const": "qpp-temporal"
-        },
-        "schemaVersion": {
-          "const": 7
         },
         "time": {
           "type": "integer",
@@ -2309,6 +2939,9 @@
                   "type": "number",
                   "minimum": 2,
                   "maximum": 40
+                },
+                "following": {
+                  "const": "reactive"
                 }
               }
             }
@@ -2326,20 +2959,6 @@
                 "required": [
                   "roundMode"
                 ]
-              }
-            },
-            {
-              "not": {
-                "required": [
-                  "downstream"
-                ],
-                "properties": {
-                  "downstream": {
-                    "required": [
-                      "capacity"
-                    ]
-                  }
-                }
               }
             }
           ]
@@ -2543,7 +3162,7 @@
         }
       ]
     },
-    {
+    "progressiveRound": {
       "type": "object",
       "required": [
         "format",
@@ -2554,9 +3173,6 @@
       "properties": {
         "format": {
           "const": "qpp-temporal"
-        },
-        "schemaVersion": {
-          "const": 7
         },
         "time": {
           "type": "integer",
@@ -2783,6 +3399,9 @@
                   "type": "number",
                   "minimum": 2,
                   "maximum": 40
+                },
+                "following": {
+                  "const": "reactive"
                 }
               }
             }
@@ -2800,20 +3419,6 @@
                 "required": [
                   "roundMode"
                 ]
-              }
-            },
-            {
-              "not": {
-                "required": [
-                  "downstream"
-                ],
-                "properties": {
-                  "downstream": {
-                    "required": [
-                      "capacity"
-                    ]
-                  }
-                }
               }
             }
           ]
@@ -2929,7 +3534,7 @@
         }
       ]
     },
-    {
+    "progressiveCorridor": {
       "type": "object",
       "required": [
         "format",
@@ -2940,9 +3545,6 @@
       "properties": {
         "format": {
           "const": "qpp-temporal"
-        },
-        "schemaVersion": {
-          "const": 7
         },
         "time": {
           "type": "integer",
@@ -3143,6 +3745,9 @@
                   "type": "number",
                   "minimum": 2,
                   "maximum": 40
+                },
+                "following": {
+                  "const": "reactive"
                 }
               }
             }
@@ -3160,20 +3765,6 @@
                 "required": [
                   "roundMode"
                 ]
-              }
-            },
-            {
-              "not": {
-                "required": [
-                  "downstream"
-                ],
-                "properties": {
-                  "downstream": {
-                    "required": [
-                      "capacity"
-                    ]
-                  }
-                }
               }
             }
           ]
@@ -3268,7 +3859,7 @@
         }
       ]
     },
-    {
+    "downstreamCross": {
       "type": "object",
       "required": [
         "format",
@@ -3279,9 +3870,6 @@
       "properties": {
         "format": {
           "const": "qpp-temporal"
-        },
-        "schemaVersion": {
-          "const": 8
         },
         "time": {
           "type": "integer",
@@ -3548,6 +4136,9 @@
                   "type": "number",
                   "minimum": 2,
                   "maximum": 40
+                },
+                "following": {
+                  "const": "reactive"
                 }
               }
             },
@@ -3591,6 +4182,11 @@
                       }
                     }
                   }
+                },
+                "capacity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
                 }
               }
             }
@@ -3601,20 +4197,6 @@
                 "required": [
                   "roundMode"
                 ]
-              }
-            },
-            {
-              "not": {
-                "required": [
-                  "downstream"
-                ],
-                "properties": {
-                  "downstream": {
-                    "required": [
-                      "capacity"
-                    ]
-                  }
-                }
               }
             }
           ]
@@ -3818,7 +4400,7 @@
         }
       ]
     },
-    {
+    "downstreamRound": {
       "type": "object",
       "required": [
         "format",
@@ -3829,9 +4411,6 @@
       "properties": {
         "format": {
           "const": "qpp-temporal"
-        },
-        "schemaVersion": {
-          "const": 8
         },
         "time": {
           "type": "integer",
@@ -4058,6 +4637,9 @@
                   "type": "number",
                   "minimum": 2,
                   "maximum": 40
+                },
+                "following": {
+                  "const": "reactive"
                 }
               }
             },
@@ -4101,6 +4683,11 @@
                       }
                     }
                   }
+                },
+                "capacity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
                 }
               }
             }
@@ -4111,20 +4698,6 @@
                 "required": [
                   "roundMode"
                 ]
-              }
-            },
-            {
-              "not": {
-                "required": [
-                  "downstream"
-                ],
-                "properties": {
-                  "downstream": {
-                    "required": [
-                      "capacity"
-                    ]
-                  }
-                }
               }
             }
           ]
@@ -4240,7 +4813,7 @@
         }
       ]
     },
-    {
+    "customPhases": {
       "type": "object",
       "required": [
         "format",
@@ -4251,9 +4824,6 @@
       "properties": {
         "format": {
           "const": "qpp-temporal"
-        },
-        "schemaVersion": {
-          "const": 9
         },
         "time": {
           "type": "integer",
@@ -4516,6 +5086,9 @@
                   "type": "number",
                   "minimum": 2,
                   "maximum": 40
+                },
+                "following": {
+                  "const": "reactive"
                 }
               }
             },
@@ -4559,6 +5132,11 @@
                       }
                     }
                   }
+                },
+                "capacity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
                 }
               }
             },
@@ -4620,20 +5198,6 @@
                 "required": [
                   "roundMode"
                 ]
-              }
-            },
-            {
-              "not": {
-                "required": [
-                  "downstream"
-                ],
-                "properties": {
-                  "downstream": {
-                    "required": [
-                      "capacity"
-                    ]
-                  }
-                }
               }
             }
           ]
@@ -4837,7 +5401,7 @@
         }
       ]
     },
-    {
+    "laneChange": {
       "type": "object",
       "required": [
         "format",
@@ -4848,9 +5412,6 @@
       "properties": {
         "format": {
           "const": "qpp-temporal"
-        },
-        "schemaVersion": {
-          "const": 10
         },
         "time": {
           "type": "integer",
@@ -5168,6 +5729,9 @@
                   "type": "number",
                   "minimum": 2,
                   "maximum": 40
+                },
+                "following": {
+                  "const": "reactive"
                 }
               }
             },
@@ -5211,6 +5775,11 @@
                       }
                     }
                   }
+                },
+                "capacity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
                 }
               }
             },
@@ -5272,20 +5841,6 @@
                 "required": [
                   "roundMode"
                 ]
-              }
-            },
-            {
-              "not": {
-                "required": [
-                  "downstream"
-                ],
-                "properties": {
-                  "downstream": {
-                    "required": [
-                      "capacity"
-                    ]
-                  }
-                }
               }
             }
           ]
@@ -5497,7 +6052,7 @@
         }
       ]
     },
-    {
+    "sectorRound": {
       "type": "object",
       "required": [
         "format",
@@ -5508,9 +6063,6 @@
       "properties": {
         "format": {
           "const": "qpp-temporal"
-        },
-        "schemaVersion": {
-          "const": 11
         },
         "time": {
           "type": "integer",
@@ -5735,6 +6287,9 @@
                   "type": "number",
                   "minimum": 2,
                   "maximum": 40
+                },
+                "following": {
+                  "const": "reactive"
                 }
               }
             },
@@ -5778,29 +6333,18 @@
                       }
                     }
                   }
+                },
+                "capacity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
                 }
               }
             },
             "roundMode": {
               "const": "sector"
             }
-          },
-          "allOf": [
-            {
-              "not": {
-                "required": [
-                  "downstream"
-                ],
-                "properties": {
-                  "downstream": {
-                    "required": [
-                      "capacity"
-                    ]
-                  }
-                }
-              }
-            }
-          ]
+          }
         }
       },
       "allOf": [
@@ -5913,7 +6457,7 @@
         }
       ]
     },
-    {
+    "initialCrossLegacy": {
       "type": "object",
       "required": [
         "format",
@@ -5924,9 +6468,6 @@
       "properties": {
         "format": {
           "const": "qpp-temporal"
-        },
-        "schemaVersion": {
-          "const": 12
         },
         "time": {
           "type": "integer",
@@ -6270,6 +6811,9 @@
                   "type": "number",
                   "minimum": 2,
                   "maximum": 40
+                },
+                "following": {
+                  "const": "reactive"
                 }
               }
             },
@@ -6313,6 +6857,11 @@
                       }
                     }
                   }
+                },
+                "capacity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
                 }
               }
             },
@@ -6396,20 +6945,6 @@
                         "const": 2
                       }
                     }
-                  }
-                }
-              }
-            },
-            {
-              "not": {
-                "required": [
-                  "downstream"
-                ],
-                "properties": {
-                  "downstream": {
-                    "required": [
-                      "capacity"
-                    ]
                   }
                 }
               }
@@ -6623,7 +7158,7 @@
         }
       ]
     },
-    {
+    "initialRound": {
       "type": "object",
       "required": [
         "format",
@@ -6634,9 +7169,6 @@
       "properties": {
         "format": {
           "const": "qpp-temporal"
-        },
-        "schemaVersion": {
-          "const": 12
         },
         "time": {
           "type": "integer",
@@ -6891,6 +7423,9 @@
                   "type": "number",
                   "minimum": 2,
                   "maximum": 40
+                },
+                "following": {
+                  "const": "reactive"
                 }
               }
             },
@@ -6934,6 +7469,11 @@
                       }
                     }
                   }
+                },
+                "capacity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
                 }
               }
             },
@@ -6956,20 +7496,6 @@
                         "const": 2
                       }
                     }
-                  }
-                }
-              }
-            },
-            {
-              "not": {
-                "required": [
-                  "downstream"
-                ],
-                "properties": {
-                  "downstream": {
-                    "required": [
-                      "capacity"
-                    ]
                   }
                 }
               }
@@ -7087,7 +7613,7 @@
         }
       ]
     },
-    {
+    "initialCorridor": {
       "type": "object",
       "required": [
         "format",
@@ -7098,9 +7624,6 @@
       "properties": {
         "format": {
           "const": "qpp-temporal"
-        },
-        "schemaVersion": {
-          "const": 12
         },
         "time": {
           "type": "integer",
@@ -7313,6 +7836,9 @@
                   "type": "number",
                   "minimum": 2,
                   "maximum": 40
+                },
+                "following": {
+                  "const": "reactive"
                 }
               }
             }
@@ -7446,20 +7972,6 @@
                   }
                 }
               }
-            },
-            {
-              "not": {
-                "required": [
-                  "downstream"
-                ],
-                "properties": {
-                  "downstream": {
-                    "required": [
-                      "capacity"
-                    ]
-                  }
-                }
-              }
             }
           ]
         }
@@ -7553,7 +8065,7 @@
         }
       ]
     },
-    {
+    "initialCross": {
       "type": "object",
       "required": [
         "format",
@@ -7564,9 +8076,6 @@
       "properties": {
         "format": {
           "const": "qpp-temporal"
-        },
-        "schemaVersion": {
-          "const": 13
         },
         "time": {
           "type": "integer",
@@ -7910,6 +8419,9 @@
                   "type": "number",
                   "minimum": 2,
                   "maximum": 40
+                },
+                "following": {
+                  "const": "reactive"
                 }
               }
             },
@@ -7953,6 +8465,11 @@
                       }
                     }
                   }
+                },
+                "capacity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
                 }
               }
             },
@@ -8036,20 +8553,6 @@
                         "const": 2
                       }
                     }
-                  }
-                }
-              }
-            },
-            {
-              "not": {
-                "required": [
-                  "downstream"
-                ],
-                "properties": {
-                  "downstream": {
-                    "required": [
-                      "capacity"
-                    ]
                   }
                 }
               }
@@ -8262,3776 +8765,6 @@
           }
         }
       ]
-    },
-    {
-      "anyOf": [
-        {
-          "type": "object",
-          "required": [
-            "format",
-            "schemaVersion",
-            "config",
-            "time"
-          ],
-          "properties": {
-            "format": {
-              "const": "qpp-temporal"
-            },
-            "schemaVersion": {
-              "const": 14
-            },
-            "time": {
-              "type": "integer",
-              "minimum": -1,
-              "maximum": 300
-            },
-            "config": {
-              "type": "object",
-              "required": [
-                "scene",
-                "arrivals",
-                "speed",
-                "greenSeconds",
-                "signalMode",
-                "downstream"
-              ],
-              "properties": {
-                "scene": {
-                  "type": "object",
-                  "required": [
-                    "schemaVersion",
-                    "layout",
-                    "arms",
-                    "laneCount",
-                    "entries",
-                    "vehicles"
-                  ],
-                  "properties": {
-                    "schemaVersion": {
-                      "const": 1
-                    },
-                    "layout": {
-                      "const": "cross"
-                    },
-                    "arms": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 6,
-                      "uniqueItems": true,
-                      "items": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      }
-                    },
-                    "laneCount": {
-                      "enum": [
-                        1,
-                        2
-                      ]
-                    },
-                    "entries": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 8,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "dir",
-                          "lane",
-                          "sign",
-                          "light",
-                          "turns"
-                        ],
-                        "properties": {
-                          "dir": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 5
-                          },
-                          "lane": {
-                            "enum": [
-                              0,
-                              1
-                            ]
-                          },
-                          "sign": {
-                            "enum": [
-                              "none",
-                              "stop",
-                              "yield",
-                              "priority"
-                            ]
-                          },
-                          "light": {
-                            "enum": [
-                              "none",
-                              "red",
-                              "green"
-                            ]
-                          },
-                          "turns": {
-                            "type": "array",
-                            "minItems": 1,
-                            "maxItems": 3,
-                            "uniqueItems": true,
-                            "items": {
-                              "enum": [
-                                "straight",
-                                "right",
-                                "left"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "vehicles": {
-                      "const": []
-                    },
-                    "lanesByArm": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 4,
-                      "items": {
-                        "enum": [
-                          1,
-                          2
-                        ]
-                      }
-                    }
-                  }
-                },
-                "arrivals": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 16,
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "id",
-                      "dir",
-                      "turn",
-                      "at"
-                    ],
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "pattern": "^[A-P]$"
-                      },
-                      "dir": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      },
-                      "turn": {
-                        "enum": [
-                          "straight",
-                          "right",
-                          "left"
-                        ]
-                      },
-                      "at": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 120
-                      },
-                      "lane": {
-                        "enum": [
-                          0,
-                          1
-                        ]
-                      },
-                      "exit": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      },
-                      "ringLane": {
-                        "const": "inner"
-                      },
-                      "kind": {
-                        "enum": [
-                          "car",
-                          "moto",
-                          "truck",
-                          "ambulance",
-                          "bike",
-                          "ped",
-                          "cycle",
-                          "tram",
-                          "urgent"
-                        ]
-                      }
-                    },
-                    "allOf": [
-                      {
-                        "not": {
-                          "required": [
-                            "ringLane"
-                          ]
-                        }
-                      },
-                      {
-                        "if": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "enum": [
-                                "ped",
-                                "cycle",
-                                "tram"
-                              ]
-                            }
-                          }
-                        },
-                        "then": {
-                          "properties": {
-                            "turn": {
-                              "const": "straight"
-                            },
-                            "lane": {
-                              "const": 0
-                            }
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  "allOf": [
-                    {
-                      "not": {
-                        "contains": {
-                          "required": [
-                            "initial"
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                },
-                "speed": {
-                  "type": "number",
-                  "minimum": 20,
-                  "maximum": 80
-                },
-                "greenSeconds": {
-                  "type": "integer",
-                  "minimum": 3,
-                  "maximum": 60
-                },
-                "signalMode": {
-                  "enum": [
-                    "fixed",
-                    "alternating",
-                    "sequential"
-                  ]
-                },
-                "kinematics": {
-                  "type": "object",
-                  "required": [
-                    "acceleration",
-                    "braking"
-                  ],
-                  "properties": {
-                    "acceleration": {
-                      "type": "number",
-                      "minimum": 2,
-                      "maximum": 40
-                    },
-                    "braking": {
-                      "type": "number",
-                      "minimum": 2,
-                      "maximum": 40
-                    }
-                  }
-                },
-                "downstream": {
-                  "type": "object",
-                  "required": [
-                    "holdSeconds",
-                    "blocks",
-                    "capacity"
-                  ],
-                  "properties": {
-                    "holdSeconds": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 60
-                    },
-                    "blocks": {
-                      "type": "array",
-                      "maxItems": 16,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "dir",
-                          "from",
-                          "until"
-                        ],
-                        "properties": {
-                          "dir": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 3
-                          },
-                          "from": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 299
-                          },
-                          "until": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 300
-                          }
-                        }
-                      }
-                    },
-                    "capacity": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 4
-                    }
-                  }
-                }
-              },
-              "allOf": [
-                {
-                  "not": {
-                    "required": [
-                      "roundMode"
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          "allOf": [
-            {
-              "properties": {
-                "config": {
-                  "properties": {
-                    "scene": {
-                      "properties": {
-                        "layout": {
-                          "const": "cross"
-                        },
-                        "arms": {
-                          "maxItems": 4,
-                          "items": {
-                            "maximum": 3
-                          }
-                        },
-                        "entries": {
-                          "items": {
-                            "properties": {
-                              "dir": {
-                                "maximum": 3
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "arrivals": {
-                      "items": {
-                        "not": {
-                          "required": [
-                            "exit"
-                          ]
-                        },
-                        "properties": {
-                          "dir": {
-                            "maximum": 3
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "enum": [
-                                "ped",
-                                "cycle",
-                                "tram",
-                                "urgent"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "signalMode": {
-                        "const": "fixed"
-                      },
-                      "scene": {
-                        "properties": {
-                          "entries": {
-                            "items": {
-                              "properties": {
-                                "light": {
-                                  "const": "none"
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "enum": [
-                                "tram",
-                                "urgent"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "scene": {
-                        "properties": {
-                          "entries": {
-                            "items": {
-                              "properties": {
-                                "sign": {
-                                  "const": "none"
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "const": "tram"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "scene": {
-                        "properties": {
-                          "laneCount": {
-                            "const": 1
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "properties": {
-                "config": {
-                  "properties": {
-                    "arrivals": {
-                      "items": {
-                        "not": {
-                          "required": [
-                            "changeTo"
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "format",
-            "schemaVersion",
-            "config",
-            "time"
-          ],
-          "properties": {
-            "format": {
-              "const": "qpp-temporal"
-            },
-            "schemaVersion": {
-              "const": 14
-            },
-            "time": {
-              "type": "integer",
-              "minimum": -1,
-              "maximum": 300
-            },
-            "config": {
-              "type": "object",
-              "required": [
-                "scene",
-                "arrivals",
-                "speed",
-                "greenSeconds",
-                "signalMode",
-                "downstream"
-              ],
-              "properties": {
-                "scene": {
-                  "type": "object",
-                  "required": [
-                    "schemaVersion",
-                    "layout",
-                    "arms",
-                    "laneCount",
-                    "entries",
-                    "vehicles"
-                  ],
-                  "properties": {
-                    "schemaVersion": {
-                      "const": 1
-                    },
-                    "layout": {
-                      "const": "round"
-                    },
-                    "arms": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 6,
-                      "uniqueItems": true,
-                      "items": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      }
-                    },
-                    "laneCount": {
-                      "enum": [
-                        1,
-                        2
-                      ]
-                    },
-                    "entries": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 8,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "dir",
-                          "lane",
-                          "sign",
-                          "light",
-                          "turns"
-                        ],
-                        "properties": {
-                          "dir": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 5
-                          },
-                          "lane": {
-                            "enum": [
-                              0,
-                              1
-                            ]
-                          },
-                          "sign": {
-                            "enum": [
-                              "none",
-                              "stop",
-                              "yield",
-                              "priority"
-                            ]
-                          },
-                          "light": {
-                            "enum": [
-                              "none",
-                              "red",
-                              "green"
-                            ]
-                          },
-                          "turns": {
-                            "type": "array",
-                            "minItems": 1,
-                            "maxItems": 3,
-                            "uniqueItems": true,
-                            "items": {
-                              "enum": [
-                                "straight",
-                                "right",
-                                "left"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "vehicles": {
-                      "const": []
-                    },
-                    "lanesByArm": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 4,
-                      "items": {
-                        "enum": [
-                          1,
-                          2
-                        ]
-                      }
-                    }
-                  }
-                },
-                "arrivals": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 16,
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "id",
-                      "dir",
-                      "turn",
-                      "at"
-                    ],
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "pattern": "^[A-P]$"
-                      },
-                      "dir": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      },
-                      "turn": {
-                        "enum": [
-                          "straight",
-                          "right",
-                          "left"
-                        ]
-                      },
-                      "at": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 120
-                      },
-                      "lane": {
-                        "enum": [
-                          0,
-                          1
-                        ]
-                      },
-                      "exit": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      },
-                      "ringLane": {
-                        "const": "inner"
-                      },
-                      "kind": {
-                        "enum": [
-                          "car",
-                          "moto",
-                          "truck",
-                          "ambulance"
-                        ]
-                      }
-                    }
-                  },
-                  "allOf": [
-                    {
-                      "not": {
-                        "contains": {
-                          "required": [
-                            "initial"
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                },
-                "speed": {
-                  "type": "number",
-                  "minimum": 20,
-                  "maximum": 80
-                },
-                "greenSeconds": {
-                  "type": "integer",
-                  "minimum": 3,
-                  "maximum": 60
-                },
-                "signalMode": {
-                  "enum": [
-                    "fixed",
-                    "alternating",
-                    "sequential"
-                  ]
-                },
-                "kinematics": {
-                  "type": "object",
-                  "required": [
-                    "acceleration",
-                    "braking"
-                  ],
-                  "properties": {
-                    "acceleration": {
-                      "type": "number",
-                      "minimum": 2,
-                      "maximum": 40
-                    },
-                    "braking": {
-                      "type": "number",
-                      "minimum": 2,
-                      "maximum": 40
-                    }
-                  }
-                },
-                "downstream": {
-                  "type": "object",
-                  "required": [
-                    "holdSeconds",
-                    "blocks",
-                    "capacity"
-                  ],
-                  "properties": {
-                    "holdSeconds": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 60
-                    },
-                    "blocks": {
-                      "type": "array",
-                      "maxItems": 16,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "dir",
-                          "from",
-                          "until"
-                        ],
-                        "properties": {
-                          "dir": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 5
-                          },
-                          "from": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 299
-                          },
-                          "until": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 300
-                          }
-                        }
-                      }
-                    },
-                    "capacity": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 4
-                    }
-                  }
-                }
-              },
-              "allOf": [
-                {
-                  "not": {
-                    "required": [
-                      "roundMode"
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          "allOf": [
-            {
-              "properties": {
-                "config": {
-                  "properties": {
-                    "scene": {
-                      "properties": {
-                        "layout": {
-                          "const": "round"
-                        },
-                        "entries": {
-                          "maxItems": 6,
-                          "items": {
-                            "properties": {
-                              "lane": {
-                                "const": 0
-                              },
-                              "sign": {
-                                "enum": [
-                                  "none",
-                                  "yield",
-                                  "stop"
-                                ]
-                              },
-                              "light": {
-                                "const": "none"
-                              },
-                              "turns": {
-                                "const": [
-                                  "right"
-                                ]
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "arrivals": {
-                      "items": {
-                        "required": [
-                          "exit"
-                        ],
-                        "properties": {
-                          "turn": {
-                            "const": "right"
-                          },
-                          "lane": {
-                            "const": 0
-                          }
-                        }
-                      }
-                    },
-                    "signalMode": {
-                      "const": "fixed"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "ringLane"
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "scene": {
-                        "properties": {
-                          "laneCount": {
-                            "const": 2
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "properties": {
-                "config": {
-                  "properties": {
-                    "arrivals": {
-                      "items": {
-                        "not": {
-                          "required": [
-                            "changeTo"
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "format",
-            "schemaVersion",
-            "config",
-            "time"
-          ],
-          "properties": {
-            "format": {
-              "const": "qpp-temporal"
-            },
-            "schemaVersion": {
-              "const": 14
-            },
-            "time": {
-              "type": "integer",
-              "minimum": -1,
-              "maximum": 300
-            },
-            "config": {
-              "type": "object",
-              "required": [
-                "scene",
-                "arrivals",
-                "speed",
-                "greenSeconds",
-                "signalMode",
-                "phases",
-                "downstream"
-              ],
-              "properties": {
-                "scene": {
-                  "type": "object",
-                  "required": [
-                    "schemaVersion",
-                    "layout",
-                    "arms",
-                    "laneCount",
-                    "entries",
-                    "vehicles"
-                  ],
-                  "properties": {
-                    "schemaVersion": {
-                      "const": 1
-                    },
-                    "layout": {
-                      "const": "cross"
-                    },
-                    "arms": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 6,
-                      "uniqueItems": true,
-                      "items": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      }
-                    },
-                    "laneCount": {
-                      "enum": [
-                        1,
-                        2
-                      ]
-                    },
-                    "entries": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 8,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "dir",
-                          "lane",
-                          "sign",
-                          "light",
-                          "turns"
-                        ],
-                        "properties": {
-                          "dir": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 5
-                          },
-                          "lane": {
-                            "enum": [
-                              0,
-                              1
-                            ]
-                          },
-                          "sign": {
-                            "enum": [
-                              "none",
-                              "stop",
-                              "yield",
-                              "priority"
-                            ]
-                          },
-                          "light": {
-                            "enum": [
-                              "none",
-                              "red",
-                              "green"
-                            ]
-                          },
-                          "turns": {
-                            "type": "array",
-                            "minItems": 1,
-                            "maxItems": 3,
-                            "uniqueItems": true,
-                            "items": {
-                              "enum": [
-                                "straight",
-                                "right",
-                                "left"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "vehicles": {
-                      "const": []
-                    },
-                    "lanesByArm": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 4,
-                      "items": {
-                        "enum": [
-                          1,
-                          2
-                        ]
-                      }
-                    }
-                  }
-                },
-                "arrivals": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 16,
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "id",
-                      "dir",
-                      "turn",
-                      "at"
-                    ],
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "pattern": "^[A-P]$"
-                      },
-                      "dir": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      },
-                      "turn": {
-                        "enum": [
-                          "straight",
-                          "right",
-                          "left"
-                        ]
-                      },
-                      "at": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 120
-                      },
-                      "lane": {
-                        "enum": [
-                          0,
-                          1
-                        ]
-                      },
-                      "exit": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      },
-                      "ringLane": {
-                        "const": "inner"
-                      },
-                      "kind": {
-                        "enum": [
-                          "car",
-                          "moto",
-                          "truck",
-                          "ambulance",
-                          "bike",
-                          "ped",
-                          "cycle",
-                          "tram",
-                          "urgent"
-                        ]
-                      }
-                    },
-                    "allOf": [
-                      {
-                        "not": {
-                          "required": [
-                            "ringLane"
-                          ]
-                        }
-                      },
-                      {
-                        "if": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "enum": [
-                                "ped",
-                                "cycle",
-                                "tram"
-                              ]
-                            }
-                          }
-                        },
-                        "then": {
-                          "properties": {
-                            "turn": {
-                              "const": "straight"
-                            },
-                            "lane": {
-                              "const": 0
-                            }
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  "allOf": [
-                    {
-                      "not": {
-                        "contains": {
-                          "required": [
-                            "initial"
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                },
-                "speed": {
-                  "type": "number",
-                  "minimum": 20,
-                  "maximum": 80
-                },
-                "greenSeconds": {
-                  "type": "integer",
-                  "minimum": 3,
-                  "maximum": 60
-                },
-                "signalMode": {
-                  "const": "custom"
-                },
-                "kinematics": {
-                  "type": "object",
-                  "required": [
-                    "acceleration",
-                    "braking"
-                  ],
-                  "properties": {
-                    "acceleration": {
-                      "type": "number",
-                      "minimum": 2,
-                      "maximum": 40
-                    },
-                    "braking": {
-                      "type": "number",
-                      "minimum": 2,
-                      "maximum": 40
-                    }
-                  }
-                },
-                "downstream": {
-                  "type": "object",
-                  "required": [
-                    "holdSeconds",
-                    "blocks",
-                    "capacity"
-                  ],
-                  "properties": {
-                    "holdSeconds": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 60
-                    },
-                    "blocks": {
-                      "type": "array",
-                      "maxItems": 16,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "dir",
-                          "from",
-                          "until"
-                        ],
-                        "properties": {
-                          "dir": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 3
-                          },
-                          "from": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 299
-                          },
-                          "until": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 300
-                          }
-                        }
-                      }
-                    },
-                    "capacity": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 4
-                    }
-                  }
-                },
-                "phases": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 8,
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "green",
-                      "greenSeconds",
-                      "clearanceSeconds"
-                    ],
-                    "properties": {
-                      "green": {
-                        "type": "array",
-                        "minItems": 1,
-                        "maxItems": 8,
-                        "uniqueItems": true,
-                        "items": {
-                          "type": "object",
-                          "required": [
-                            "dir",
-                            "lane"
-                          ],
-                          "properties": {
-                            "dir": {
-                              "type": "integer",
-                              "minimum": 0,
-                              "maximum": 3
-                            },
-                            "lane": {
-                              "enum": [
-                                0,
-                                1
-                              ]
-                            }
-                          }
-                        }
-                      },
-                      "greenSeconds": {
-                        "type": "integer",
-                        "minimum": 3,
-                        "maximum": 60
-                      },
-                      "clearanceSeconds": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 30
-                      }
-                    }
-                  }
-                }
-              },
-              "allOf": [
-                {
-                  "not": {
-                    "required": [
-                      "roundMode"
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          "allOf": [
-            {
-              "properties": {
-                "config": {
-                  "properties": {
-                    "scene": {
-                      "properties": {
-                        "layout": {
-                          "const": "cross"
-                        },
-                        "arms": {
-                          "maxItems": 4,
-                          "items": {
-                            "maximum": 3
-                          }
-                        },
-                        "entries": {
-                          "items": {
-                            "properties": {
-                              "dir": {
-                                "maximum": 3
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "arrivals": {
-                      "items": {
-                        "not": {
-                          "required": [
-                            "exit"
-                          ]
-                        },
-                        "properties": {
-                          "dir": {
-                            "maximum": 3
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "enum": [
-                                "ped",
-                                "cycle",
-                                "tram",
-                                "urgent"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "signalMode": {
-                        "const": "fixed"
-                      },
-                      "scene": {
-                        "properties": {
-                          "entries": {
-                            "items": {
-                              "properties": {
-                                "light": {
-                                  "const": "none"
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "enum": [
-                                "tram",
-                                "urgent"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "scene": {
-                        "properties": {
-                          "entries": {
-                            "items": {
-                              "properties": {
-                                "sign": {
-                                  "const": "none"
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "const": "tram"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "scene": {
-                        "properties": {
-                          "laneCount": {
-                            "const": 1
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "properties": {
-                "config": {
-                  "properties": {
-                    "arrivals": {
-                      "items": {
-                        "not": {
-                          "required": [
-                            "changeTo"
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "format",
-            "schemaVersion",
-            "config",
-            "time"
-          ],
-          "properties": {
-            "format": {
-              "const": "qpp-temporal"
-            },
-            "schemaVersion": {
-              "const": 14
-            },
-            "time": {
-              "type": "integer",
-              "minimum": -1,
-              "maximum": 300
-            },
-            "config": {
-              "type": "object",
-              "required": [
-                "scene",
-                "arrivals",
-                "speed",
-                "greenSeconds",
-                "signalMode",
-                "kinematics",
-                "downstream"
-              ],
-              "properties": {
-                "scene": {
-                  "type": "object",
-                  "required": [
-                    "schemaVersion",
-                    "layout",
-                    "arms",
-                    "laneCount",
-                    "entries",
-                    "vehicles"
-                  ],
-                  "properties": {
-                    "schemaVersion": {
-                      "const": 1
-                    },
-                    "layout": {
-                      "const": "cross"
-                    },
-                    "arms": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 6,
-                      "uniqueItems": true,
-                      "items": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      }
-                    },
-                    "laneCount": {
-                      "const": 2
-                    },
-                    "entries": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 8,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "dir",
-                          "lane",
-                          "sign",
-                          "light",
-                          "turns"
-                        ],
-                        "properties": {
-                          "dir": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 5
-                          },
-                          "lane": {
-                            "enum": [
-                              0,
-                              1
-                            ]
-                          },
-                          "sign": {
-                            "enum": [
-                              "none",
-                              "stop",
-                              "yield",
-                              "priority"
-                            ]
-                          },
-                          "light": {
-                            "enum": [
-                              "none",
-                              "red",
-                              "green"
-                            ]
-                          },
-                          "turns": {
-                            "type": "array",
-                            "minItems": 1,
-                            "maxItems": 3,
-                            "uniqueItems": true,
-                            "items": {
-                              "enum": [
-                                "straight",
-                                "right",
-                                "left"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "vehicles": {
-                      "const": []
-                    },
-                    "lanesByArm": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 4,
-                      "items": {
-                        "enum": [
-                          1,
-                          2
-                        ]
-                      }
-                    }
-                  }
-                },
-                "arrivals": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 16,
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "id",
-                      "dir",
-                      "turn",
-                      "at"
-                    ],
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "pattern": "^[A-P]$"
-                      },
-                      "dir": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      },
-                      "turn": {
-                        "enum": [
-                          "straight",
-                          "right",
-                          "left"
-                        ]
-                      },
-                      "at": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 120
-                      },
-                      "lane": {
-                        "enum": [
-                          0,
-                          1
-                        ]
-                      },
-                      "exit": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      },
-                      "ringLane": {
-                        "const": "inner"
-                      },
-                      "kind": {
-                        "enum": [
-                          "car",
-                          "moto",
-                          "truck",
-                          "ambulance",
-                          "bike"
-                        ]
-                      },
-                      "changeTo": {
-                        "enum": [
-                          0,
-                          1
-                        ]
-                      }
-                    },
-                    "allOf": [
-                      {
-                        "not": {
-                          "required": [
-                            "ringLane"
-                          ]
-                        }
-                      },
-                      {
-                        "if": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "enum": [
-                                "ped",
-                                "cycle",
-                                "tram"
-                              ]
-                            }
-                          }
-                        },
-                        "then": {
-                          "properties": {
-                            "turn": {
-                              "const": "straight"
-                            },
-                            "lane": {
-                              "const": 0
-                            }
-                          }
-                        }
-                      },
-                      {
-                        "if": {
-                          "required": [
-                            "changeTo"
-                          ]
-                        },
-                        "then": {
-                          "properties": {
-                            "kind": {
-                              "enum": [
-                                "car",
-                                "moto",
-                                "truck"
-                              ]
-                            }
-                          },
-                          "allOf": [
-                            {
-                              "if": {
-                                "required": [
-                                  "lane"
-                                ],
-                                "properties": {
-                                  "lane": {
-                                    "const": 1
-                                  }
-                                }
-                              },
-                              "then": {
-                                "properties": {
-                                  "changeTo": {
-                                    "const": 0
-                                  }
-                                }
-                              },
-                              "else": {
-                                "properties": {
-                                  "changeTo": {
-                                    "const": 1
-                                  }
-                                }
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  },
-                  "contains": {
-                    "required": [
-                      "changeTo"
-                    ]
-                  },
-                  "allOf": [
-                    {
-                      "not": {
-                        "contains": {
-                          "required": [
-                            "initial"
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                },
-                "speed": {
-                  "type": "number",
-                  "minimum": 20,
-                  "maximum": 80
-                },
-                "greenSeconds": {
-                  "type": "integer",
-                  "minimum": 3,
-                  "maximum": 60
-                },
-                "signalMode": {
-                  "enum": [
-                    "fixed",
-                    "alternating",
-                    "sequential",
-                    "custom"
-                  ]
-                },
-                "kinematics": {
-                  "type": "object",
-                  "required": [
-                    "acceleration",
-                    "braking"
-                  ],
-                  "properties": {
-                    "acceleration": {
-                      "type": "number",
-                      "minimum": 2,
-                      "maximum": 40
-                    },
-                    "braking": {
-                      "type": "number",
-                      "minimum": 2,
-                      "maximum": 40
-                    }
-                  }
-                },
-                "downstream": {
-                  "type": "object",
-                  "required": [
-                    "holdSeconds",
-                    "blocks",
-                    "capacity"
-                  ],
-                  "properties": {
-                    "holdSeconds": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 60
-                    },
-                    "blocks": {
-                      "type": "array",
-                      "maxItems": 16,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "dir",
-                          "from",
-                          "until"
-                        ],
-                        "properties": {
-                          "dir": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 3
-                          },
-                          "from": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 299
-                          },
-                          "until": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 300
-                          }
-                        }
-                      }
-                    },
-                    "capacity": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 4
-                    }
-                  }
-                },
-                "phases": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 8,
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "green",
-                      "greenSeconds",
-                      "clearanceSeconds"
-                    ],
-                    "properties": {
-                      "green": {
-                        "type": "array",
-                        "minItems": 1,
-                        "maxItems": 8,
-                        "uniqueItems": true,
-                        "items": {
-                          "type": "object",
-                          "required": [
-                            "dir",
-                            "lane"
-                          ],
-                          "properties": {
-                            "dir": {
-                              "type": "integer",
-                              "minimum": 0,
-                              "maximum": 3
-                            },
-                            "lane": {
-                              "enum": [
-                                0,
-                                1
-                              ]
-                            }
-                          }
-                        }
-                      },
-                      "greenSeconds": {
-                        "type": "integer",
-                        "minimum": 3,
-                        "maximum": 60
-                      },
-                      "clearanceSeconds": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 30
-                      }
-                    }
-                  }
-                }
-              },
-              "allOf": [
-                {
-                  "not": {
-                    "required": [
-                      "roundMode"
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          "allOf": [
-            {
-              "properties": {
-                "config": {
-                  "properties": {
-                    "scene": {
-                      "properties": {
-                        "layout": {
-                          "const": "cross"
-                        },
-                        "arms": {
-                          "maxItems": 4,
-                          "items": {
-                            "maximum": 3
-                          }
-                        },
-                        "entries": {
-                          "items": {
-                            "properties": {
-                              "dir": {
-                                "maximum": 3
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "arrivals": {
-                      "items": {
-                        "not": {
-                          "required": [
-                            "exit"
-                          ]
-                        },
-                        "properties": {
-                          "dir": {
-                            "maximum": 3
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "enum": [
-                                "ped",
-                                "cycle",
-                                "tram",
-                                "urgent"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "signalMode": {
-                        "const": "fixed"
-                      },
-                      "scene": {
-                        "properties": {
-                          "entries": {
-                            "items": {
-                              "properties": {
-                                "light": {
-                                  "const": "none"
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "enum": [
-                                "tram",
-                                "urgent"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "scene": {
-                        "properties": {
-                          "entries": {
-                            "items": {
-                              "properties": {
-                                "sign": {
-                                  "const": "none"
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "const": "tram"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "scene": {
-                        "properties": {
-                          "laneCount": {
-                            "const": 1
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "properties": {
-                "config": {
-                  "if": {
-                    "properties": {
-                      "signalMode": {
-                        "const": "custom"
-                      }
-                    }
-                  },
-                  "then": {
-                    "required": [
-                      "phases"
-                    ]
-                  },
-                  "else": {
-                    "not": {
-                      "required": [
-                        "phases"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "format",
-            "schemaVersion",
-            "config",
-            "time"
-          ],
-          "properties": {
-            "format": {
-              "const": "qpp-temporal"
-            },
-            "schemaVersion": {
-              "const": 14
-            },
-            "time": {
-              "type": "integer",
-              "minimum": -1,
-              "maximum": 300
-            },
-            "config": {
-              "type": "object",
-              "required": [
-                "scene",
-                "arrivals",
-                "speed",
-                "greenSeconds",
-                "signalMode",
-                "kinematics",
-                "roundMode",
-                "downstream"
-              ],
-              "properties": {
-                "scene": {
-                  "type": "object",
-                  "required": [
-                    "schemaVersion",
-                    "layout",
-                    "arms",
-                    "laneCount",
-                    "entries",
-                    "vehicles"
-                  ],
-                  "properties": {
-                    "schemaVersion": {
-                      "const": 1
-                    },
-                    "layout": {
-                      "const": "round"
-                    },
-                    "arms": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 6,
-                      "uniqueItems": true,
-                      "items": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      }
-                    },
-                    "laneCount": {
-                      "const": 2
-                    },
-                    "entries": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 8,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "dir",
-                          "lane",
-                          "sign",
-                          "light",
-                          "turns"
-                        ],
-                        "properties": {
-                          "dir": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 5
-                          },
-                          "lane": {
-                            "enum": [
-                              0,
-                              1
-                            ]
-                          },
-                          "sign": {
-                            "enum": [
-                              "none",
-                              "stop",
-                              "yield",
-                              "priority"
-                            ]
-                          },
-                          "light": {
-                            "enum": [
-                              "none",
-                              "red",
-                              "green"
-                            ]
-                          },
-                          "turns": {
-                            "type": "array",
-                            "minItems": 1,
-                            "maxItems": 3,
-                            "uniqueItems": true,
-                            "items": {
-                              "enum": [
-                                "straight",
-                                "right",
-                                "left"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "vehicles": {
-                      "const": []
-                    },
-                    "lanesByArm": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 4,
-                      "items": {
-                        "enum": [
-                          1,
-                          2
-                        ]
-                      }
-                    }
-                  }
-                },
-                "arrivals": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 16,
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "id",
-                      "dir",
-                      "turn",
-                      "at"
-                    ],
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "pattern": "^[A-P]$"
-                      },
-                      "dir": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      },
-                      "turn": {
-                        "enum": [
-                          "straight",
-                          "right",
-                          "left"
-                        ]
-                      },
-                      "at": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 120
-                      },
-                      "lane": {
-                        "enum": [
-                          0,
-                          1
-                        ]
-                      },
-                      "exit": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      },
-                      "ringLane": {
-                        "const": "inner"
-                      },
-                      "kind": {
-                        "enum": [
-                          "car",
-                          "moto",
-                          "truck",
-                          "ambulance"
-                        ]
-                      }
-                    }
-                  },
-                  "allOf": [
-                    {
-                      "not": {
-                        "contains": {
-                          "required": [
-                            "initial"
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                },
-                "speed": {
-                  "type": "number",
-                  "minimum": 20,
-                  "maximum": 80
-                },
-                "greenSeconds": {
-                  "type": "integer",
-                  "minimum": 3,
-                  "maximum": 60
-                },
-                "signalMode": {
-                  "enum": [
-                    "fixed",
-                    "alternating",
-                    "sequential"
-                  ]
-                },
-                "kinematics": {
-                  "type": "object",
-                  "required": [
-                    "acceleration",
-                    "braking"
-                  ],
-                  "properties": {
-                    "acceleration": {
-                      "type": "number",
-                      "minimum": 2,
-                      "maximum": 40
-                    },
-                    "braking": {
-                      "type": "number",
-                      "minimum": 2,
-                      "maximum": 40
-                    }
-                  }
-                },
-                "downstream": {
-                  "type": "object",
-                  "required": [
-                    "holdSeconds",
-                    "blocks",
-                    "capacity"
-                  ],
-                  "properties": {
-                    "holdSeconds": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 60
-                    },
-                    "blocks": {
-                      "type": "array",
-                      "maxItems": 16,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "dir",
-                          "from",
-                          "until"
-                        ],
-                        "properties": {
-                          "dir": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 5
-                          },
-                          "from": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 299
-                          },
-                          "until": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 300
-                          }
-                        }
-                      }
-                    },
-                    "capacity": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 4
-                    }
-                  }
-                },
-                "roundMode": {
-                  "const": "sector"
-                }
-              }
-            }
-          },
-          "allOf": [
-            {
-              "properties": {
-                "config": {
-                  "properties": {
-                    "scene": {
-                      "properties": {
-                        "layout": {
-                          "const": "round"
-                        },
-                        "entries": {
-                          "maxItems": 6,
-                          "items": {
-                            "properties": {
-                              "lane": {
-                                "const": 0
-                              },
-                              "sign": {
-                                "enum": [
-                                  "none",
-                                  "yield",
-                                  "stop"
-                                ]
-                              },
-                              "light": {
-                                "const": "none"
-                              },
-                              "turns": {
-                                "const": [
-                                  "right"
-                                ]
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "arrivals": {
-                      "items": {
-                        "required": [
-                          "exit"
-                        ],
-                        "properties": {
-                          "turn": {
-                            "const": "right"
-                          },
-                          "lane": {
-                            "const": 0
-                          }
-                        }
-                      }
-                    },
-                    "signalMode": {
-                      "const": "fixed"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "ringLane"
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "scene": {
-                        "properties": {
-                          "laneCount": {
-                            "const": 2
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "properties": {
-                "config": {
-                  "properties": {
-                    "arrivals": {
-                      "items": {
-                        "not": {
-                          "required": [
-                            "changeTo"
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "format",
-            "schemaVersion",
-            "config",
-            "time"
-          ],
-          "properties": {
-            "format": {
-              "const": "qpp-temporal"
-            },
-            "schemaVersion": {
-              "const": 14
-            },
-            "time": {
-              "type": "integer",
-              "minimum": -1,
-              "maximum": 300
-            },
-            "config": {
-              "type": "object",
-              "required": [
-                "scene",
-                "arrivals",
-                "speed",
-                "greenSeconds",
-                "signalMode",
-                "kinematics",
-                "downstream"
-              ],
-              "properties": {
-                "scene": {
-                  "type": "object",
-                  "required": [
-                    "schemaVersion",
-                    "layout",
-                    "arms",
-                    "laneCount",
-                    "entries",
-                    "vehicles"
-                  ],
-                  "properties": {
-                    "schemaVersion": {
-                      "const": 1
-                    },
-                    "layout": {
-                      "const": "round"
-                    },
-                    "arms": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 6,
-                      "uniqueItems": true,
-                      "items": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      }
-                    },
-                    "laneCount": {
-                      "enum": [
-                        1,
-                        2
-                      ]
-                    },
-                    "entries": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 8,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "dir",
-                          "lane",
-                          "sign",
-                          "light",
-                          "turns"
-                        ],
-                        "properties": {
-                          "dir": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 5
-                          },
-                          "lane": {
-                            "enum": [
-                              0,
-                              1
-                            ]
-                          },
-                          "sign": {
-                            "enum": [
-                              "none",
-                              "stop",
-                              "yield",
-                              "priority"
-                            ]
-                          },
-                          "light": {
-                            "enum": [
-                              "none",
-                              "red",
-                              "green"
-                            ]
-                          },
-                          "turns": {
-                            "type": "array",
-                            "minItems": 1,
-                            "maxItems": 3,
-                            "uniqueItems": true,
-                            "items": {
-                              "enum": [
-                                "straight",
-                                "right",
-                                "left"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "vehicles": {
-                      "const": []
-                    },
-                    "lanesByArm": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 4,
-                      "items": {
-                        "enum": [
-                          1,
-                          2
-                        ]
-                      }
-                    }
-                  }
-                },
-                "arrivals": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 16,
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "id",
-                      "dir",
-                      "turn",
-                      "at"
-                    ],
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "pattern": "^[A-P]$"
-                      },
-                      "dir": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      },
-                      "turn": {
-                        "enum": [
-                          "straight",
-                          "right",
-                          "left"
-                        ]
-                      },
-                      "at": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 120
-                      },
-                      "lane": {
-                        "enum": [
-                          0,
-                          1
-                        ]
-                      },
-                      "exit": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      },
-                      "ringLane": {
-                        "const": "inner"
-                      },
-                      "kind": {
-                        "enum": [
-                          "car",
-                          "moto",
-                          "truck",
-                          "ambulance"
-                        ]
-                      },
-                      "initial": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      }
-                    },
-                    "allOf": [
-                      {
-                        "if": {
-                          "required": [
-                            "initial"
-                          ]
-                        },
-                        "then": {
-                          "properties": {
-                            "at": {
-                              "const": 0
-                            },
-                            "kind": {
-                              "enum": [
-                                "car",
-                                "moto",
-                                "truck",
-                                "ambulance"
-                              ]
-                            }
-                          },
-                          "not": {
-                            "required": [
-                              "changeTo"
-                            ]
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  "contains": {
-                    "required": [
-                      "initial"
-                    ]
-                  }
-                },
-                "speed": {
-                  "type": "number",
-                  "minimum": 20,
-                  "maximum": 80
-                },
-                "greenSeconds": {
-                  "type": "integer",
-                  "minimum": 3,
-                  "maximum": 60
-                },
-                "signalMode": {
-                  "enum": [
-                    "fixed",
-                    "alternating",
-                    "sequential"
-                  ]
-                },
-                "kinematics": {
-                  "type": "object",
-                  "required": [
-                    "acceleration",
-                    "braking"
-                  ],
-                  "properties": {
-                    "acceleration": {
-                      "type": "number",
-                      "minimum": 2,
-                      "maximum": 40
-                    },
-                    "braking": {
-                      "type": "number",
-                      "minimum": 2,
-                      "maximum": 40
-                    }
-                  }
-                },
-                "downstream": {
-                  "type": "object",
-                  "required": [
-                    "holdSeconds",
-                    "blocks",
-                    "capacity"
-                  ],
-                  "properties": {
-                    "holdSeconds": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 60
-                    },
-                    "blocks": {
-                      "type": "array",
-                      "maxItems": 16,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "dir",
-                          "from",
-                          "until"
-                        ],
-                        "properties": {
-                          "dir": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 5
-                          },
-                          "from": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 299
-                          },
-                          "until": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 300
-                          }
-                        }
-                      }
-                    },
-                    "capacity": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 4
-                    }
-                  }
-                },
-                "roundMode": {
-                  "const": "sector"
-                }
-              },
-              "allOf": [
-                {
-                  "if": {
-                    "required": [
-                      "roundMode"
-                    ]
-                  },
-                  "then": {
-                    "properties": {
-                      "scene": {
-                        "properties": {
-                          "laneCount": {
-                            "const": 2
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              ]
-            }
-          },
-          "allOf": [
-            {
-              "properties": {
-                "config": {
-                  "properties": {
-                    "scene": {
-                      "properties": {
-                        "layout": {
-                          "const": "round"
-                        },
-                        "entries": {
-                          "maxItems": 6,
-                          "items": {
-                            "properties": {
-                              "lane": {
-                                "const": 0
-                              },
-                              "sign": {
-                                "enum": [
-                                  "none",
-                                  "yield",
-                                  "stop"
-                                ]
-                              },
-                              "light": {
-                                "const": "none"
-                              },
-                              "turns": {
-                                "const": [
-                                  "right"
-                                ]
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "arrivals": {
-                      "items": {
-                        "required": [
-                          "exit"
-                        ],
-                        "properties": {
-                          "turn": {
-                            "const": "right"
-                          },
-                          "lane": {
-                            "const": 0
-                          }
-                        }
-                      }
-                    },
-                    "signalMode": {
-                      "const": "fixed"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "ringLane"
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "scene": {
-                        "properties": {
-                          "laneCount": {
-                            "const": 2
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "properties": {
-                "config": {
-                  "properties": {
-                    "arrivals": {
-                      "items": {
-                        "not": {
-                          "required": [
-                            "changeTo"
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "format",
-            "schemaVersion",
-            "config",
-            "time"
-          ],
-          "properties": {
-            "format": {
-              "const": "qpp-temporal"
-            },
-            "schemaVersion": {
-              "const": 14
-            },
-            "time": {
-              "type": "integer",
-              "minimum": -1,
-              "maximum": 300
-            },
-            "config": {
-              "type": "object",
-              "required": [
-                "scene",
-                "arrivals",
-                "speed",
-                "greenSeconds",
-                "signalMode",
-                "kinematics",
-                "downstream"
-              ],
-              "properties": {
-                "scene": {
-                  "type": "object",
-                  "required": [
-                    "schemaVersion",
-                    "layout",
-                    "arms",
-                    "laneCount",
-                    "entries",
-                    "vehicles"
-                  ],
-                  "properties": {
-                    "schemaVersion": {
-                      "const": 1
-                    },
-                    "layout": {
-                      "const": "cross"
-                    },
-                    "arms": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 6,
-                      "uniqueItems": true,
-                      "items": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      }
-                    },
-                    "laneCount": {
-                      "enum": [
-                        1,
-                        2
-                      ]
-                    },
-                    "entries": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 8,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "dir",
-                          "lane",
-                          "sign",
-                          "light",
-                          "turns"
-                        ],
-                        "properties": {
-                          "dir": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 5
-                          },
-                          "lane": {
-                            "enum": [
-                              0,
-                              1
-                            ]
-                          },
-                          "sign": {
-                            "enum": [
-                              "none",
-                              "stop",
-                              "yield",
-                              "priority"
-                            ]
-                          },
-                          "light": {
-                            "enum": [
-                              "none",
-                              "red",
-                              "green"
-                            ]
-                          },
-                          "turns": {
-                            "type": "array",
-                            "minItems": 1,
-                            "maxItems": 3,
-                            "uniqueItems": true,
-                            "items": {
-                              "enum": [
-                                "straight",
-                                "right",
-                                "left"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "vehicles": {
-                      "const": []
-                    },
-                    "lanesByArm": {
-                      "type": "array",
-                      "minItems": 3,
-                      "maxItems": 4,
-                      "items": {
-                        "enum": [
-                          1,
-                          2
-                        ]
-                      }
-                    }
-                  }
-                },
-                "arrivals": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 16,
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "id",
-                      "dir",
-                      "turn",
-                      "at"
-                    ],
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "pattern": "^[A-P]$"
-                      },
-                      "dir": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      },
-                      "turn": {
-                        "enum": [
-                          "straight",
-                          "right",
-                          "left"
-                        ]
-                      },
-                      "at": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 120
-                      },
-                      "lane": {
-                        "enum": [
-                          0,
-                          1
-                        ]
-                      },
-                      "exit": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 5
-                      },
-                      "ringLane": {
-                        "const": "inner"
-                      },
-                      "kind": {
-                        "enum": [
-                          "car",
-                          "moto",
-                          "truck",
-                          "ambulance",
-                          "bike",
-                          "ped",
-                          "cycle",
-                          "tram",
-                          "urgent"
-                        ]
-                      },
-                      "changeTo": {
-                        "enum": [
-                          0,
-                          1
-                        ]
-                      },
-                      "initial": {
-                        "const": 0
-                      }
-                    },
-                    "allOf": [
-                      {
-                        "not": {
-                          "required": [
-                            "ringLane"
-                          ]
-                        }
-                      },
-                      {
-                        "if": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "enum": [
-                                "ped",
-                                "cycle",
-                                "tram"
-                              ]
-                            }
-                          }
-                        },
-                        "then": {
-                          "properties": {
-                            "turn": {
-                              "const": "straight"
-                            },
-                            "lane": {
-                              "const": 0
-                            }
-                          }
-                        }
-                      },
-                      {
-                        "if": {
-                          "required": [
-                            "changeTo"
-                          ]
-                        },
-                        "then": {
-                          "properties": {
-                            "kind": {
-                              "enum": [
-                                "car",
-                                "moto",
-                                "truck"
-                              ]
-                            }
-                          },
-                          "allOf": [
-                            {
-                              "if": {
-                                "required": [
-                                  "lane"
-                                ],
-                                "properties": {
-                                  "lane": {
-                                    "const": 1
-                                  }
-                                }
-                              },
-                              "then": {
-                                "properties": {
-                                  "changeTo": {
-                                    "const": 0
-                                  }
-                                }
-                              },
-                              "else": {
-                                "properties": {
-                                  "changeTo": {
-                                    "const": 1
-                                  }
-                                }
-                              }
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "if": {
-                          "required": [
-                            "initial"
-                          ]
-                        },
-                        "then": {
-                          "properties": {
-                            "at": {
-                              "const": 0
-                            },
-                            "kind": {
-                              "enum": [
-                                "car",
-                                "moto",
-                                "truck",
-                                "ambulance"
-                              ]
-                            }
-                          },
-                          "not": {
-                            "required": [
-                              "changeTo"
-                            ]
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  "contains": {
-                    "required": [
-                      "initial"
-                    ]
-                  }
-                },
-                "speed": {
-                  "type": "number",
-                  "minimum": 20,
-                  "maximum": 80
-                },
-                "greenSeconds": {
-                  "type": "integer",
-                  "minimum": 3,
-                  "maximum": 60
-                },
-                "signalMode": {
-                  "enum": [
-                    "fixed",
-                    "alternating",
-                    "sequential",
-                    "custom"
-                  ]
-                },
-                "kinematics": {
-                  "type": "object",
-                  "required": [
-                    "acceleration",
-                    "braking"
-                  ],
-                  "properties": {
-                    "acceleration": {
-                      "type": "number",
-                      "minimum": 2,
-                      "maximum": 40
-                    },
-                    "braking": {
-                      "type": "number",
-                      "minimum": 2,
-                      "maximum": 40
-                    }
-                  }
-                },
-                "downstream": {
-                  "type": "object",
-                  "required": [
-                    "holdSeconds",
-                    "blocks",
-                    "capacity"
-                  ],
-                  "properties": {
-                    "holdSeconds": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 60
-                    },
-                    "blocks": {
-                      "type": "array",
-                      "maxItems": 16,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "dir",
-                          "from",
-                          "until"
-                        ],
-                        "properties": {
-                          "dir": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 3
-                          },
-                          "from": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 299
-                          },
-                          "until": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 300
-                          }
-                        }
-                      }
-                    },
-                    "capacity": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 4
-                    }
-                  }
-                },
-                "phases": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 8,
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "green",
-                      "greenSeconds",
-                      "clearanceSeconds"
-                    ],
-                    "properties": {
-                      "green": {
-                        "type": "array",
-                        "minItems": 1,
-                        "maxItems": 8,
-                        "uniqueItems": true,
-                        "items": {
-                          "type": "object",
-                          "required": [
-                            "dir",
-                            "lane"
-                          ],
-                          "properties": {
-                            "dir": {
-                              "type": "integer",
-                              "minimum": 0,
-                              "maximum": 3
-                            },
-                            "lane": {
-                              "enum": [
-                                0,
-                                1
-                              ]
-                            }
-                          }
-                        }
-                      },
-                      "greenSeconds": {
-                        "type": "integer",
-                        "minimum": 3,
-                        "maximum": 60
-                      },
-                      "clearanceSeconds": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 30
-                      }
-                    }
-                  }
-                }
-              },
-              "allOf": [
-                {
-                  "not": {
-                    "required": [
-                      "roundMode"
-                    ]
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "changeTo"
-                          ]
-                        }
-                      }
-                    }
-                  },
-                  "then": {
-                    "properties": {
-                      "scene": {
-                        "properties": {
-                          "laneCount": {
-                            "const": 2
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              ]
-            }
-          },
-          "allOf": [
-            {
-              "properties": {
-                "config": {
-                  "properties": {
-                    "scene": {
-                      "properties": {
-                        "layout": {
-                          "const": "cross"
-                        },
-                        "arms": {
-                          "maxItems": 4,
-                          "items": {
-                            "maximum": 3
-                          }
-                        },
-                        "entries": {
-                          "items": {
-                            "properties": {
-                              "dir": {
-                                "maximum": 3
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "arrivals": {
-                      "items": {
-                        "not": {
-                          "required": [
-                            "exit"
-                          ]
-                        },
-                        "properties": {
-                          "dir": {
-                            "maximum": 3
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "enum": [
-                                "ped",
-                                "cycle",
-                                "tram",
-                                "urgent"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "signalMode": {
-                        "const": "fixed"
-                      },
-                      "scene": {
-                        "properties": {
-                          "entries": {
-                            "items": {
-                              "properties": {
-                                "light": {
-                                  "const": "none"
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "enum": [
-                                "tram",
-                                "urgent"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "scene": {
-                        "properties": {
-                          "entries": {
-                            "items": {
-                              "properties": {
-                                "sign": {
-                                  "const": "none"
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "arrivals": {
-                        "contains": {
-                          "required": [
-                            "kind"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "const": "tram"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "config": {
-                    "properties": {
-                      "scene": {
-                        "properties": {
-                          "laneCount": {
-                            "const": 1
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "properties": {
-                "config": {
-                  "if": {
-                    "properties": {
-                      "signalMode": {
-                        "const": "custom"
-                      }
-                    }
-                  },
-                  "then": {
-                    "required": [
-                      "phases"
-                    ]
-                  },
-                  "else": {
-                    "not": {
-                      "required": [
-                        "phases"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      ]
     }
-  ]
+  }
 }

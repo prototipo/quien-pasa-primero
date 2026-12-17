@@ -1,0 +1,146 @@
+{
+  "format": "qpp-temporal",
+  "schemaVersion": 15,
+  "config": {
+    "scene": {
+      "schemaVersion": 1,
+      "layout": "cross",
+      "arms": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "laneCount": 1,
+      "entries": [
+        {
+          "dir": 0,
+          "lane": 0,
+          "sign": "none",
+          "light": "green",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        },
+        {
+          "dir": 1,
+          "lane": 0,
+          "sign": "none",
+          "light": "red",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        },
+        {
+          "dir": 2,
+          "lane": 0,
+          "sign": "none",
+          "light": "green",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        },
+        {
+          "dir": 3,
+          "lane": 0,
+          "sign": "none",
+          "light": "red",
+          "turns": [
+            "straight",
+            "right",
+            "left"
+          ]
+        }
+      ],
+      "vehicles": []
+    },
+    "arrivals": [
+      {
+        "id": "A",
+        "dir": 0,
+        "turn": "straight",
+        "at": 0
+      },
+      {
+        "id": "B",
+        "dir": 0,
+        "turn": "straight",
+        "at": 2
+      },
+      {
+        "id": "C",
+        "dir": 0,
+        "turn": "straight",
+        "at": 4
+      },
+      {
+        "id": "D",
+        "dir": 0,
+        "turn": "straight",
+        "at": 6
+      },
+      {
+        "id": "E",
+        "dir": 0,
+        "turn": "straight",
+        "at": 8
+      },
+      {
+        "id": "F",
+        "dir": 0,
+        "turn": "straight",
+        "at": 10
+      },
+      {
+        "id": "G",
+        "dir": 0,
+        "turn": "straight",
+        "at": 12
+      },
+      {
+        "id": "H",
+        "dir": 0,
+        "turn": "straight",
+        "at": 14
+      },
+      {
+        "id": "I",
+        "dir": 0,
+        "turn": "straight",
+        "at": 16
+      },
+      {
+        "id": "J",
+        "dir": 0,
+        "turn": "straight",
+        "at": 18
+      }
+    ],
+    "speed": 40,
+    "greenSeconds": 8,
+    "signalMode": "fixed",
+    "kinematics": {
+      "acceleration": 20,
+      "braking": 30,
+      "following": "reactive"
+    },
+    "downstream": {
+      "capacity": 2,
+      "holdSeconds": 12,
+      "blocks": [
+        {
+          "dir": 2,
+          "from": 0,
+          "until": 20
+        }
+      ]
+    }
+  },
+  "time": -1
+}

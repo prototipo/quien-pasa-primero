@@ -113,3 +113,16 @@ for capa in [0,5,1.5,None,'2']:
 bad=deepcopy(capacity_cases[0]);del bad['config']['downstream']['capacity'];assert not validator.is_valid(bad)
 bad=deepcopy(capacity_cases[0]);bad['schemaVersion']=8;assert not validator.is_valid(bad)
 print(f'Capacity temporal JSON Schema: {len(capacity_cases)} snapshots conform, invalid capacity and version rejected')
+
+# v15 shares the structural definitions with previous formats. The mode is
+# explicit, and capacity is optional even in the reactive model.
+following_code="""const T=require('./.build/network/temporal');const cases=[];for(const c of [T.temporalDefault(),T.temporalFollowingDefault(),T.temporalMergeDefault(),T.temporalIntegratedCrossDefault(),T.temporalIntegratedRoundDefault(),T.temporalRoundDefault(),T.temporalRoundSectorDefault(),T.temporalCorridorDefault(),T.temporalReverseDefault(),T.temporalLaneDeadlockDefault(),T.temporalUsersDefault()]){c.kinematics={...(c.kinematics??{acceleration:20,braking:30}),following:'reactive'};let s=T.initialTemporal(c);cases.push(JSON.parse(T.exportTemporal(c,null)));for(let i=0;i<20&&!T.temporalFinished(c,s)&&!s.stalled;i++){s=T.stepTemporal(c,s);cases.push(JSON.parse(T.exportTemporal(c,s)));}}console.log(JSON.stringify(cases));"""
+following_cases=json.loads(subprocess.check_output(['node','-e',following_code],cwd=root))
+for s in following_cases:
+    assert s['schemaVersion']==15
+    validator.validate(s)
+bad=deepcopy(following_cases[0]);del bad['config']['kinematics']['following'];assert not validator.is_valid(bad)
+bad=deepcopy(following_cases[0]);bad['config']['kinematics']['following']='unknown';assert not validator.is_valid(bad)
+bad=deepcopy(following_cases[0]);bad['schemaVersion']=7;assert not validator.is_valid(bad)
+bad=deepcopy(following_cases[21]);bad['schemaVersion']=14;assert not validator.is_valid(bad)
+print(f'Reactive following temporal JSON Schema: {len(following_cases)} snapshots conform, invalid model and downgrade rejected')

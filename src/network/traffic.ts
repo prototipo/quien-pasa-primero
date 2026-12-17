@@ -4,7 +4,7 @@ import { movementConflict } from './geometry';
 import type { RoadNetwork } from './types';
 import { kind } from '../domain/constants';
 import {
-    arrivalLane,arrivalMovement,approachPosition,crossPath,currentLaneShift,downstreamCapacity,downstreamOccupancy,downstreamWait,
+    arrivalLane,arrivalMovement,approachPosition,approachMoving,reactiveFollowing,reactiveMergeBlockers,crossPath,currentLaneShift,downstreamCapacity,downstreamOccupancy,downstreamWait,
     effectiveArrival,gapFor,hasFutureGreen,makePassage,passageSpeed,passageProgress,ready,remainingRoundPath,reservedShift,roundPathsConflict,
     roundSectorReservation,roundTemporalLegs,roundTemporalPath,shiftPending,temporalCrossing,temporalExit,temporalFinished,
     temporalHeadDistance,temporalMixedConflict,temporalNetwork,temporalQueueIndex,temporalScene,
@@ -85,7 +85,7 @@ export function analyzeTraffic(c:TemporalConfig,s:TemporalState,net:RoadNetwork=
     const queues=queueDisplay(c,s,net),exits=c.downstream?c.scene.arms.map(d=>exitTraffic(c,s,d)):[];
     const byId=new Map(c.arrivals.map(a=>[a.id,effectiveArrival(a,s)])),waits:WaitDependency[]=[];
     const moving=new Set<string>(s.active.filter(p=>!p.rest&&p.end>s.time).map(p=>p.id));
-    for(const [id,p] of Object.entries(s.approaches??{}))if(p.motion&&p.start+p.motion.duration>s.time)moving.add(id);
+    for(const [id,p] of Object.entries(s.approaches??{}))if(approachMoving(p,s.time))moving.add(id);
     for(const x of s.laneShifts??[])if(x.start<=s.time&&s.time<x.end)moving.add(x.id);
     const add=(id:string,k:WaitKind,blockers:string[]=[],until?:number)=>waits.push({id,kind:k,blockers:[...new Set(blockers)].filter(b=>b!==id).sort(),...(until!==undefined&&until>s.time?{until}:{})});
     const downstream=(a:Arrival,p:Passage):boolean=>{
@@ -112,9 +112,9 @@ export function analyzeTraffic(c:TemporalConfig,s:TemporalState,net:RoadNetwork=
                 if(moving.has(a.id)){add(a.id,'approach');continue;}
                 const p=s.approaches?.[a.id],distance=p?approachPosition(p,s.time).distance:0;
                 const target=s.queues[temporalQueueIndex(a.dir,a.changeTo!)]??[];
-                const blockers=target.filter(id=>!s.approaches?.[id]||distance-approachPosition(s.approaches[id],s.time).distance<gapFor(c)-1e-7);
+                const blockers=reactiveFollowing(c)?reactiveMergeBlockers(c,s,a):target.filter(id=>!s.approaches?.[id]||distance-approachPosition(s.approaches[id],s.time).distance<gapFor(c)-1e-7);
                 const active=s.active.filter(p=>byId.get(p.id)!.dir===a.dir).map(p=>p.id);
-                add(a.id,'lane',[...blockers,...active,...target.filter(id=>moving.has(id))]);continue;
+                add(a.id,'lane',[...blockers,...active,...(reactiveFollowing(c)?[]:target.filter(id=>moving.has(id)))]);continue;
             }
             if(!ready(c,s,a)){add(a.id,'approach');continue;}
             if(result.error!==undefined){add(a.id,'other');continue;}

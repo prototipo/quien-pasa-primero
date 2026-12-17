@@ -88,3 +88,7 @@ La proyección a estático solamente reconstruye situaciones de despeje o estrec
 ## Simulación temporal v0.8.17
 
 Las salidas tienen una capacidad abstracta de uno a cuatro huecos compartidos por sus carriles. La ocupación genera colas locales; los vehículos que exceden el tramo dibujado se conservan en el modelo. No se simula la propagación física de una cola entre varios cruces enlazados. Los ciclos de espera describen dependencias observadas en un instante, no una prueba de bloqueo indefinido. Una liberación prevista no equivale a una autorización legal para circular. Véase `docs/temporal-v0.8.17.md`.
+
+## Simulación temporal v0.8.18
+
+El modo reactivo actualiza el movimiento en las aproximaciones con una envolvente de detención conservadora y comprueba el margen longitudinal de las incorporaciones. No se modelan movimientos reactivos durante el cruce, cambios espontáneos de ruta, cooperación para crear huecos ni parámetros individuales de conducción. La distancia y la velocidad se expresan en unidades del dibujo. Véase `docs/temporal-v0.8.18.md`.

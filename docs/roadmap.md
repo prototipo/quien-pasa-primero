@@ -31,7 +31,7 @@
 - v0.8.15: ocupación inicial en cruces, glorietas y estrechamientos; marcha atrás acotada a encuentros opuestos de dos vehículos.
 - v0.8.16: integración de ocupación inicial, fases, retenciones, cambios de carril y equivalencias estáticas; eliminación de reservas del tramo anterior al reloj.
 - v0.8.17: capacidad de salidas, colas locales, diagnóstico de ciclos de espera y liberación programada; la propagación entre intersecciones enlazadas queda pendiente.
-- v0.8.18 (prevista): comportamiento de los vehículos, seguimiento, frenado reactivo e incorporaciones.
+- v0.8.18: seguimiento y frenado reactivo en aproximaciones e incorporaciones seguras a huecos en la cola de destino; el comportamiento durante maniobras autorizadas conserva el perfil anterior.
 - v0.8.19 (prevista): participantes especiales.
 - v0.8.20 (prevista): decisiones dinámicas de cambio de carril en glorietas y vueltas adicionales.
 - v0.8.21 (prevista): tramos especiales y situaciones de encuentro más amplias.

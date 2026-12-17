@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.8.22
+
+- Modo temporal de colas en estrechamientos y pendientes: hasta dieciséis llegadas, protección de la zona de retroceso y paso individual después del encuentro inicial; ocupación inicial en pendientes.
+- Liberación programada de una salida retenida en pasos a nivel, con diagnóstico de espera y conservación de la circulación en el sentido no retenido.
+- Formato temporal v18, tres ejemplos, pruebas de reservas, continuidad, empates, recuperación e interfaz. Se preserva el modelo original de encuentros de dos vehículos.
+
 ## 0.8.21
 
 - Circulación adaptativa en glorietas de dos carriles: los cambios de carril se reconsideran en cada sector, con posibilidad de continuar por el mismo carril o dar otra vuelta si la salida no está disponible.

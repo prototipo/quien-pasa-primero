@@ -1,5 +1,5 @@
 import { validateExercise, type NetworkExercise } from '../network/configurable';
-import { temporalDefault, validateTemporal, arrivalMovement, narrowEncounter, type Arrival, type TemporalConfig } from '../network/temporal';
+import { temporalDefault, validateTemporal, arrivalMovement, narrowEncounter, queuedNarrow, type Arrival, type TemporalConfig } from '../network/temporal';
 import { kind } from '../domain/constants';
 import type { Turn } from '../domain/types';
 
@@ -41,6 +41,7 @@ export function withInfrastructure(c:TemporalConfig, source:NetworkExercise):Tem
 
 /** A static snapshot reconstructs a representable starting situation, never the running clock. */
 export function staticSnapshot(c:TemporalConfig):NetworkExercise {
+    if(queuedNarrow(c))throw Error('La gestión de colas de un estrechamiento requiere la simulación temporal.');
     if(c.arrivals.some(a=>a.at!==0))throw Error('Hay llegadas posteriores a t = 0. No existe una única situación estática equivalente.');
     if(c.arrivals.some(a=>a.changeTo!==undefined))throw Error('Hay cambios de carril programados. No existe una única situación estática equivalente.');
     if(c.signalMode!=='fixed'||c.downstream||c.corridorOpenAt!==undefined)throw Error('La regulación o las retenciones dependen del tiempo. No se pueden representar como un único ejercicio estático equivalente.');

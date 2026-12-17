@@ -175,3 +175,32 @@ case=json.loads(json.dumps(sample))
 case['config']['scene']['laneCount']=1
 assert not validator.is_valid(case)
 print(f'Adaptive roundabout v17 JSON Schema: {len(adaptive_cases)+1} snapshots conform; invalid modes and downgrades rejected')
+
+# Version 18: queues in narrow sections and release of a blocked rail exit.
+extended=[]
+for name in ['temporal-queued-narrow','temporal-queued-slope','temporal-rail-release']:
+    saved=json.loads((root/'content/examples'/f'{name}.json').read_text(encoding='utf-8'))
+    for t in [-1,0,11,31,42,84]:
+        case=deepcopy(saved)
+        case['time']=t
+        validator.validate(case)
+        extended.append(case)
+    for version in (5,7,12,15,16,17):
+        case=deepcopy(saved)
+        case['schemaVersion']=version
+        assert not validator.is_valid(case)
+narrow=extended[0]
+for mutate in (lambda x:x['config'].pop('corridorMode'),lambda x:x['config'].pop('kinematics'),lambda x:x['config']['arrivals'][1].pop('initial'),lambda x:x['config']['arrivals'][1].update(dir=0),lambda x:x['config'].update(corridorOpenAt=20),lambda x:x['config']['scene']['corridor'].update(condition='railOpen')):
+    invalid=deepcopy(narrow)
+    mutate(invalid)
+    assert not validator.is_valid(invalid)
+empty=deepcopy(narrow)
+for a in empty['config']['arrivals']:
+    a.pop('initial',None)
+validator.validate(empty)
+rail=deepcopy(extended[-1])
+rail['config'].pop('kinematics')
+validator.validate(rail)
+rail['config'].pop('corridorOpenAt')
+assert not validator.is_valid(rail)
+print(f'Extended corridor v18 JSON Schema: {len(extended)+2} snapshots conform; invalid occupancy and downgrades rejected')

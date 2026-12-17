@@ -35,7 +35,7 @@
 - v0.8.19: información contextual y ayudas debajo del área de trabajo, sin desplazar el dibujo; errores junto a la acción.
 - v0.8.20: fases exclusivas de pasos de peatones y ciclistas, grupo de ciclistas inicialmente en un cruce sin señales. Peatón sin paso señalizado, fases simultáneas y servicios urgentes con señales quedan pendientes de reglas explícitas.
 - v0.8.21: modo opcional de decisiones dinámicas de cambio de carril en glorietas y vueltas adicionales con reservas por sectores.
-- v0.8.22 (prevista): tramos especiales y situaciones de encuentro más amplias.
+- v0.8.22: colas y encuentros en estrechamientos y pendientes, protección del retroceso inicial y liberación programada de salidas de pasos a nivel.
 - v0.8.23 (prevista): generación de escenarios temporales y niveles de complejidad.
 - v0.8.24 (prevista): revisión del editor temporal.
 - v0.8.25 (prevista): auditoría de la serie 0.8. La numeración es orientativa; las siguientes versiones pueden dividirse según los resultados.

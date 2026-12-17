@@ -6,7 +6,7 @@ import { kind } from '../domain/constants';
 import {
     solveTemporalPhaseHeads,arrivalLane,arrivalMovement,approachPosition,approachMoving,reactiveFollowing,reactiveMergeBlockers,crossPath,currentLaneShift,downstreamCapacity,downstreamOccupancy,downstreamWait,
     effectiveArrival,gapFor,hasFutureGreen,makePassage,passageSpeed,passageProgress,ready,remainingRoundPath,reservedShift,roundPathsConflict,
-    adaptiveRoundChoices,adaptiveEntryBlockers,roundSectorReservation,roundTemporalLegs,roundTemporalPath,shiftPending,temporalCrossing,temporalExit,temporalFinished,
+    adaptiveRoundChoices,adaptiveEntryBlockers,queuedNarrow,narrowQueueChoice,releaseRailExit,roundSectorReservation,roundTemporalLegs,roundTemporalPath,shiftPending,temporalCrossing,temporalExit,temporalFinished,
     temporalHeadDistance,temporalMixedConflict,temporalNetwork,temporalQueueIndex,temporalScene,
     type Arrival,type Passage,type TemporalConfig,type TemporalState
 } from './temporal';
@@ -166,6 +166,21 @@ export function analyzeTraffic(c:TemporalConfig,s:TemporalState,net:RoadNetwork=
             const blockers=s.active.filter(p=>roundPathsConflict(path,reservation(p),margin(a,byId.get(p.id)!))||(sector&&p.end<=s.time&&legs.get(p.id)![p.round!.index+1]&&roundPathsConflict(path,legs.get(p.id)![p.round!.index+1].path,margin(a,byId.get(p.id)!))));
             add(a.id,blockers.length?'sector':c.scene.entries.find(e=>e.dir===a.dir)?.sign==='stop'?'stop':'other',blockers.map(p=>p.id));
         }
+    }else if(queuedNarrow(c)){
+        const choice=narrowQueueChoice(c,s);
+        const protectedEncounter=!!s.encounter&&s.encounter.phase!=='done';
+        for(const h of heads){
+            if(protectedEncounter){add(h.a.id,'path',s.active.map(p=>p.id));continue;}
+            if(!ready(c,s,h.a)){add(h.a.id,'approach');continue;}
+            if(choice.ambiguous.includes(h.a.id)){add(h.a.id,'ambiguous');continue;}
+            if(s.active.length){add(h.a.id,'path',s.active.map(p=>p.id),Math.max(...s.active.map(p=>p.end)));continue;}
+            if(choice.winner&&choice.winner!==h.a.id)add(h.a.id,'priority',[choice.winner]);
+            else add(h.a.id,'other');
+        }
+        for(const p of s.active.filter(p=>p.rest)){
+            if(s.encounter?.phase==='uncertain')add(p.id,'ambiguous');
+            else add(p.id,'path',s.active.filter(x=>x.id!==p.id).map(x=>x.id));
+        }
     }else{
         const scene=temporalScene(c,s);
         scene.vehicles=heads.map(h=>({id:'AB'[h.q],movementId:corridorMovement(h.q),kind:kind(h.a)}));
@@ -174,7 +189,7 @@ export function analyzeTraffic(c:TemporalConfig,s:TemporalState,net:RoadNetwork=
             const a=h.a,id='AB'[h.q];
             if(!ready(c,s,a)){add(a.id,'approach');continue;}
             if(result.error!==undefined){add(a.id,'other');continue;}
-            if(!result.allowed.includes(id)){add(a.id,'barrier',[],c.corridorOpenAt);continue;}
+            if(!result.allowed.includes(id)){add(a.id,releaseRailExit(c)?'downstream':'barrier',[],c.corridorOpenAt);continue;}
             if(result.unknown.some(u=>u.a===id||u.b===id)){add(a.id,'ambiguous');continue;}
             const blockers=result.edges.filter(e=>e.to===id).map(e=>actual.get(e.from)!);
             add(a.id,blockers.length?'priority':'path',blockers.length?blockers:s.active.map(p=>p.id));
